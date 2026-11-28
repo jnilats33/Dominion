@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dominion – v2.15</title>
+  <title>Dominion – v2.16</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,26 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    /* Responsive navigation and narrow cover displays */
+    html, body { max-width: 100%; overflow-x: clip; }
+    #main-app, #view-container, #view-container > section { min-width: 0; max-width: 100%; }
+    #bottom-nav > div { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    #bottom-nav .nav-btn { min-width: 0; position: relative; }
+    body { padding-bottom: 96px; }
+    @media (max-width: 479px) {
+      #bottom-nav > div { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 4px; }
+      body { padding-bottom: 144px; }
+      #main-app > header > div { flex-wrap: nowrap; }
+      #main-app > header { padding: 8px; }
+      #main-app > header > div > div:first-child > div:first-child { display: none; }
+      #main-app > header > div > div:first-child > div:last-child > div:first-child { flex-wrap: wrap; }
+      #dashboard-metrics-grid > * { min-width: 0; overflow-wrap: anywhere; }
+      #planning-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 340px) {
+      #dashboard-metrics-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     .font-display {
@@ -219,21 +239,6 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span id="sync-status-label">Live</span>
               </span>
-              <button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
-                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
-                title="TEST: geprüften Verspätungsvorgang atomar wiederherstellen">Verspätung reparieren</button>
-              <button id="sync-counter-seven-button" type="button" onclick="repairSeventhCounterTest()" hidden
-                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
-                title="TEST: nur den geprüften Aufgabenzähler und ggf. fehlende Nummer reparieren">Zähler 7 reparieren</button>
-              <button id="sync-fresh-check-button" type="button" onclick="inspectFreshConflictTest()" hidden
-                class="px-2 py-0.5 rounded-lg border border-sky-500/50 text-sky-200 bg-sky-950/50 text-[10px] font-semibold"
-                title="Konfliktentwurf mit frischem TEST-Serverstand vergleichen, nur lesen">Serverstand prüfen</button>
-              <button id="task-counter-check-button" type="button" onclick="inspectTaskCounterTest()" hidden
-                class="px-2 py-0.5 rounded-lg border border-sky-500/50 text-sky-200 bg-sky-950/50 text-[10px] font-semibold"
-                title="Aufgabennummern und Zähler in TEST nur lesen">Aufgabenzähler prüfen</button>
-              <button id="task-counter-repair-button" type="button" onclick="repairTaskCounterTest()" hidden
-                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
-                title="TEST: Fehlende Nummer A-0005 und Zähler nach Sicherheitsprüfung reparieren">Aufgabenzähler reparieren</button>
               <button id="sync-conflict-review-button" type="button" onclick="openSyncConflictReview()" hidden
                 class="px-2 py-0.5 rounded-lg border border-rose-500/50 text-rose-200 bg-rose-950/50 text-[10px] font-semibold"
                 title="Ungespeicherte Änderungen ansehen">Konflikt prüfen</button>
@@ -243,13 +248,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-slate-800 text-xs flex items-center gap-1.5">
-            <span id="active-role-icon">♛</span>
-            <span id="active-role-name" class="font-semibold text-slate-200">Master</span>
-          </div>
-          <button onclick="logoutRole()" title="Rolle wechseln" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-slate-800 text-slate-300 text-xs transition">
-            🔒
-          </button>
+          <span class="hidden" id="active-role-icon"></span><span class="hidden" id="active-role-name"></span>
+          <button type="button" id="header-person-Master" onclick="openHeaderProfile('Master')" class="flex flex-col items-center gap-0.5 min-w-0 w-12"><img id="header-avatar-Master" alt="" class="w-10 h-10 rounded-lg object-cover border border-[#c9973e]"><span id="header-name-Master" class="text-[10px] text-slate-300 truncate w-full text-center"></span></button>
+          <button type="button" id="header-person-Daisy" onclick="openHeaderProfile('Daisy')" class="flex flex-col items-center gap-0.5 min-w-0 w-12"><img id="header-avatar-Daisy" alt="" class="w-10 h-10 rounded-lg object-cover border border-[#c9973e]"><span id="header-name-Daisy" class="text-[10px] text-slate-300 truncate w-full text-center"></span></button>
+          <button type="button" onclick="logoutRole()" title="Rolle wechseln" aria-label="Rolle wechseln" class="p-2 rounded-lg border border-slate-800 text-slate-300 text-xs">🔒</button>
         </div>
       </div>
     </header>
@@ -282,7 +284,7 @@
             <h3 class="font-display text-sm font-bold text-[#e5b55c] flex items-center gap-2">
               <span>🚀</span> Update-News: Dominion <span id="dashboard-version-news"></span>
             </h3>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.15</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.16</span>
           </div>
           <details id="dashboard-news-current" class="group border-t border-slate-800 pt-3" open>
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-[#e5b55c] hover:text-white">
@@ -290,8 +292,7 @@
               <span class="group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
             </summary>
             <div class="mt-3 space-y-3">
-          <p class="text-[11px] text-slate-400">Stand: 26.11.2026 · Version 2.15</p>
-          <div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div>
+          <p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul>
             </div>
           </details>
           <details id="dashboard-news-history" class="group border-t border-slate-800 pt-3">
@@ -303,7 +304,7 @@
               <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full min-w-[340px] text-left border-collapse">
                   <thead class="bg-white/[0.05] text-slate-400"><tr><th scope="col" class="px-3 py-2 w-28">Version / Datum</th><th scope="col" class="px-3 py-2">Änderungen im Einzelnen</th></tr></thead>
-                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
+                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.9<div class="font-normal text-[10px] text-slate-500 mt-1">21.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Kalender</strong><ul class="list-disc pl-4 space-y-1"><li>Termin-Pop-ups zur Anlage und Bearbeitung eingeführt.</li><li>Termine mit Start- und Enddatum sowie Uhrzeiten, auch über mehrere Tage, unterstützt.</li><li>Gemeinsame Termine für Master und Daisy als verknüpfte Einträge angelegt.</li><li>Getrennte Plus- und Minuspunkte für Erfüllung und Nichterfüllung vorgesehen; Buchung erst nach Bestätigung.</li></ul></div><div><strong class="text-slate-200">Dashboard &amp; Ansicht</strong><ul class="list-disc pl-4 space-y-1"><li>Dashboard-Bereiche lassen sich in der gewünschten Reihenfolge sortieren.</li><li>Einzelne Statistik-Kacheln sind in den Ansichtseinstellungen ein- und ausblendbar.</li><li>Zwei neue Kacheln: eingelöste Belohnungen und zu erwartende Bestrafungen.</li></ul></div><div><strong class="text-slate-200">Neue Inhalte</strong><ul class="list-disc pl-4 space-y-1"><li>Menüzähler für neue beziehungsweise ungelesene Inhalte ergänzt.</li><li>Kennzeichnung neuer Inhalte in den betroffenen Bereichen überarbeitet.</li></ul></div><div><strong class="text-slate-200">Chat &amp; Medien</strong><ul class="list-disc pl-4 space-y-1"><li>Chat- und Audioverhalten überarbeitet.</li><li>Bilder-Upload für Toys und Kleidung wiederhergestellt beziehungsweise weiter abgesichert.</li></ul></div><div><strong class="text-slate-200">Synchronisation &amp; Datenbestand</strong><ul class="list-disc pl-4 space-y-1"><li>Abgleich von lokalem Zustand und Firebase-Serverbestand geprüft.</li><li>Schreibkonflikte werden gesperrt und ein lokaler Konfliktentwurf wird gesichert.</li><li>Konfliktprüfung ohne Schreibzugriff auf Serverdaten ergänzt.</li><li>Test-Strafennummern bleiben bei der lokalen Nummerierung erhalten, um unbeabsichtigte Abweichungen zu vermeiden.</li><li>Konflikt kann nach bewusster Bestätigung durch Übernahme des aktuellen Serverstands abgeschlossen werden.</li><li>Eine zwischenzeitlich geprüfte gezielte Strafennummern-Reparatur wurde wegen nicht erfüllter Sicherheitsbedingungen nicht durchgeführt.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.8<div class="font-normal text-[10px] text-slate-500 mt-1">20.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Punkte &amp; Verwaltung</strong><ul class="list-disc pl-4 space-y-1"><li>Punktebuchungen und Löschfunktion überarbeitet.</li><li>Verbesserungen an Dashboard und Benachrichtigungen.</li><li>Synchronisationsverhalten untersucht und verbessert.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.7<div class="font-normal text-[10px] text-slate-500 mt-1">19.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Belohnungen &amp; Strafen</strong><ul class="list-disc pl-4 space-y-1"><li>Punktewerte für Belohnungen und Strafen direkt im Formular.</li><li>Löschfunktion für Punktebuchungen eingeführt; Fehler später in v2.8 behoben.</li><li>Bonus-Hinweise für Daisy ergänzt.</li></ul></div><div><strong class="text-slate-200">Dashboard</strong><ul class="list-disc pl-4 space-y-1"><li>Bereiche „Heute“ und „Nächste Termine &amp; Deadlines“ mit Rollenfilter ergänzt.</li></ul></div></td></tr>
@@ -552,7 +553,7 @@
         </div>
       </div>
       <!-- ==================== 3. KALENDER ==================== -->
-      <div id="planning-nav" class="hidden grid grid-cols-4 gap-1 mb-3"><button type="button" data-plan="overview" onclick="openPlanning('overview')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">☷</span>Übersicht</button><button type="button" data-plan="events" onclick="openPlanning('events')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">📅</span>Termine</button><button type="button" data-plan="tasks" onclick="openPlanning('tasks')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">✅</span>Aufgaben</button><button type="button" data-plan="rituals" onclick="openPlanning('rituals')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">↻</span>Rituale</button></div>
+      <div id="planning-nav" class="hidden grid grid-cols-5 gap-1 mb-3"><button type="button" data-plan="overview" onclick="openPlanning('overview')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">☷</span>Übersicht</button><button type="button" data-plan="events" onclick="openPlanning('events')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">📅</span>Termine</button><button type="button" data-plan="tasks" onclick="openPlanning('tasks')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">✅</span>Aufgaben</button><button type="button" data-plan="rituals" onclick="openPlanning('rituals')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">↻</span>Rituale</button><button type="button" data-plan="shopping" onclick="openPlanning('shopping')" class="relative rounded-xl border border-slate-700 p-2 text-xs"><span class="block text-lg">🛒</span>Einkauf</button></div>
       <section id="tab-kalender" class="hidden space-y-4 animate-fade">
         <div class="glass-card rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -772,6 +773,36 @@
           <div id="rewards-ledger" class="space-y-2"></div>
         </div>
       </section>
+      <section id="tab-profil" class="hidden space-y-4 animate-fade">
+        <div class="glass-card rounded-2xl p-5">
+          <h2 class="font-display text-lg font-bold text-[#e5b55c]">Profil</h2>
+          <p class="text-xs text-slate-400 mb-4">Persönlicher Bereich</p>
+          <div class="flex gap-2 mb-4" aria-label="Person auswählen"><button type="button" id="profile-person-Master" onclick="selectProfilePerson('Master')" class="flex-1 rounded-xl px-3 py-2 text-sm bg-white/5">Master</button><button type="button" id="profile-person-Daisy" onclick="selectProfilePerson('Daisy')" class="flex-1 rounded-xl px-3 py-2 text-sm bg-white/5">Daisy</button></div>
+          <div id="profile-subtabs" role="tablist" aria-label="Profilbereiche" class="flex gap-2 overflow-x-auto pb-2 mb-4 border-b border-slate-800">
+            <button type="button" role="tab" aria-selected="true" aria-controls="profile-panel-basis" id="profile-tab-basis" data-profile-tab="basis" onclick="openProfileSection('basis')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap gold-gradient">👤 Profil</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-vorlieben" id="profile-tab-vorlieben" data-profile-tab="vorlieben" onclick="openProfileSection('vorlieben')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">♡ Neigungen/Vorlieben</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-nachgefragt" id="profile-tab-nachgefragt" data-profile-tab="nachgefragt" onclick="openProfileSection('nachgefragt')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">❔ Nachgefragt</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-chronik" id="profile-tab-chronik" data-profile-tab="chronik" onclick="openProfileSection('chronik')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">📖 Chronik</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-statistik" id="profile-tab-statistik" data-profile-tab="statistik" onclick="openProfileSection('statistik')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">📊 Statistik</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-galerie" id="profile-tab-galerie" data-profile-tab="galerie" onclick="openProfileSection('galerie')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">🖼️ Galerie</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="profile-panel-privat" id="profile-tab-privat" data-profile-tab="privat" onclick="openProfileSection('privat')" class="shrink-0 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap bg-white/5 text-slate-300">🔒 Privat</button>
+          </div>
+          <div id="profile-panel-basis" role="tabpanel" aria-labelledby="profile-tab-basis" class="space-y-3">
+            <div class="flex flex-col items-center gap-2 py-4"><div class="relative"><img id="profile-avatar" alt="Profilbild" class="w-28 h-28 object-cover rounded-lg border-2 border-[#c9973e] bg-slate-800"><button id="profile-avatar-edit" type="button" onclick="openAvatarPicker()" aria-label="Profilbild bearbeiten" class="hidden absolute bottom-1 right-1 rounded-lg bg-slate-900 border border-amber-500 p-2">✎</button></div>
+<div id="profile-avatar-picker" class="hidden w-full space-y-2 rounded-xl border border-slate-700 p-3"><div class="flex justify-between"><strong>Profilbild auswählen</strong><button type="button" onclick="document.getElementById('profile-avatar-picker').classList.add('hidden')">✕</button></div><select id="profile-avatar-group" onchange="renderAvatarChoices()" class="w-full bg-slate-900 rounded-lg p-2"><option value="m">Männlich</option><option value="f">Weiblich</option><option value="n">Neutral</option></select><div id="profile-avatar-choices" class="grid grid-cols-3 gap-2"></div><button type="button" onclick="chooseProfileAvatar('')" class="w-full rounded-lg border border-slate-600 p-2">Automatisches Standardbild</button><label class="block text-sm">Eigenes Testbild (JPG, PNG, WebP)<input id="profile-avatar-upload" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadProfileAvatar(this)" class="block w-full text-xs mt-2"></label><p class="text-xs text-slate-400">Mittiger quadratischer Zuschnitt. Auswahl mit Speichern übernehmen.</p></div><h3 id="profile-display-name" class="font-display text-xl text-[#e5b55c]"></h3><p id="profile-display-role" class="text-sm text-slate-400"></p></div>
+            <div id="profile-edit-actions" class="flex flex-wrap justify-end gap-2"><button id="profile-edit-start" type="button" onclick="startProfileEdit()" class="rounded-lg border border-amber-500/40 px-3 py-2 text-sm text-amber-200">✎ Bearbeiten</button><button id="profile-edit-save" type="button" onclick="finishProfileEdit(true)" class="hidden gold-gradient rounded-lg px-3 py-2 text-sm">Speichern</button><button id="profile-edit-cancel" type="button" onclick="finishProfileEdit(false)" class="hidden rounded-lg border border-slate-600 px-3 py-2 text-sm">Abbrechen</button></div>
+            <div id="profile-topic-groups"></div>
+            <p class="text-xs text-slate-400">TEST-Vorschau: Nur fiktive Daten eingeben. Keine Speicherung in Firebase oder im Browser-Speicher. Beim Neuladen oder Rollenwechsel gehen die Eingaben verloren. Sichtbarkeit ist hier nur eine Vorschau.</p>
+          </div>
+          <div id="profile-panel-vorlieben" role="tabpanel" aria-labelledby="profile-tab-vorlieben" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">♡ Neigungen/Vorlieben</h3><p class="text-xs text-slate-300">Persönliche Vorlieben und Interessen</p><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung.</p></div>
+          <div id="profile-panel-nachgefragt" role="tabpanel" aria-labelledby="profile-tab-nachgefragt" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">❔ Nachgefragt</h3><p class="text-xs text-slate-300">Fragen und Antworten</p><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung.</p></div>
+          <div id="profile-panel-chronik" role="tabpanel" aria-labelledby="profile-tab-chronik" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">📖 Chronik</h3><p class="text-xs text-slate-300">Meilensteine und Erinnerungen</p><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung.</p></div>
+          <div id="profile-panel-statistik" role="tabpanel" aria-labelledby="profile-tab-statistik" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">📊 Statistik</h3><p class="text-xs text-slate-300">Persönliche Auswertungen</p><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung.</p></div>
+          <div id="profile-panel-galerie" role="tabpanel" aria-labelledby="profile-tab-galerie" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">🖼️ Galerie</h3><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung.</p></div>
+          <div id="profile-panel-privat" role="tabpanel" aria-labelledby="profile-tab-privat" class="hidden rounded-xl border border-slate-800 p-4 space-y-2"><h3 class="font-semibold text-sm text-[#e5b55c]">🔒 Privat</h3><p class="text-xs text-slate-500">Dieser Bereich befindet sich in Vorbereitung. Noch keine private Speicherung verfügbar.</p></div>
+        </div>
+      </section>
+
       <section id="tab-einstellungen" class="hidden space-y-4 animate-fade">
         <div class="glass-card rounded-2xl p-5 border border-[#c9973e]/25">
           <div class="mb-4">
@@ -779,6 +810,22 @@
             <p id="settings-role-subtitle" class="text-xs text-slate-400">Persönliche Optionen & Systemkonfiguration</p>
           </div>
 
+          <details class="mb-4 rounded-xl border border-slate-800 p-3"><summary class="cursor-pointer text-xs text-slate-400">TEST – Diagnosewerkzeuge</summary><div class="flex flex-wrap gap-2 mt-2">              <button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
+                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
+                title="TEST: geprüften Verspätungsvorgang atomar wiederherstellen">Verspätung reparieren</button>
+              <button id="sync-counter-seven-button" type="button" onclick="repairSeventhCounterTest()" hidden
+                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
+                title="TEST: nur den geprüften Aufgabenzähler und ggf. fehlende Nummer reparieren">Zähler 7 reparieren</button>
+              <button id="sync-fresh-check-button" type="button" onclick="inspectFreshConflictTest()" hidden
+                class="px-2 py-0.5 rounded-lg border border-sky-500/50 text-sky-200 bg-sky-950/50 text-[10px] font-semibold"
+                title="Konfliktentwurf mit frischem TEST-Serverstand vergleichen, nur lesen">Serverstand prüfen</button>
+              <button id="task-counter-check-button" type="button" onclick="inspectTaskCounterTest()" hidden
+                class="px-2 py-0.5 rounded-lg border border-sky-500/50 text-sky-200 bg-sky-950/50 text-[10px] font-semibold"
+                title="Aufgabennummern und Zähler in TEST nur lesen">Aufgabenzähler prüfen</button>
+              <button id="task-counter-repair-button" type="button" onclick="repairTaskCounterTest()" hidden
+                class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
+                title="TEST: Fehlende Nummer A-0005 und Zähler nach Sicherheitsprüfung reparieren">Aufgabenzähler reparieren</button>
+</div></details>
           <!-- Sub-Tabs inside Einstellungen -->
           <div id="settings-subtabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-5 border-b border-slate-800">
             <!-- Master: Basics, Berechtigungen, Sicherheit | Daisy: Basics only -->
@@ -1068,10 +1115,7 @@
         <span class="text-base sm:text-lg leading-none">📅</span>
         <span class="text-[9px] sm:text-[10px] mt-1 font-medium truncate max-w-full">Planung</span>
       </button>
-      <button data-tab="einkauf" onclick="switchTab('einkauf')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400 hover:text-white transition">
-        <span class="text-base sm:text-lg leading-none">🛒</span>
-        <span class="text-[9px] sm:text-[10px] mt-1 font-medium truncate max-w-full">Einkauf</span>
-      </button>
+
       <button data-tab="strafbuch" onclick="switchTab('strafbuch')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400 hover:text-white transition">
         <span class="text-base sm:text-lg leading-none">⚖️</span>
         <span class="text-[9px] sm:text-[10px] mt-1 font-medium truncate max-w-full">Strafbuch</span>
@@ -1081,6 +1125,9 @@
       <button data-tab="verwaltung" onclick="switchTab('verwaltung')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400 hover:text-white transition">
         <span class="text-base sm:text-lg leading-none">📦</span>
         <span class="text-[9px] sm:text-[10px] mt-1 font-medium truncate max-w-full">Verwaltung</span>
+      </button>
+      <button data-tab="profil" onclick="switchTab('profil')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400 hover:text-white transition">
+        <span class="text-base sm:text-lg leading-none">👤</span><span class="text-[9px] sm:text-[10px] mt-1 font-medium truncate max-w-full">Profil</span>
       </button>
       <button data-tab="einstellungen" onclick="switchTab('einstellungen')" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-slate-400 hover:text-white transition">
         <span class="text-base sm:text-lg leading-none">⚙️</span>
@@ -1103,7 +1150,7 @@
      * DOMINION APP v2.3 - STATE, MIGRATION & FCM PUSH ENGINE
      * =========================================================================
      */
-    const APP_VERSION = '2.15';
+    const APP_VERSION = '2.16';
     const STORAGE_KEY = 'dominion_app_state_v2';
     const LEGACY_KEYS = [];
     const DEVICE_PREFS_KEY = 'dominion_device_prefs_v2';
@@ -3419,6 +3466,7 @@
     // Database listeners start only after Firebase has restored a verified session.
     // This avoids permission errors when the database rules become restrictive.
     function detachRoleSync() {
+      stopPresence();
       if (firebaseDbRef) { firebaseDbRef.off(); firebaseDbRef.child('chatV2').off(); }
       firebaseDbRef = null;
       productionRoomLoaded = false;
@@ -3429,6 +3477,7 @@
     function updateAuthenticatedFirebaseSync() {
       if (!testAuthUser || testAuthRole !== currentRole || !currentRole) { detachRoleSync(); return; }
       if (!firebaseDbRef && firebaseRoomPathPending) attachFirebaseListener(firebaseRoomPathPending);
+      startPresence();
     }
 
     function attachFirebaseListener(safeRoomPath) {
@@ -3900,6 +3949,9 @@
 
     function logoutRole() {
       if (roleWriteBusy()) { showToast('Bitte laufende Speicherung abwarten.','error'); return; }
+      if (!profileCanLeave()) return;
+      stopPresence();
+      clearProfilePreview();
       masterToDaisyBypass = currentRole === 'Master';
       currentRole = null;
       activateRoleSession();
@@ -4090,8 +4142,9 @@
     }
     let planningView = 'overview';
     function openPlanning(view) {
+      if (view === 'shopping') { if (hasPermission('einkauf','visible')) switchTab('einkauf'); return; }
       if (view === 'tasks') { switchTab('aufgaben'); return; }
-      if (!hasPermission('kalender','visible')) { if(hasPermission('aufgaben','visible')) switchTab('aufgaben'); return; }
+      if (!hasPermission('kalender','visible')) { if(hasPermission('aufgaben','visible')) switchTab('aufgaben'); else if(hasPermission('einkauf','visible')) switchTab('einkauf'); return; }
       planningView = view;
       if (view === 'events' && !calSelectedDate) {
         const d = new Date(); calSelectedDate = localPlanningDate(d);
@@ -4101,12 +4154,12 @@
     }
     function localPlanningDate(d) { return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
     function syncPlanningUI() {
-      const inside = activeTab === 'kalender' || activeTab === 'aufgaben';
+      const inside = ['kalender','aufgaben','einkauf'].includes(activeTab);
       document.getElementById('planning-nav').classList.toggle('hidden',!inside);
       document.querySelectorAll('[data-plan]').forEach(b=>{
         const k=b.dataset.plan;
-        b.classList.toggle('hidden',k==='tasks'?!hasPermission('aufgaben','visible'):k!=='rituals'&&!hasPermission('kalender','visible'));
-        b.classList.toggle('gold-gradient',inside && k===(activeTab==='aufgaben'?'tasks':planningView));
+        b.classList.toggle('hidden',k==='shopping'?!hasPermission('einkauf','visible'):k==='tasks'?!hasPermission('aufgaben','visible'):!hasPermission('kalender','visible'));
+        b.classList.toggle('gold-gradient',inside && k===(activeTab==='einkauf'?'shopping':activeTab==='aufgaben'?'tasks':planningView));
       });
       document.getElementById('planning-month').classList.toggle('hidden',planningView!=='events');
       document.getElementById('planning-day').classList.toggle('hidden',planningView!=='events');
@@ -4115,12 +4168,192 @@
       document.getElementById('cal-new-trigger').classList.toggle('hidden',planningView!=='events'||!hasPermission('kalender','add'));
       document.getElementById('cal-filter-all').parentElement.classList.toggle('hidden',planningView==='rituals');
       const main=document.querySelector('#bottom-nav [data-tab="kalender"]');
-      main.classList.toggle('hidden',!hasPermission('kalender','visible')&&!hasPermission('aufgaben','visible'));
+      main.classList.toggle('hidden',!hasPermission('kalender','visible')&&!hasPermission('aufgaben','visible')&&!hasPermission('einkauf','visible'));
       main.classList.toggle('bg-white/10',inside);
       main.classList.toggle('text-[#e5b55c]',inside);
       main.classList.toggle('text-slate-400',!inside);
     }
+    const PROFILE_FIELDS = [
+      {title:'Über mich',fields:[['bio','Persönliche Selbstbeschreibung','textarea'],['motto','Motto','text']]},
+      {title:'Persönliche Basisdaten',fields:[['displayName','Anzeigename','reference'],['firstName','Vorname','text'],['birthDate','Geburtsdatum','date'],['gender','Geschlecht','select'],['city','Wohnort','text']]},
+      {title:'Äußeres Erscheinungsbild',fields:[['height','Körpergröße','number'],['eyeColor','Augenfarbe','select'],['hairColor','Haarfarbe','select']]},
+      {title:'Beziehung & Rolle',fields:[['role','Rolle','reference'],['relationshipStatus','Beziehungsstatus','select'],['lookingFor','Auf der Suche','select']]},
+      {title:'Beruf & Bildung',fields:[['occupation','Beruf','text']]},
+      {title:'Sprachen',fields:[['languages','Gesprochene Sprachen','text']]},
+      {title:'Interessen & Freizeit',fields:[['interests','Interessen','textarea'],['hobbies','Hobbys','textarea']]}
+    ];
+    let profilePerson = null, profileViewer = null, profilePreview = {}, profileDraft = null, profileRenderKey = '';
+    const PROFILE_OPTIONS = {gender:['Weiblich','Männlich','Divers','Keine Angabe'],eyeColor:['Braun','Blau','Grün','Grau','Haselnuss','Andere'],hairColor:['Blond','Braun','Schwarz','Rot','Grau','Weiß','Andere'],relationshipStatus:['Single','In einer Beziehung','Verheiratet','Andere'],lookingFor:['Ja','Nein','Keine Angabe']};
+    function avatarGroup(data) {return data?.gender?.value==='Männlich'?'m':data?.gender?.value==='Weiblich'?'f':'n';}
+    function avatarGraphic(id) {
+      const match=/^([mfn])([0-5])$/.exec(id)||['','n','0'], g=match[1], i=Number(match[2]);
+      const skin=['#e3b18b','#b97c55','#f1c7a5','#986344','#d3a17b','#e8b997'][i], hair=['#49352c','#25252a','#b4824d','#777477','#302724','#714b36'][i], bg=['#384553','#414d47','#484250','#51433d','#374750','#47474c'][i];
+      const back=g==='f'?'<path d="M23 43 Q17 5 50 6 Q84 6 78 45 L84 83 H16Z" fill="'+hair+'"/>':g==='n'&&i%2?'<ellipse cx="50" cy="36" rx="29" ry="30" fill="'+hair+'"/>':'';
+      const top=g==='f'?'M27 40 Q18 8 50 9 Q81 8 74 40 L60 19 Q43 39 27 40Z':g==='n'?'M26 35 Q22 8 50 9 Q79 9 74 35 L62 24 L40 19Z':['M27 37 Q19 4 50 9 Q79 8 74 39 L63 23 L33 27Z','M27 38 Q19 13 44 9 Q79 5 74 38 L64 19 L31 28Z','M27 31 Q30 5 50 10 Q76 9 74 33 L50 20Z'][i%3];
+      const glasses=i===2||i===4?'<g stroke="#25252a" stroke-width="2" fill="none"><rect x="32" y="35" width="16" height="12" rx="4"/><rect x="52" y="35" width="16" height="12" rx="4"/><path d="M48 40H52"/></g>':'';
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="'+bg+'"/>'+back+'<path d="M8 100 Q10 72 36 68 H64 Q90 72 92 100" fill="'+['#202631','#5d3434','#354c60','#555942','#302b39','#625442'][i]+'"/><rect x="42" y="56" width="16" height="19" rx="5" fill="'+skin+'"/><ellipse cx="50" cy="42" rx="23" ry="28" fill="'+skin+'"/><path d="'+top+'" fill="'+hair+'"/><circle cx="41" cy="41" r="2.5" fill="#25252a"/><circle cx="59" cy="41" r="2.5" fill="#25252a"/><path d="M43 55 Q50 60 57 55" stroke="#875a47" stroke-width="2" fill="none"/>'+glasses+'</svg>';
+      return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    }
+    function profileAvatarSrc(data) {const v=data?.avatar?.value||'';return v.startsWith('data:image/jpeg;base64,')?v:avatarGraphic(v||avatarGroup(data)+'0');}
+    function openHeaderProfile(role) {
+      if(!currentRole || !['Master','Daisy'].includes(role))return;
+      if(activeTab==='profil' && (profilePerson!==role || document.getElementById('profile-panel-basis').classList.contains('hidden')) && !profileCanLeave())return;
+      switchTab('profil'); if(activeTab!=='profil')return;
+      selectProfilePerson(role);openProfileSection('basis');
+    }
+    let presenceContext=null;
+    function stopPresence(){
+      const c=presenceContext;presenceContext=null;
+      if(!c)return;
+      clearInterval(c.timer);document.removeEventListener('visibilitychange',c.publish);
+      c.connectedRef.off('value',c.connection);c.root.off('value',c.receive);c.offsetRef.off('value',c.clock);
+      if(c.session)c.session.remove().catch(e=>console.warn('Presence cleanup',e));
+      renderHeaderAvatars();
+    }
+        function startPresence(){
+      if(!currentRole||!testAuthUser||testAuthRole!==currentRole||!firebaseDbRef||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      if(presenceContext?.role===currentRole)return;
+      stopPresence();
+      const db=roleFirebaseApp().database(),role=currentRole;
+      const c={role,root:db.ref('presence/'+DEFAULT_ROOM_CODE),connectedRef:db.ref('.info/connected'),offsetRef:db.ref('.info/serverTimeOffset'),offset:0,connected:false,ready:false,session:null,data:{},generation:0};
+      presenceContext=c;
+      const valid=()=>presenceContext===c&&currentRole===role&&testAuthRole===role;
+      c.publish=()=>{if(!valid()||!c.connected||!c.session||!c.armed)return;c.session.set({state:document.visibilityState==='visible'?'active':'background',updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(e=>{if(valid()){c.ready=false;renderHeaderAvatars();}console.warn('Presence write',e);});};
+      c.connection=async snap=>{
+        if(!valid())return;
+        const gen=++c.generation;c.connected=snap.val()===true;c.armed=false;c.ready=false;c.session=null;renderHeaderAvatars();
+        if(!c.connected)return;
+        const session=c.root.child(role).push();c.session=session;
+        try{await session.onDisconnect().remove();if(!valid()||gen!==c.generation){session.remove().catch(()=>{});return;}c.armed=true;c.publish();await c.root.once('value');if(valid()&&gen===c.generation){c.ready=true;renderHeaderAvatars();}}
+        catch(e){console.warn('Presence connection',e);}
+      };
+      c.receive=snap=>{if(valid()){c.data=snap.val()||{};renderHeaderAvatars();}};
+      c.clock=snap=>{if(valid()){c.offset=Number(snap.val())||0;renderHeaderAvatars();}};
+      c.root.on('value',c.receive,e=>{if(valid()){c.ready=false;renderHeaderAvatars();}console.warn('Presence read',e);});
+      c.offsetRef.on('value',c.clock);c.connectedRef.on('value',c.connection);
+      document.addEventListener('visibilitychange',c.publish);
+      c.timer=setInterval(()=>{if(valid()){c.publish();renderHeaderAvatars();}},30000);
+    }
+    function presenceStatus(role){
+      const c=presenceContext;if(!c?.connected||!c.ready)return 'unknown';
+      const now=Date.now()+c.offset;
+      const sessions=Object.values(c.data[role]||{}).filter(v=>v&&typeof v.updatedAt==='number'&&v.updatedAt<=now+5000&&now-v.updatedAt<=90000);
+      return sessions.some(v=>v.state==='active')?'active':sessions.some(v=>v.state==='background')?'background':'offline';
+    }
+    function renderHeaderAvatars(){
+      if(!currentRole)return;
+      for(const role of ['Master','Daisy']){
+        const own=role===currentRole, name=getDisplayName(role), img=document.getElementById('header-avatar-'+role), btn=document.getElementById('header-person-'+role);
+        const src=profileAvatarSrc(own?profilePreview:{});
+        if(img.getAttribute('src')!==src)img.src=src;
+        const status=presenceStatus(role);
+        img.style.borderColor=({active:'#4ade80',background:'#c9973e',offline:'#64748b',unknown:'#64748b'})[status];
+        img.style.filter=status==='offline'?'grayscale(1)':status==='unknown'?'grayscale(.6)':'none';
+        img.style.boxShadow=status==='active'?'0 0 8px #4ade8080':'none';
+        document.getElementById('header-name-'+role).textContent=name;
+        btn.title=name+' – '+({active:'Aktiv',background:'Online',offline:'Offline',unknown:'Status unbekannt'})[status]+(own?' (eigene Rolle)':'');
+        btn.setAttribute('aria-label',btn.title);
+      }
+    }
+    function refreshProfileAvatar() {
+      const own=profilePerson===currentRole, data=own?(profileDraft||profilePreview):{};
+      document.getElementById('profile-avatar').src=profileAvatarSrc(data);
+      document.getElementById('profile-avatar-edit').classList.toggle('hidden',!own||!profileDraft);
+      if(!own||!profileDraft)document.getElementById('profile-avatar-picker').classList.add('hidden');
+    }
+    function openAvatarPicker(){if(!profileDraft||profilePerson!==currentRole)return;document.getElementById('profile-avatar-group').value=avatarGroup(profileDraft);document.getElementById('profile-avatar-picker').classList.remove('hidden');renderAvatarChoices();}
+    function renderAvatarChoices(){const root=document.getElementById('profile-avatar-choices'),g=document.getElementById('profile-avatar-group').value;root.replaceChildren();for(let i=0;i<6;i++){const b=document.createElement('button'),im=document.createElement('img');b.type='button';b.className='rounded-lg border border-slate-600 p-1';im.src=avatarGraphic(g+i);im.alt='Avatar '+(i+1);im.className='w-full rounded';b.append(im);b.onclick=()=>chooseProfileAvatar(g+i);root.append(b);}}
+    function chooseProfileAvatar(v){if(!profileDraft||profilePerson!==currentRole)return;if(v)profileDraft.avatar={value:v};else delete profileDraft.avatar;refreshProfileAvatar();document.getElementById('profile-avatar-picker').classList.add('hidden');}
+    async function uploadProfileAvatar(input){const file=input.files?.[0],draft=profileDraft,role=currentRole;input.value='';if(!file||!draft||profilePerson!==role)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)return showToast('Bitte JPG, PNG oder WebP bis 10 MB wählen.','error');let url;try{url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw Error('Leeres Bild');const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#252932';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);chooseProfileAvatar(c.toDataURL('image/jpeg',0.85));}catch(e){showToast('Bild konnte nicht verarbeitet werden.','error');}finally{if(url)URL.revokeObjectURL(url);}}
+    function profileCanLeave() {
+      if (!profileDraft) return true;
+      if (JSON.stringify(profileDraft)!==JSON.stringify(profilePreview) && !confirm('Ungespeicherte Profiländerungen verwerfen?')) return false;
+      profileDraft=null; profileRenderKey=''; renderProfileStructure(); return true;
+    }
+    function clearProfilePreview() {
+      profilePreview={}; profileDraft=null; profileRenderKey=''; profileViewer=null; profilePerson=null;
+      document.getElementById('profile-topic-groups')?.replaceChildren();
+    }
+    function startProfileEdit() {
+      if (!currentRole || profilePerson!==currentRole || profileDraft) return;
+      profileDraft=JSON.parse(JSON.stringify(profilePreview)); profileRenderKey=''; renderProfileStructure();
+    }
+    function finishProfileEdit(save) {
+      if (!profileDraft || profilePerson!==currentRole) return;
+      if (!save) { profileCanLeave(); return; }
+      const root=document.getElementById('profile-topic-groups');
+      for(const input of root.querySelectorAll('input,textarea,select')) if(!input.reportValidity()) return;
+      profilePreview=JSON.parse(JSON.stringify(profileDraft)); profileDraft=null; profileRenderKey=''; renderProfileStructure();
+      showToast('Profilvorschau gespeichert – nur für diese Sitzung.');
+    }
+    window.addEventListener('beforeunload',e=>{if(profileDraft && JSON.stringify(profileDraft)!==JSON.stringify(profilePreview)){e.preventDefault();e.returnValue='';}});
+    function selectProfilePerson(role) {
+      if (!currentRole || !['Master','Daisy'].includes(role) || role===profilePerson || !profileCanLeave()) return;
+      profilePerson=role; renderProfileStructure();
+    }
+    function renderProfileStructure() {
+      if (!currentRole) return;
+      if (profileViewer!==currentRole) { clearProfilePreview(); profileViewer=currentRole; profilePerson=currentRole; }
+      for(const role of ['Master','Daisy']){
+        const btn=document.getElementById('profile-person-'+role);
+        btn.textContent=getDisplayName(role); btn.classList.toggle('gold-gradient',role===profilePerson); btn.setAttribute('aria-pressed',String(role===profilePerson));
+      }
+      document.getElementById('profile-display-name').textContent=getDisplayName(profilePerson);
+      document.getElementById('profile-display-role').textContent=profilePerson==='Master'?'Master':'Sub';
+      const own=profilePerson===currentRole, editing=own && !!profileDraft;
+      document.getElementById('profile-edit-start').classList.toggle('hidden',!own||editing);
+      document.getElementById('profile-edit-save').classList.toggle('hidden',!editing);
+      document.getElementById('profile-edit-cancel').classList.toggle('hidden',!editing);
+      refreshProfileAvatar(); renderHeaderAvatars();
+      const root=document.getElementById('profile-topic-groups'), key=profilePerson+':'+editing;
+      const reference=k=>k==='displayName'?getDisplayName(profilePerson):profilePerson==='Master'?'Master':'Sub';
+      if(profileRenderKey===key){root.querySelectorAll('[data-profile-reference]').forEach(el=>el.textContent=reference(el.dataset.profileReference));return;}
+      profileRenderKey=key; root.replaceChildren(); root.className='space-y-2';
+      const data=own?(editing?profileDraft:profilePreview):{};
+      const controlClass='w-full min-w-0 rounded-lg bg-slate-900 border border-slate-700 p-2 text-sm text-slate-100';
+      PROFILE_FIELDS.forEach((group,i)=>{
+        const fields=group.fields.filter(([k,l,t])=>editing||t==='reference'||String(data[k]?.value||'').trim());
+        if(!fields.length)return;
+        const section=document.createElement('details');section.className='rounded-xl border border-slate-800 p-3';section.open=i<2;
+        const heading=document.createElement('summary');heading.className='cursor-pointer text-sm font-semibold text-[#e5b55c]';heading.textContent=group.title;section.append(heading);
+        fields.forEach(([k,label,type])=>{
+          const row=document.createElement('div');row.className='space-y-1 mt-3 text-xs text-slate-400';
+          const name=document.createElement('label');name.textContent=label;row.append(name);
+          if(type==='reference'||!editing){
+            const value=document.createElement('div');value.className='text-sm text-slate-100 whitespace-pre-wrap break-words';value.textContent=type==='reference'?reference(k):data[k].value;
+            if(type==='reference')value.dataset.profileReference=k;row.append(value);
+          }else{
+            const input=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');
+            input.id='profile-field-'+k;name.htmlFor=input.id;input.className=controlClass;
+            if(type==='select'){for(const v of ['',...(PROFILE_OPTIONS[k]||[])]){const o=document.createElement('option');o.value=v;o.textContent=v||'Bitte auswählen';input.append(o);}}
+            else if(type==='textarea'){input.rows=3;input.maxLength=2000;}
+            else{input.type=type; if(type==='number'){input.min=1;input.max=300;input.placeholder='cm';}else if(type==='date'){input.max=new Date().toISOString().slice(0,10);}else input.maxLength=250;}
+            input.value=data[k]?.value||'';
+            const visibility=document.createElement('select');visibility.className=controlClass;visibility.setAttribute('aria-label','Sichtbarkeit: '+label);
+            for(const [v,l] of [['private','Nur ich'],['partner','Partner']]){const o=document.createElement('option');o.value=v;o.textContent=l;visibility.append(o);}
+            visibility.value=data[k]?.visibility||'private';
+            const update=()=>{if(profileDraft){profileDraft[k]={value:input.value,visibility:visibility.value};if(k==='gender')refreshProfileAvatar();}};
+            input.addEventListener('input',update);visibility.addEventListener('change',update);row.append(input,visibility);
+          }
+          section.append(row);
+        });root.append(section);
+      });
+    }
+    function openProfileSection(id) {
+      const buttons = document.querySelectorAll('[data-profile-tab]');
+      if (![...buttons].some(btn => btn.dataset.profileTab === id)) return;
+      if (id !== 'basis' && !profileCanLeave()) return;
+      buttons.forEach(btn => {
+        const selected = btn.dataset.profileTab === id;
+        btn.setAttribute('aria-selected', String(selected));
+        btn.classList.toggle('gold-gradient', selected);
+        btn.classList.toggle('bg-white/5', !selected);
+        btn.classList.toggle('text-slate-300', !selected);
+        document.getElementById('profile-panel-' + btn.dataset.profileTab).classList.toggle('hidden', !selected);
+      });
+    }
     function switchTab(tabId) {
+      if (activeTab === 'profil' && tabId !== 'profil' && !profileCanLeave()) return;
       if(tabId==='aufgaben'&&!hasPermission('aufgaben','visible')) tabId='dashboard';
       if (currentRole === 'Daisy' && ['kalender', 'einkauf', 'strafbuch'].includes(tabId)) {
         if (!hasPermission(tabId, 'visible')) {
@@ -4133,7 +4366,7 @@
       activeTab = tabId;
       if (menuNewHighlights[tabId]) badgeEnter(tabId);
 
-      const allTabs = ['dashboard', 'chat', 'kalender', 'einkauf', 'strafbuch', 'aufgaben', 'rewards', 'verwaltung', 'einstellungen'];
+      const allTabs = ['dashboard', 'chat', 'kalender', 'einkauf', 'strafbuch', 'aufgaben', 'rewards', 'verwaltung', 'profil', 'einstellungen'];
       allTabs.forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tabId);
@@ -4196,6 +4429,7 @@
       renderTasks();
       renderRewards();
       renderEinstellungen();
+      renderProfileStructure();
       syncPlanningUI();
       badgeRefresh();
     }
@@ -5596,7 +5830,7 @@
 
     function toggleShoppingItem(id) {
       const item = appState.einkauf.find(i => i.id === id);
-      if (!item || !canChangeEntry(catId, 'edit', item)) return;
+      if (!item || !canChangeEntry('einkauf', 'edit', item)) return;
       item.done = !item.done;
       item.lastEditedBy = currentRole;
       logActivity(`hat Einkaufsartikel ${item.done ? 'abgehakt' : 'wieder geöffnet'}: „${item.name}“`, 'einkauf', null, item.id);
@@ -5953,8 +6187,8 @@
       }
       // Never fall back to local-only creation or independent collection writes.
       if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion/') ||
-          firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
+          !location.pathname.startsWith('/Dominion-Test/') ||
+          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           pendingCollectionWrites.size || !lastRemoteState || !lastRemoteRawState ||
@@ -6115,8 +6349,8 @@
       if (decision === 'extend' && (!Number.isFinite(Date.parse(deadline)) || Date.parse(deadline) <= Date.now())) { showToast('Neue Frist muss in der Zukunft liegen.','error'); return false; }
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser ||
           !['done','rejected','withdraw','extend'].includes(decision) || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
-          firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
+          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion-Test/') ||
+          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           taskCreationPending || mgmtDecisionPending || pendingCollectionWrites.size || !lastRemoteState ||
           !['mgmt','rewardLedger','deletedRewardKeys','activityFeed'].every(k => sameRemoteValue(appState[k],lastRemoteState[k]))) {
@@ -6168,14 +6402,14 @@
           return next;
         },(error,committed)=>error?reject(error):resolve(committed),false));
         if (!result) throw new Error('Serverstand geändert; keine Buchung vorgenommen.');
-        showToast('Aufgabenabschluss auf Server gespeichert.'); return true;
+        showToast('Aufgabenabschluss auf TEST-Server gespeichert.'); return true;
       } catch(error) { showToast('Abschluss nicht ausgeführt: '+error.message,'error'); return false; }
       finally { taskClosurePending = false; }
     }
     async function restoreWithdrawnTask(id) {
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
-          firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
+          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion-Test/') ||
+          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || roleWriteBusy() || !lastRemoteRawState)
         return showToast('Wiederherstellung gesperrt: Synchronisation zuerst prüfen.','error');
       const saved = appState.taskTrash?.[id];
@@ -6816,8 +7050,8 @@
       window.applicationDecisionConfirmed = null;
       // No local fallback: application, catalog and reward ledger must commit together.
       if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion/') ||
-          firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
+          !location.pathname.startsWith('/Dominion-Test/') ||
+          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           taskCreationPending || pendingCollectionWrites.size ||
