@@ -6187,8 +6187,8 @@
       }
       // Never fall back to local-only creation or independent collection writes.
       if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion-Test/') ||
-          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM ||
+          !location.pathname.startsWith('/Dominion/') ||
+          firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           pendingCollectionWrites.size || !lastRemoteState || !lastRemoteRawState ||
@@ -6349,8 +6349,8 @@
       if (decision === 'extend' && (!Number.isFinite(Date.parse(deadline)) || Date.parse(deadline) <= Date.now())) { showToast('Neue Frist muss in der Zukunft liegen.','error'); return false; }
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser ||
           !['done','rejected','withdraw','extend'].includes(decision) || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion-Test/') ||
-          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM || !firebaseDbRef || !productionRoomLoaded ||
+          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
+          firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           taskCreationPending || mgmtDecisionPending || pendingCollectionWrites.size || !lastRemoteState ||
           !['mgmt','rewardLedger','deletedRewardKeys','activityFeed'].every(k => sameRemoteValue(appState[k],lastRemoteState[k]))) {
@@ -6408,8 +6408,8 @@
     }
     async function restoreWithdrawnTask(id) {
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion-Test/') ||
-          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM || !firebaseDbRef || !productionRoomLoaded ||
+          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
+          firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || roleWriteBusy() || !lastRemoteRawState)
         return showToast('Wiederherstellung gesperrt: Synchronisation zuerst prüfen.','error');
       const saved = appState.taskTrash?.[id];
@@ -7050,8 +7050,8 @@
       window.applicationDecisionConfirmed = null;
       // No local fallback: application, catalog and reward ledger must commit together.
       if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion-Test/') ||
-          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM ||
+          !location.pathname.startsWith('/Dominion/') ||
+          firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           taskCreationPending || pendingCollectionWrites.size ||
