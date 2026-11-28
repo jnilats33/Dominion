@@ -2516,13 +2516,13 @@
       }
       if (productionSyncConflict && lastRemoteState && firebaseDbRef &&
           location.hostname === 'jnilats33.github.io' &&
-          location.pathname.startsWith('/Dominion-Test/') &&
-          firebaseRoomPathPending === DEVELOPMENT_TEST_ROOM) {
+          location.pathname.startsWith('/Dominion/') &&
+          firebaseRoomPathPending === DEFAULT_ROOM_CODE) {
         const resolve = document.createElement('button');
         resolve.type = 'button';
         resolve.className = 'ml-2 mt-2 px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm';
         resolve.textContent = 'Konflikt abschließen – Serverdaten übernehmen';
-        // TEST-only persistent diagnostic. No Firebase writes or changes to guards.
+        // PROD local-only diagnostic. No Firebase writes or changes to guards.
         const resolveDiagnostic = document.createElement('pre');
         resolveDiagnostic.className = 'mt-3 p-3 text-xs whitespace-pre-wrap break-words rounded-lg border border-amber-500/40 bg-black/40 text-amber-100';
         resolveDiagnostic.setAttribute('role', 'status');
@@ -2539,14 +2539,14 @@
             const snapshot = await firebaseDbRef.once('value');
             const raw = snapshot.val();
             if (!raw || !raw.mgmt || !raw.basics || !raw.permissions) throw new Error('Serverdaten nicht vollständig.');
-            // TEST-only final guard: compare fresh server state with the
+            // PROD final guard: compare fresh server state with the
             // preserved local draft before discarding anything locally.
             if (!productionSyncConflict || !testAuthUser ||
                 testAuthRole !== 'Master' || currentRole !== 'Master' ||
                 location.hostname !== 'jnilats33.github.io' ||
-                !location.pathname.startsWith('/Dominion-Test/') ||
-                firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM)
-              throw new Error('TEST-Sicherheitsbedingungen nicht erfüllt.');
+                !location.pathname.startsWith('/Dominion/') ||
+                firebaseRoomPathPending !== DEFAULT_ROOM_CODE)
+              throw new Error('PROD-Sicherheitsbedingungen nicht erfüllt.');
             const draft = JSON.parse(localStorage.getItem(SYNC_CONFLICT_DRAFT_KEY) || 'null');
             if (!draft?.drafts || typeof draft.drafts !== 'object')
               throw new Error('Konfliktentwurf fehlt oder ist nicht lesbar.');
