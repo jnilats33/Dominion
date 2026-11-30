@@ -7264,6 +7264,54 @@
       }
     }
 
+    let ruleCatalogOpen=true;
+    function renderRuleTree(listEl,items) {
+      listEl.replaceChildren();
+      const toolbar=document.createElement('div');
+      toolbar.className='flex flex-wrap justify-between items-center gap-2 mb-3';
+      const heading=document.createElement('span');heading.className='font-semibold text-amber-300';heading.textContent=(ruleCatalogOpen?'▾ ':'▸ ')+'Regelwerk ('+items.length+')';heading.setAttribute('role','button');heading.tabIndex=0;heading.setAttribute('aria-expanded',String(ruleCatalogOpen));heading.classList.add('cursor-pointer');heading.onclick=()=>{ruleCatalogOpen=!ruleCatalogOpen;renderVerwaltung();};heading.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();heading.click();}};toolbar.append(heading);
+      const button=(label,title,action)=>{const b=document.createElement('button');b.type='button';b.className='px-2 py-1 rounded-lg bg-white/5 text-xs';b.textContent=label;b.title=title;b.onclick=action;return b;};
+      if(currentRole==='Master'||['edit','delete','editOwn','editOthers','add','deleteOwn','deleteOthers'].some(k=>hasPermission('regeln',k))){const modeButton=button(ruleEditMode?'✓ Zum Ansichtsmodus':'✏️ Bearbeiten','Ansicht wechseln',()=>{ruleEditMode=!ruleEditMode;renderVerwaltung();});modeButton.className='px-3 py-2 rounded-lg text-xs font-semibold border border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25';modeButton.setAttribute('aria-pressed',String(ruleEditMode));toolbar.append(modeButton);}
+      if(ruleEditMode&&currentRole==='Master'&&ruleUndo){const undoButton=button('↶ Rückgängig','Letzte Verschiebung rückgängig',()=>commitRuleMove(null,null,true));undoButton.className='px-3 py-2 rounded-lg text-xs font-semibold border border-slate-500 bg-slate-700/50 text-slate-100 hover:bg-slate-700';toolbar.append(undoButton);}
+      if(ruleEditMode&&hasPermission('regeln','add'))toolbar.append(button('+ Hauptregel','Hauptregel anlegen',()=>addRuleChild(null)));
+      listEl.append(toolbar);
+      if(!ruleCatalogOpen)return;
+      let rows;try{rows=DominionRuleTree.tree(items);}catch(e){const p=document.createElement('p');p.textContent='Regelstruktur ungültig. Keine Änderungen möglich.';listEl.append(p);return;}
+      const hidden=new Set();
+      for(const item of rows){
+        if(hidden.has(item.parentId)){hidden.add(item.id);continue;}
+        const card=document.createElement('div');card.className='p-3 rounded-xl bg-white/[0.03] border border-slate-800 mb-2';
+        // Visual hierarchy only: responsive indentation and subtle depth accents.
+        const indent=Math.min(item.depth*(window.innerWidth<480?18:24),window.innerWidth<480?72:120);
+        card.style.marginLeft=indent+'px';
+        const level=Math.min(item.depth,3);
+        card.style.backgroundColor=['rgba(201,151,62,0.075)','rgba(148,163,184,0.065)','rgba(100,116,139,0.105)','rgba(148,163,184,0.035)'][level];
+        card.style.borderLeft='3px solid '+['rgba(201,151,62,0.55)','rgba(201,151,62,0.32)','rgba(148,163,184,0.36)','rgba(148,163,184,0.20)'][level];
+        if(item.depth===0)card.style.marginTop='14px';
+        card.id='item-'+item.id;card.dataset.ruleId=item.id;
+        const head=document.createElement('div');head.className='flex items-center gap-2';
+        const toggleSlot=document.createElement('span');toggleSlot.className='inline-flex items-center justify-center shrink-0';toggleSlot.style.width='28px';
+        if(rows.some(r=>r.parentId===item.id)){const toggle=button(collapsedRuleIds.has(item.id)?'▸':'▾','Unterregeln ein-/ausklappen',()=>{if(collapsedRuleIds.has(item.id))collapsedRuleIds.delete(item.id);else collapsedRuleIds.add(item.id);renderVerwaltung();});toggle.style.width='28px';toggle.setAttribute('aria-expanded',String(!collapsedRuleIds.has(item.id)));toggleSlot.append(toggle);}
+        head.append(toggleSlot);
+        if(collapsedRuleIds.has(item.id))hidden.add(item.id);
+        const title=document.createElement('span');title.className='font-semibold text-sm break-words min-w-0';title.textContent=item.number+' '+(item.title||'');head.append(title);
+        if(DominionRuleTree.locked(rows,item.id)){const lock=document.createElement('span');lock.textContent=item.branchLocked?'▣ 🔒':'🔒';lock.title=item.branchLocked?'Zweigsperre':item.masterLocked?'Einzelsperre':'Geerbte Sperre';lock.setAttribute('aria-label',lock.title);lock.className=item.branchLocked||item.masterLocked?'text-amber-400':'grayscale opacity-60';head.append(lock);}
+        card.append(head);
+        if(item.desc){const p=document.createElement('p');p.className='text-xs text-slate-400 mt-1 whitespace-pre-wrap break-words';p.textContent=item.desc;card.append(p);}
+        if(ruleEditMode){const controls=document.createElement('div');controls.className='flex flex-wrap gap-2 mt-2';
+          if(currentRole==='Master')controls.append(button('✏️','Bearbeiten',()=>proposeRuleEdit(item)));
+          else {const p=appState.permissions?.regeln||{};if(p[item.createdBy==='Daisy'?'editOwn':'editOthers']??p.edit)controls.append(button((p.reviewRequired||DominionRuleTree.locked(rows,item.id))?'✏️ Vorschlag':'✏️','Regel bearbeiten oder Änderung vorschlagen',()=>proposeRuleEdit(item)));}
+          if(currentRole==='Master'||(appState.permissions?.regeln?.[item.createdBy==='Daisy'?'editOwn':'editOthers']??appState.permissions?.regeln?.edit))for(const [direction,label,title] of [['up','↑','Nach oben'],['down','↓','Nach unten'],['left','←','Höhere Ebene'],['right','→','Unterordnen']]){const b=button(label,title,()=>currentRole==='Master'?commitRuleMove(item.id,direction):proposeRuleMove(item,direction));b.disabled=ruleMovePending||!ruleMovePlan(rows,item.id,direction);if(b.disabled)b.classList.add('opacity-30');controls.append(b);}
+          if(currentRole==='Master'){controls.append(button(item.masterLocked?'🔒':'🔓','Einzelsperre umschalten',()=>toggleRuleLock(item.id,false)));controls.append(button(item.branchLocked?'🔒 Zweig':'🔓 Zweig','Zweigsperre umschalten',()=>toggleRuleLock(item.id,true)));}
+          if(currentRole==='Master'||(appState.permissions?.regeln?.[item.createdBy==='Daisy'?'deleteOwn':'deleteOthers']??appState.permissions?.regeln?.delete))controls.append(button('🗑️','Regel löschen oder Löschung vorschlagen',()=>requestRuleDelete(item)));
+          if(hasPermission('regeln','add'))controls.append(button('+ Unterregel','Unterregel anlegen oder vorschlagen',()=>addRuleChild(item)));
+          if(currentRole==='Master'){const grip=button('⠿','Ziehen: oben/unten neben Regel, Mitte als Unterregel',()=>{});grip.style.cursor='grab';attachRuleDrag(grip,item,rows,listEl);controls.prepend(grip);}
+          card.append(controls);
+        }
+        listEl.append(card);
+      }
+    }
+
     function renderVerwaltung() {
       const visibleCats = MGMT_CATEGORIES.filter(cat => cat.id !== 'aufgaben' && hasPermission(cat.id, 'visible'));
       const subTabsEl = document.getElementById('verwaltung-subtabs');
