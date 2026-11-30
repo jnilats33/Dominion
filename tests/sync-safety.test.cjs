@@ -17,7 +17,7 @@ function harness(remote, local) {
   const notifications = [];
   const calls = [];
   const sandbox = {
-    appState: structuredClone(local), lastRemoteState: structuredClone(remote),
+    appState: structuredClone(local), lastRemoteState: structuredClone(remote), lastRemoteRawState: structuredClone(remote),
     firebaseDbRef: {child(key) {return {transaction(update, done) {
       calls.push(key);
       const result = update(structuredClone(state[key] ?? null));
@@ -80,7 +80,7 @@ function delayedHarness(remote,local) {
   let state=structuredClone(remote);
   const pending=[], notifications=[];
   const sandbox={
-    appState:structuredClone(local),lastRemoteState:structuredClone(remote),
+    appState:structuredClone(local),lastRemoteState:structuredClone(remote),lastRemoteRawState:structuredClone(remote),
     firebaseDbRef:{child(key){return {transaction(update,done){pending.push({key,update,done});}}}},
     productionRoomLoaded:true,productionSyncConflict:false,isApplyingRemoteUpdate:false,
     saveStateLocalOnly(){},sanitizeForFirebase:x=>JSON.parse(JSON.stringify(x)),
@@ -131,7 +131,7 @@ test('room listener must preserve unsaved local edits during pending transaction
 function listenerHarness(remote,local) {
   const pending=[];
   const sandbox={
-    appState:structuredClone(local),lastRemoteState:structuredClone(remote),
+    appState:structuredClone(local),lastRemoteState:structuredClone(remote),lastRemoteRawState:structuredClone(remote),
     productionRoomLoaded:true,productionSyncConflict:false,isApplyingRemoteUpdate:false,
     firebaseDbRef:{child(key){return {transaction(update,done){pending.push({key,update,done});}}}},
     saveStateLocalOnly(){},sanitizeForFirebase:x=>JSON.parse(JSON.stringify(x)),
@@ -142,6 +142,7 @@ function listenerHarness(remote,local) {
   const end=html.indexOf("}, (error) => {",start);
   assert.ok(start>=0&&end>start);
   const listenerBody=html.slice(start+"firebaseDbRef.on('value', (snapshot) => {".length,end);
+  sandbox.listenerRef=sandbox.firebaseDbRef;
   vm.createContext(sandbox);
   vm.runInContext(source+'\nthis.runPersist=persistState;this.deliver=function(snapshot){'+listenerBody+'};',sandbox);
   const valid=data=>({mgmt:{aufgaben:[]},basics:{},permissions:{},...structuredClone(data)});
