@@ -1,0 +1,11 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+test('inline JavaScript parses',()=>{const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());assert.ok(scripts.length);for(const s of scripts)new vm.Script(s);});
+test('production room retained',()=>assert.match(html,/const DEFAULT_ROOM_CODE = 'D\+W Connection';/));
+test('production push callable retained',()=>{assert.ok(html.includes("httpsCallable('registerProductionPushDevice')"));assert.ok(!html.includes("httpsCallable('registerTestPushDevice')"));});
+test('development rule importer excluded',()=>assert.ok(!html.includes('importDevelopmentRuleCatalog')));
+test('new reminder editor excluded',()=>{for(const n of ['reminderDefaults','renderReminderDefaultsPanel','renderReminderEditor','readReminderEditor'])assert.ok(!html.includes('function '+n+'('),n);});
+test('rule module loaded before main program',()=>{const i=html.indexOf('src="./rule-tree.js"');assert.ok(i>=0&&i<html.indexOf('const APP_VERSION'));});
+test('rule writes target production environment',()=>{const lines=html.split('\n').filter(l=>l.includes('ruleWriteBlocked()')&&l.includes('location.pathname'));assert.equal(lines.length,6);for(const l of lines){assert.ok(l.includes('DEFAULT_ROOM_CODE'));assert.ok(l.includes("'/Dominion/'"));assert.ok(!l.includes('/Dominion-Test/'));}});

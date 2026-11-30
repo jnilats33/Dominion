@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dominion – v2.16</title>
+  <title>Dominion – v2.18</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -284,7 +284,7 @@
             <h3 class="font-display text-sm font-bold text-[#e5b55c] flex items-center gap-2">
               <span>🚀</span> Update-News: Dominion <span id="dashboard-version-news"></span>
             </h3>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.16</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.18</span>
           </div>
           <details id="dashboard-news-current" class="group border-t border-slate-800 pt-3" open>
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-[#e5b55c] hover:text-white">
@@ -292,7 +292,7 @@
               <span class="group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
             </summary>
             <div class="mt-3 space-y-3">
-          <p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul>
+          <p class="text-[11px] text-slate-400">Version 2.18 · Regelwerk</p><p class="text-xs text-slate-300">Das Regelwerk wurde zu einer hierarchischen Verwaltung mit eigenen Änderungsprozessen ausgebaut.</p><div><h4 class="font-semibold text-xs text-[#e5b55c]">Hierarchisches Regelwerk</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Hauptregeln und beliebig verschachtelte Unterregeln in einer Baumansicht.</li><li>Automatische hierarchische Nummerierung (1, 1.1, 1.1.1) unabhängig von der dauerhaften internen Identität.</li><li>Ein- und ausklappbare Regelzweige und gesonderter Bearbeitungsmodus.</li><li>Regeln über Richtungstasten verschieben; Master kann zusätzlich Drag-and-drop nutzen.</li><li>Letzte Regelverschiebung rückgängig machen, sofern der Datenstand dies zulässt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Berechtigungen und Sperren</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Einzelsperren und vererbbare Zweigsperren durch Master.</li><li>Differenzierte Rechte für eigene und fremde Regeln; gesperrte Änderungen können bei entsprechender Berechtigung als Vorschlag eingereicht werden.</li><li>Anträge auf Neuanlage, Änderung, Verschiebung und Löschung mit Freigabe, Ablehnung oder Nachbesserung.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Löschung und Punkte</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regel einzeln löschen und Unterregeln erhalten oder den gesamten Zweig löschen.</li><li>Konfigurierte Punktegutschrift für neue Regeln durch Daisy erst bei direkter Anlage beziehungsweise Freigabe.</li><li>Änderung, Verschiebung und Löschung lösen keine automatische Punktebuchung aus.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Historie und Benachrichtigungen</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regeländerungen mit Rolle, Zeitpunkt und Änderungsdaten dokumentieren.</li><li>Integration in Activity Stream und rollenbezogene Verwaltungszähler.</li><li>Antragsentscheidungen und ungelesene Regeländerungen werden getrennt berücksichtigt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Technik und Datenintegrität</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Atomare Regeltransaktionen mit Prüfung des Serverstands und Schutz vor konkurrierenden Änderungen.</li><li>Veraltete Anträge werden anhand relevanter Vergleichsdaten geprüft.</li><li>Regelhistorie vor Überschreiben durch allgemeine Synchronisation geschützt.</li><li>Bestehende Regeln werden für die Baumdarstellung normalisiert; die übrigen Verwaltungsbereiche bleiben erhalten.</li></ul></div><p class="text-[11px] text-slate-400">Nicht Bestandteil dieser Freigabe: zeitgesteuerte Erinnerungen aus TEST 2.17 und neue Regel-Pushmeldungen. Praktische Funktionsprüfung nach Freigabe vorgesehen.</p>
             </div>
           </details>
           <details id="dashboard-news-history" class="group border-t border-slate-800 pt-3">
@@ -304,7 +304,7 @@
               <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full min-w-[340px] text-left border-collapse">
                   <thead class="bg-white/[0.05] text-slate-400"><tr><th scope="col" class="px-3 py-2 w-28">Version / Datum</th><th scope="col" class="px-3 py-2">Änderungen im Einzelnen</th></tr></thead>
-                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
+                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.16 · 28.11.2026</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.9<div class="font-normal text-[10px] text-slate-500 mt-1">21.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Kalender</strong><ul class="list-disc pl-4 space-y-1"><li>Termin-Pop-ups zur Anlage und Bearbeitung eingeführt.</li><li>Termine mit Start- und Enddatum sowie Uhrzeiten, auch über mehrere Tage, unterstützt.</li><li>Gemeinsame Termine für Master und Daisy als verknüpfte Einträge angelegt.</li><li>Getrennte Plus- und Minuspunkte für Erfüllung und Nichterfüllung vorgesehen; Buchung erst nach Bestätigung.</li></ul></div><div><strong class="text-slate-200">Dashboard &amp; Ansicht</strong><ul class="list-disc pl-4 space-y-1"><li>Dashboard-Bereiche lassen sich in der gewünschten Reihenfolge sortieren.</li><li>Einzelne Statistik-Kacheln sind in den Ansichtseinstellungen ein- und ausblendbar.</li><li>Zwei neue Kacheln: eingelöste Belohnungen und zu erwartende Bestrafungen.</li></ul></div><div><strong class="text-slate-200">Neue Inhalte</strong><ul class="list-disc pl-4 space-y-1"><li>Menüzähler für neue beziehungsweise ungelesene Inhalte ergänzt.</li><li>Kennzeichnung neuer Inhalte in den betroffenen Bereichen überarbeitet.</li></ul></div><div><strong class="text-slate-200">Chat &amp; Medien</strong><ul class="list-disc pl-4 space-y-1"><li>Chat- und Audioverhalten überarbeitet.</li><li>Bilder-Upload für Toys und Kleidung wiederhergestellt beziehungsweise weiter abgesichert.</li></ul></div><div><strong class="text-slate-200">Synchronisation &amp; Datenbestand</strong><ul class="list-disc pl-4 space-y-1"><li>Abgleich von lokalem Zustand und Firebase-Serverbestand geprüft.</li><li>Schreibkonflikte werden gesperrt und ein lokaler Konfliktentwurf wird gesichert.</li><li>Konfliktprüfung ohne Schreibzugriff auf Serverdaten ergänzt.</li><li>Test-Strafennummern bleiben bei der lokalen Nummerierung erhalten, um unbeabsichtigte Abweichungen zu vermeiden.</li><li>Konflikt kann nach bewusster Bestätigung durch Übernahme des aktuellen Serverstands abgeschlossen werden.</li><li>Eine zwischenzeitlich geprüfte gezielte Strafennummern-Reparatur wurde wegen nicht erfüllter Sicherheitsbedingungen nicht durchgeführt.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.8<div class="font-normal text-[10px] text-slate-500 mt-1">20.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Punkte &amp; Verwaltung</strong><ul class="list-disc pl-4 space-y-1"><li>Punktebuchungen und Löschfunktion überarbeitet.</li><li>Verbesserungen an Dashboard und Benachrichtigungen.</li><li>Synchronisationsverhalten untersucht und verbessert.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.7<div class="font-normal text-[10px] text-slate-500 mt-1">19.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Belohnungen &amp; Strafen</strong><ul class="list-disc pl-4 space-y-1"><li>Punktewerte für Belohnungen und Strafen direkt im Formular.</li><li>Löschfunktion für Punktebuchungen eingeführt; Fehler später in v2.8 behoben.</li><li>Bonus-Hinweise für Daisy ergänzt.</li></ul></div><div><strong class="text-slate-200">Dashboard</strong><ul class="list-disc pl-4 space-y-1"><li>Bereiche „Heute“ und „Nächste Termine &amp; Deadlines“ mit Rollenfilter ergänzt.</li></ul></div></td></tr>
@@ -1143,6 +1143,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
+  <script src="./rule-tree.js"></script>
 
   <script>
     /**
@@ -1150,7 +1151,7 @@
      * DOMINION APP v2.3 - STATE, MIGRATION & FCM PUSH ENGINE
      * =========================================================================
      */
-    const APP_VERSION = '2.16';
+    const APP_VERSION = '2.18';
     const STORAGE_KEY = 'dominion_app_state_v2';
     const LEGACY_KEYS = [];
     const DEVICE_PREFS_KEY = 'dominion_device_prefs_v2';
@@ -3043,6 +3044,8 @@
       delete stateWithoutChat.chat;
       delete stateWithoutChat.chatV2;
       delete stateWithoutChat.fcmToken;
+      // Rule history is transaction-owned.
+      delete stateWithoutChat.ruleHistory;
       for (const [key, value] of Object.entries(stateWithoutChat)) {
         if (key === 'firebase' || key === 'version') continue;
         const baseline = lastRemoteState[key] === undefined ? null : lastRemoteState[key];
@@ -3234,7 +3237,7 @@
     let activeAuthApp = null, authBusy = false, authReady = false;
     let pushRegistrationQueue = Promise.resolve();
     function roleWriteBusy() {
-      return authBusy || calendarWritePending || pendingCollectionWrites.size || recoveryPending || deadlineTransactionPending || taskCreationPending || taskClosurePending || redemptionPending || mgmtDecisionPending || mgmtReadReceiptPending || developmentBalancePending || developmentImportPending || pushSaving;
+      return authBusy || ruleMovePending || calendarWritePending || pendingCollectionWrites.size || recoveryPending || deadlineTransactionPending || taskCreationPending || taskClosurePending || redemptionPending || mgmtDecisionPending || mgmtReadReceiptPending || developmentBalancePending || developmentImportPending || pushSaving;
     }
     function roleFirebaseApp() {
       if (!activeAuthApp || !testAuthUser || testAuthRole !== currentRole) throw new Error('Keine passende Firebase-Sitzung.');
@@ -3683,6 +3686,7 @@
       {id:'rewards',label:'Rewards'}, {id:'einstellungen',label:'Einstellungen'}
     ];
     function activityEventType(item) {
+      if(item.eventType==='ruleChanged')return /gelöscht/.test(item.action)?'deleted':/angelegt/.test(item.action)?'created':'changed';
       if (String(item.id || '').startsWith('application-feed-')) {
         const action = String(item.action || '');
         if (action.startsWith('Antrag gestellt')) return 'submitted';
@@ -4015,6 +4019,8 @@
     }
     function canChangeEntry(category, action, entry) {
       if (category === 'aufgaben' && currentRole === 'Master') return true;
+      if(category==='regeln'&&currentRole==='Master')return true;
+      if(category==='regeln'&&entry){try{const rows=DominionRuleTree.normalize(appState.mgmt.regeln);if(DominionRuleTree.locked(rows,entry.id))return false;if(action==='delete'&&[...DominionRuleTree.descendants(rows,entry.id)].some(id=>DominionRuleTree.locked(rows,id)))return false;}catch(e){return false;}}
       if (entry?.masterLocked === true) return false;
       if (currentRole === 'Master') return true;
       if (!entry || !['edit','delete'].includes(action)) return false;
@@ -4075,11 +4081,22 @@
       menuNewHighlights[tab] = new Set(ids);
       badgeSave(tab, badgeItems(tab).map(x => String(x.id)));
     }
+    function applicationAuthor(a){return a?.submittedBy||a?.history?.[0]?.role||a?.item?.createdBy;}
+    function ruleUnreadEvents(){
+      const entries=Object.values(lastRemoteRawState?.ruleHistory||{}).filter(x=>x&&x.id&&x.role!==currentRole&&x.action!=='Antrag freigegeben');
+      const seen=badgeSeen('ruleHistory');
+      if(seen===null){if(lastRemoteRawState)badgeSave('ruleHistory',entries.map(x=>x.id));return [];}
+      return entries.filter(x=>!seen.includes(x.id));
+    }
+    function acknowledgeRuleHistory(ids){
+      badgeSave('ruleHistory',[...(badgeSeen('ruleHistory')||[]),...ids]);
+      updateMgmtNavigationBadges();
+    }
     function mgmtAttentionCount(cat) {
-      return (appState.mgmtApplications || []).filter(a =>
+      return (cat==='regeln'?ruleUnreadEvents().length:0)+ (appState.mgmtApplications || []).filter(a =>
         a.category === cat && a.item &&
         ((currentRole === 'Master' && a.status === 'pending') ||
-         (currentRole === 'Daisy' && a.status === 'revision' && a.item.createdBy === 'Daisy') ||
+         (currentRole === 'Daisy' && a.status === 'revision' && applicationAuthor(a) === 'Daisy') ||
          isMgmtDecisionUnread(a))
       ).length;
     }
@@ -4745,7 +4762,7 @@
       return 'dominion-prod-decision-read:Daisy:' + a.id + ':' + String(a.decidedAt || 0);
     }
     function isMgmtDecisionUnread(a) {
-      if (currentRole !== 'Daisy' || a.item?.createdBy !== 'Daisy' ||
+      if (currentRole !== 'Daisy' || applicationAuthor(a) !== 'Daisy' ||
           !['approved','rejected'].includes(a.status)) return false;
       if (a.readByDaisyAt && Number(a.readByDaisyAt) >= Number(a.decidedAt || 0)) return false;
       try { return localStorage.getItem(mgmtDecisionReadKey(a)) !== '1'; }
@@ -4771,7 +4788,7 @@
           firebaseDbRef.child('mgmtApplications').transaction(current => {
             if (!Array.isArray(current)) return;
             const entry = current.find(x => x && x.id === id);
-            if (!entry || entry.item?.createdBy !== 'Daisy' ||
+            if (!entry || applicationAuthor(entry) !== 'Daisy' ||
                 !['approved','rejected'].includes(entry.status) ||
                 Number(entry.decidedAt || 0) !== decidedAt) return;
             if (Number(entry.readByDaisyAt || 0) >= decidedAt && decidedAt > 0) return;
@@ -5624,7 +5641,7 @@
     }
     let calendarWritePending = false;
     async function commitCalendar(data, original, pair) {
-      if(calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || location.hostname!=='jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
+      if(ruleMovePending || calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || location.hostname!=='jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
         calendarConflictMessage('Speichern derzeit nicht möglich. Bitte Live-Synchronisation prüfen.'); return false;
       }
       const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=getDisplayName(role);
@@ -6041,7 +6058,7 @@
     let deadlineTransactionPending = false;
     function processTaskDeadlines() {
       migrateLegacyTasks();
-      if (taskClosurePending || deadlineTransactionPending || !firebaseDbRef || !productionRoomLoaded ||
+      if (ruleMovePending || taskClosurePending || deadlineTransactionPending || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending ||
           pendingCollectionWrites.size || !lastRemoteState || !lastRemoteRawState ||
           firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM) return false;
@@ -6161,7 +6178,7 @@
     let taskCreationPending = false;
     async function saveTask() {
       if (!editingTaskId && currentRole !== 'Master' && (!hasPermission('aufgaben', 'add') || document.getElementById('task-kind').value !== 'personal')) return;
-      if (taskCreationPending) return;
+      if (ruleMovePending || taskCreationPending) return;
       const title = document.getElementById('task-title').value.trim();
       const desc = document.getElementById('task-desc').value.trim();
       const assignee = document.getElementById('task-assignee').value;
@@ -6932,6 +6949,7 @@
     }
 
 
+    function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
     function renderMgmtApplications() {
       let panel = document.getElementById('mgmt-applications-panel');
       if (!panel) {
@@ -6944,11 +6962,11 @@
       const applications = (appState.mgmtApplications || []).filter(a =>
         a.category === activeMgmtCategory &&
         ['pending','revision'].includes(a.status) &&
-        (currentRole === 'Master' || a.item?.createdBy === currentRole));
+        (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const history = (appState.mgmtApplications || []).filter(a =>
         a.category === activeMgmtCategory &&
         ['approved','rejected'].includes(a.status) &&
-        (currentRole === 'Master' || a.item?.createdBy === currentRole));
+        (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const requestsOpen = panel.querySelector('[data-str-section="requests"]')?.open ?? true;
       const historyOpen = panel.querySelector('details')?.open ?? false;
       panel.classList.toggle('hidden', !MGMT_CATEGORIES.some(cat => cat.id === activeMgmtCategory && cat.id !== 'aufgaben' && (appState.permissions?.[cat.id]?.reviewRequired || applications.length || history.length)));
@@ -7012,7 +7030,7 @@
     function editMgmtApplication(id) {
       if (currentRole !== 'Master') return;
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
-      if (!a || a.status !== 'pending' || !a.item || a.item.masterLocked) return;
+      if (!a || a.status !== 'pending' || !a.item || (a.item.masterLocked && !a.ruleOperation)) return;
       const title = prompt('Antragsbezeichnung bearbeiten:', a.item.title || '');
       if (title === null || !title.trim()) return;
       const desc = prompt('Antragsbeschreibung bearbeiten:', a.item.desc || '');
@@ -7030,7 +7048,7 @@
     }
     let mgmtDecisionPending = false;
     async function decideMgmtApplication(id, decision) {
-      if (currentRole !== 'Master' || !['approved','revision','rejected'].includes(decision) || mgmtDecisionPending) return;
+      if (currentRole !== 'Master' || !['approved','revision','rejected'].includes(decision) || mgmtDecisionPending || ruleMovePending) return;
       const application = (appState.mgmtApplications || []).find(x => x.id === id);
       if (!application || application.status !== 'pending') return;
       // Route comments through Dominion's own dialog, not browser prompts.
@@ -7088,11 +7106,30 @@
             if (!current || !sameRemoteValue(current,baseline)) return;
             const next = sanitizeForFirebase(current);
             const request = (next.mgmtApplications || []).find(x => x.id === id);
-            if (!request || request.status !== 'pending' || !request.item ||
-                !Array.isArray(next.mgmt?.[request.category])) return;
+            if (!request || request.status !== 'pending' || !request.item) return;
+            if(request.category==='regeln'){next.mgmt ||= {};next.mgmt.regeln=DominionRuleTree.normalize(next.mgmt.regeln);}
+            if(!Array.isArray(next.mgmt?.[request.category]))return;
             if (decision === 'approved') {
+              if(request.category==='regeln'&&request.ruleOperation==='delete'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                if(!request.ruleDeleteBaseline||!sameRemoteValue(rows,request.ruleDeleteBaseline))return;
+                if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||'']),request.ruleStructure))return;
+                try{next.mgmt.regeln=DominionRuleTree.remove(rows,request.item.id,request.deleteMode,'Master');}catch(e){return;}
+              }else if(request.category==='regeln'&&request.ruleOperation==='move'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||'']),request.ruleStructure))return;
+                if(!request.ruleApprovalBaseline||!sameRemoteValue(ruleMoveApprovalBaseline(rows,request.item.id,request.destinationParent,next.permissions?.regeln),request.ruleApprovalBaseline))return;
+                try{next.mgmt.regeln=DominionRuleTree.move(rows,request.item.id,request.destinationParent||null,request.destinationBefore||null,'Master');}catch(e){return;}
+              }else if(request.category==='regeln'&&request.ruleOperation==='edit'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                const target=rows.find(x=>x.id===request.item.id);
+                if(!target||!sameRemoteValue({title:target.title||'',desc:target.desc||''},request.ruleBaseline))return;
+                target.title=request.item.title;target.desc=request.item.desc||'';
+                next.mgmt.regeln=rows;
+              }else{
               if (next.mgmt[request.category].some(item => item.id === request.item.id)) return;
-              next.mgmt[request.category].unshift({...request.item});
+              if(request.category==='regeln'&&request.item.parentId&&!next.mgmt.regeln.some(x=>x.id===request.item.parentId))return;
+              if(request.category==='regeln')next.mgmt.regeln.push({...request.item});else next.mgmt[request.category].unshift({...request.item});
               const key = 'item:' + request.item.id;
               const amount = rewardAmount(next.rewardRules?.[request.category]);
               if (amount > 0 && !(next.rewardLedger || []).some(row => row.id === key) &&
@@ -7101,7 +7138,9 @@
                 next.rewardLedger.push({id:key,amount,description:'Freigegebener Eintrag: ' + request.item.title,
                   timestamp,actorRole:'Master'});
               }
+              }
             }
+            if(decision==='approved'&&request.category==='regeln')recordRuleChange(next,current.mgmt?.regeln,next.mgmt?.regeln,'Master','Antrag freigegeben',timestamp,request.item.id);
             request.status = decision;
             request.comment = comment;
             request.decidedAt = timestamp;
@@ -7121,9 +7160,9 @@
     let applicationImageDraft = null;
     function openApplicationDialog(id, mode) {
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
-      if (!a || !a.item || a.item.masterLocked) return;
+      if (!a || !a.item || (a.item.masterLocked && !a.ruleOperation)) return;
       if (mode === 'revision' && (currentRole !== 'Daisy' || a.status !== 'revision' ||
-          a.item.createdBy !== 'Daisy' || !hasPermission(a.category,'add'))) return;
+          applicationAuthor(a) !== 'Daisy' || !canReviseApplication(a))) return;
       if (mode === 'edit' && (currentRole !== 'Master' || a.status !== 'pending')) return;
       if (mode === 'decision' && (currentRole !== 'Master' || a.status !== 'pending')) return;
       let dialog = document.getElementById('application-edit-dialog');
@@ -7200,7 +7239,7 @@
       const dialog=document.getElementById('application-edit-dialog');
       const id=dialog?.dataset.id,mode=dialog?.dataset.mode;
       const a=(appState.mgmtApplications||[]).find(x=>x.id===id);
-      if (!a || !a.item || a.item.masterLocked) return closeApplicationDialog();
+      if (!a || !a.item || (a.item.masterLocked && !a.ruleOperation)) return closeApplicationDialog();
       if (mode==='decision') {
         if (currentRole!=='Master' || a.status!=='pending') return;
         const decision=dialog.dataset.decision;
@@ -7210,7 +7249,7 @@
         decideMgmtApplication(id,decision);
         return;
       }
-      if (mode==='revision' && (currentRole!=='Daisy' || a.status!=='revision' || a.item.createdBy!=='Daisy' || !hasPermission(a.category,'add'))) return;
+      if (mode==='revision' && (currentRole!=='Daisy' || a.status!=='revision' || applicationAuthor(a)!=='Daisy' || !canReviseApplication(a))) return;
       if (mode==='edit' && (currentRole!=='Master' || a.status!=='pending')) return;
       const title=dialog.querySelector('#application-dialog-title').value.trim();
       if (!title) return showToast('Bezeichnung erforderlich.','error');
@@ -7261,6 +7300,344 @@
         document.getElementById('mgmt-desc').value = '';
         clearMgmtDraftImage();
         syncMgmtPopup();
+      }
+    }
+
+    const collapsedRuleIds = new Set();
+    let ruleEditMode = false;
+    function recordRuleChange(room,before,after,role,action,at,id){
+      const old=DominionRuleTree.tree(before),next=DominionRuleTree.tree(after),map=new Map(old.map(x=>[x.id,x]));
+      const snapshot=x=>({title:x.title||'',desc:x.desc||'',parentId:x.parentId||'',masterLocked:!!x.masterLocked,branchLocked:!!x.branchLocked});
+      const changes=[];
+      for(const x of next){
+        const prior=map.get(x.id),after=snapshot(x),before=prior?snapshot(prior):null;
+        if(!prior||prior.number!==x.number||JSON.stringify(before)!==JSON.stringify(after))
+          changes.push({id:x.id,title:x.title||'',oldNumber:prior?.number||'',newNumber:x.number,...(before?{before}:{}),after});
+      }
+      for(const x of old)if(!next.some(y=>y.id===x.id))changes.push({id:x.id,title:x.title||'',oldNumber:x.number,newNumber:'',before:snapshot(x)});
+      if(!changes.length)return;
+      room.ruleHistory=[{id:'rule-history-'+id+'-'+at,role,action,at,changes},...Object.values(room.ruleHistory||{}).filter(Boolean)];
+      if(action==='Antrag freigegeben')return; // Existing application feed already represents this decision.
+      room.activityFeed=[{id:'rule-event-'+id+'-'+at,actorRole:role,actorName:role,action:'Regelwerk: '+action,targetTab:'verwaltung',targetSubCategory:'regeln',permissionKey:'regeln',targetItemId:id,timestamp:at,eventType:'ruleChanged'},...Object.values(room.activityFeed||{}).filter(Boolean)].slice(0,100);
+    }
+    var ruleMovePending=false;
+    let ruleUndo=null;
+    function ruleWriteBlocked(){return ruleMovePending||calendarWritePending||recoveryPending||deadlineTransactionPending||taskCreationPending||taskClosurePending||redemptionPending||mgmtDecisionPending||mgmtReadReceiptPending||developmentBalancePending||developmentImportPending||pendingCollectionWrites.size||!testAuthUser||testAuthRole!==currentRole;}
+    function ruleMovePlan(rows,id,direction){
+      const r=rows.find(x=>x.id===id);if(!r)return null;
+      const siblings=rows.filter(x=>x.parentId===r.parentId),i=siblings.findIndex(x=>x.id===id);
+      if(direction==='up'&&i>0)return [r.parentId,siblings[i-1].id];
+      if(direction==='down'&&i+1<siblings.length)return [r.parentId,siblings[i+2]?.id||null];
+      if(direction==='right'&&i>0)return [siblings[i-1].id,null];
+      if(direction==='left'&&r.parentId){const p=rows.find(x=>x.id===r.parentId),peers=rows.filter(x=>x.parentId===p.parentId);return [p.parentId,peers[peers.findIndex(x=>x.id===p.id)+1]?.id||null];}
+      return null;
+    }
+    async function commitRuleMove(id,direction,undo=false){
+      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/')){showToast('Regelverschiebung derzeit nicht möglich.','error');return;}
+      const ref=firebaseDbRef,role=currentRole;
+      const baseline=lastRemoteRawState?.mgmt?.regeln||[];
+      if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[])){showToast('Synchronisation abwarten.','error');return;}
+      ruleMovePending=true;
+      let saved=null,previous=null;const at=Date.now(),eventId=undo?ruleUndo?.id:id;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(room=>{
+          if(!room)return;const current=room.mgmt?.regeln;
+          if(ref!==firebaseDbRef||currentRole!==role||!sameRemoteValue(current||[],baseline))return;
+          try{
+            const rows=DominionRuleTree.normalize(current);
+            if(undo){if(!ruleUndo||!sameRemoteValue(current,ruleUndo.after))return;saved=ruleUndo.before;room.mgmt.regeln=saved;recordRuleChange(room,rows,saved,role,'Verschiebung rückgängig',at,eventId);return room;}
+            const plan=Array.isArray(direction)?direction:ruleMovePlan(rows,id,direction);if(!plan)return;
+            previous=rows;saved=DominionRuleTree.move(rows,id,...plan,role);room.mgmt.regeln=saved;recordRuleChange(room,rows,saved,role,'Regelzweig verschoben',at,id);return room;
+          }catch(e){return;}
+        },undefined,false);
+        if(!result.committed)throw Error('Serverstand geändert oder Verschiebung nicht möglich.');
+        ruleUndo=undo?null:{before:previous,after:result.snapshot.val().mgmt.regeln,id};
+        showToast(undo?'Verschiebung rückgängig gemacht.':'Regelzweig verschoben.');
+      }catch(e){showToast(e.message,'error');}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    async function toggleRuleLock(id,branchLock){
+      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      const ref=firebaseDbRef,baseline=lastRemoteRawState?.mgmt?.regeln||[],at=Date.now();
+      if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[])){showToast('Synchronisation abwarten.','error');return;}
+      ruleMovePending=true;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(room=>{
+          if(!room)return;const current=room.mgmt?.regeln;
+          if(ref!==firebaseDbRef||currentRole!=='Master'||!sameRemoteValue(current||[],baseline))return;
+          const rows=DominionRuleTree.normalize(current),item=rows.find(x=>x.id===id);if(!item)return;
+          const field=branchLock?'branchLocked':'masterLocked';item[field]=!item[field];room.mgmt.regeln=rows;recordRuleChange(room,current,rows,'Master',(branchLock?'Zweigsperre':'Einzelsperre')+(item[field]?' gesetzt':' aufgehoben'),at,id);return room;
+        },undefined,false);
+        if(!result.committed)throw Error('Serverstand geändert.');
+        ruleUndo=null;showToast('Regelsperre aktualisiert.');
+      }catch(e){showToast(e.message,'error');}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    function openRuleDialog({heading,title='',desc='',deletion=false,count=1,submit}){
+      if(document.getElementById('rule-operation-dialog'))return;
+      const dialogRole=currentRole,dialogRoom=firebaseDbRef;
+      const dialog=document.createElement('dialog');dialog.id='rule-operation-dialog';dialog.className='bg-slate-900 text-slate-100 border border-amber-600 rounded-xl p-4 w-[92vw] max-w-lg backdrop:bg-black/80';
+      const form=document.createElement('form');form.className='flex flex-col gap-3';dialog.append(form);
+      const h=document.createElement('h2');h.className='text-lg font-bold text-amber-300';h.textContent=heading;form.append(h);
+      let name,body,mode;
+      if(deletion){
+        const p=document.createElement('p');p.textContent=title+' · '+count+' Regel(n) im Zweig';form.append(p);
+        mode=document.createElement('select');mode.className='bg-slate-800 rounded p-2';
+        for(const [value,label] of [['','Bitte auswählen'],['branch','Gesamten Zweig löschen ('+count+')'],...(count>1?[['promote','Nur diese Regel löschen; Unterregeln erhalten']]:[])]){const o=document.createElement('option');o.value=value;o.textContent=label;mode.append(o);}
+        mode.required=true;form.append(mode);
+      }else{
+        name=document.createElement('input');name.className='bg-slate-800 rounded p-2';name.value=title;name.placeholder='Bezeichnung';name.required=true;name.setAttribute('aria-label','Bezeichnung');form.append(name);
+        body=document.createElement('textarea');body.className='bg-slate-800 rounded p-2 min-h-[120px]';body.value=desc;body.placeholder='Regeltext';body.setAttribute('aria-label','Regeltext');form.append(body);
+      }
+      const error=document.createElement('p');error.className='text-rose-300 text-sm';error.setAttribute('role','alert');form.append(error);
+      const buttons=document.createElement('div');buttons.className='flex justify-end gap-2';form.append(buttons);
+      const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Abbrechen';cancel.className='rounded bg-slate-700 px-3 py-2';cancel.onclick=()=>dialog.close();buttons.append(cancel);
+      const save=document.createElement('button');save.type='submit';save.textContent=deletion?'Bestätigen':'Speichern';save.className='rounded bg-amber-700 px-3 py-2';buttons.append(save);
+      let busy=false;dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});dialog.addEventListener('close',()=>dialog.remove());
+      form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;if(currentRole!==dialogRole||testAuthRole!==dialogRole||firebaseDbRef!==dialogRoom){error.textContent='Rolle oder Verbindung geändert. Bitte Dialog neu öffnen.';return;}if(!deletion&&!name.value.trim()){error.textContent='Bezeichnung erforderlich.';return;}busy=true;save.disabled=cancel.disabled=true;error.textContent='';try{const ok=await submit(deletion?mode.value:{title:name.value.trim(),desc:body.value});if(ok===true)dialog.close();else error.textContent='Nicht gespeichert. Eingaben bleiben erhalten; bitte Synchronisation und Berechtigungen prüfen.';}catch(err){error.textContent=err.message||'Speichern fehlgeschlagen.';}finally{busy=false;save.disabled=cancel.disabled=false;}});
+      document.body.append(dialog);dialog.showModal();
+    }
+    async function proposeRuleEdit(item,draft,proposal){
+      const role=currentRole,p=appState.permissions?.regeln||{};
+      if(role!=='Master'&&(!p.visible||!(p[item.createdBy===role?'editOwn':'editOthers']??p.edit)))return;
+      if(!draft){
+        const request=role!=='Master'&&(p.reviewRequired||DominionRuleTree.locked(DominionRuleTree.normalize(appState.mgmt.regeln),item.id));
+        return openRuleDialog({heading:request?'Regeländerung vorschlagen':'Regel bearbeiten',title:item.title||'',desc:item.desc||'',submit:d=>proposeRuleEdit(item,d,request)});
+      }
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||recoveryPending||deadlineTransactionPending||taskCreationPending||mgmtDecisionPending||pendingCollectionWrites.size||!testAuthUser||testAuthRole!==role||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return false;
+      const {title,desc}=draft,ref=firebaseDbRef,at=Date.now(),id='rule-proposal-'+crypto.randomUUID(),baseline={title:item.title||'',desc:item.desc||''};
+      ruleMovePending=true;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(current=>{
+          if(!current||ref!==firebaseDbRef||currentRole!==role||testAuthRole!==role)return;
+          const rows=DominionRuleTree.normalize(current.mgmt?.regeln),target=rows.find(x=>x.id===item.id),p=current.permissions?.regeln||{};
+          if(!target||!sameRemoteValue({title:target.title||'',desc:target.desc||''},baseline))return;
+          if(role!=='Master'&&(!p.visible||!(p[target.createdBy===role?'editOwn':'editOthers']??p.edit)))return;
+          if(!proposal&&role!=='Master'&&(p.reviewRequired||DominionRuleTree.locked(rows,target.id)))return;
+          if(proposal){
+            const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
+            current.mgmtApplications=[{id,category:'regeln',submittedBy:role,ruleOperation:'edit',ruleBaseline:baseline,item:{...target,title,desc},status:'pending',createdAt:at,history:[{action:'submitted',role,at}]},...requests];
+          }else{
+            current.mgmt.regeln=rows.map(x=>x.id===target.id?{...x,title,desc}:x);
+            recordRuleChange(current,rows,current.mgmt.regeln,role,'Regeltext geändert',at,target.id);
+          }
+          return current;
+        },undefined,false);
+        if(!result.committed)throw Error('Regel, Sperre oder Berechtigung inzwischen geändert. Eingaben bleiben erhalten.');
+        ruleUndo=null;showToast(proposal?'Regeländerung zur Prüfung eingereicht.':'Regel gespeichert.');return true;
+      }catch(e){showToast(e.message,'error');return false;}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    function ruleMoveApprovalBaseline(rows,id,parentId,permissions){
+      const branch=DominionRuleTree.descendants(rows,id),map=new Map(rows.map(x=>[x.id,x]));
+      for(const start of [id,parentId]){
+        let row=map.get(start);
+        while(row){branch.add(row.id);row=map.get(row.parentId);}
+      }
+      return {locks:rows.filter(x=>branch.has(x.id)).map(x=>[x.id,!!x.masterLocked,!!x.branchLocked,x.createdBy||'']),permissions:['visible','reviewRequired','editOwn','editOthers','edit'].map(k=>permissions?.[k]??'unset')};
+    }
+    async function proposeRuleMove(item,direction){
+      if(currentRole!=='Daisy'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      const rows=DominionRuleTree.normalize(appState.mgmt.regeln),plan=ruleMovePlan(rows,item.id,direction);if(!plan)return;
+      const localPerm=appState.permissions?.regeln||{};
+      const intendedProposal=!!localPerm.reviewRequired||[...DominionRuleTree.descendants(rows,item.id)].some(x=>DominionRuleTree.locked(rows,x))||!!(plan[0]&&DominionRuleTree.branchLocked(rows,plan[0]));
+      const structure=rows.map(x=>[x.id,x.parentId||'']),ref=firebaseDbRef,at=Date.now(),id='rule-proposal-'+crypto.randomUUID();
+      ruleMovePending=true;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(current=>{
+          if(!current||ref!==firebaseDbRef||currentRole!=='Daisy')return;
+          const p=current.permissions?.regeln;if(!p?.visible)return;
+          const live=DominionRuleTree.normalize(current.mgmt?.regeln);
+          if(!sameRemoteValue(live.map(x=>[x.id,x.parentId||'']),structure))return;
+          const branch=DominionRuleTree.descendants(live,item.id);
+          if(live.some(x=>branch.has(x.id)&&!(p[x.createdBy==='Daisy'?'editOwn':'editOthers']??p.edit)))return;
+          try{DominionRuleTree.move(live,item.id,...plan,'Master');}catch(err){return;}
+          const requiresProposal=!!p.reviewRequired||[...branch].some(x=>DominionRuleTree.locked(live,x))||!!(plan[0]&&DominionRuleTree.branchLocked(live,plan[0]));
+          if(requiresProposal!==intendedProposal)return;
+          if(!requiresProposal){
+            let moved=null;try{moved=DominionRuleTree.move(live,item.id,...plan,'Daisy',x=>!!(p[x.createdBy==='Daisy'?'editOwn':'editOthers']??p.edit));}catch(err){}
+            if(moved){current.mgmt.regeln=moved;recordRuleChange(current,live,moved,'Daisy','Regelzweig verschoben',at,item.id);return current;}
+            return;
+          }
+          const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
+          if(requests.some(x=>x.id===id))return;
+          current.mgmtApplications=[{id,category:'regeln',submittedBy:'Daisy',ruleOperation:'move',ruleStructure:structure,ruleApprovalBaseline:ruleMoveApprovalBaseline(live,item.id,plan[0],p),destinationParent:plan[0]||'',destinationBefore:plan[1]||'',item:{...item,title:'Umgliederung: '+item.title},status:'pending',createdAt:at,history:[{action:'submitted',role:'Daisy',at}]},...requests];return current;
+        },undefined,false);
+        if(!result.committed)throw Error('Struktur oder Berechtigung inzwischen geändert.');
+        showToast('Umgliederung gespeichert oder zur Prüfung eingereicht.');
+      }catch(e){showToast(e.message,'error');}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    async function requestRuleDelete(item,mode,confirmedRows){
+      const rows=DominionRuleTree.normalize(appState.mgmt.regeln),branch=DominionRuleTree.descendants(rows,item.id);
+      if(!mode)return openRuleDialog({heading:currentRole==='Master'?'Regel löschen':'Löschung vorschlagen',title:item.title,deletion:true,count:branch.size,submit:m=>requestRuleDelete(item,m,sanitizeForFirebase(rows))});
+      if(!sameRemoteValue(rows,confirmedRows))throw Error('Regelbestand wurde zwischenzeitlich geändert. Bitte Dialog schließen und Löschung erneut prüfen.');
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      const ref=firebaseDbRef,role=currentRole,at=Date.now(),id='rule-proposal-'+crypto.randomUUID(),baseline=lastRemoteRawState?.mgmt?.regeln||[];
+      if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[]))return;
+      ruleMovePending=true;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(current=>{
+          if(!current||ref!==firebaseDbRef||currentRole!==role||!sameRemoteValue(current.mgmt?.regeln||[],baseline))return;
+          const live=DominionRuleTree.normalize(current.mgmt?.regeln);
+          if(role==='Master'){current.mgmt.regeln=DominionRuleTree.remove(live,item.id,mode,role);recordRuleChange(current,live,current.mgmt.regeln,role,'Regel gelöscht',at,item.id);return current;}
+          const p=current.permissions?.regeln;if(role!=='Daisy'||!p?.visible)return;
+          const canDelete=x=>!!(p[x.createdBy===role?'deleteOwn':'deleteOthers']??p.delete);
+          const canEdit=x=>!!(p[x.createdBy===role?'editOwn':'editOthers']??p.edit);
+          if(!DominionRuleTree.deletionAllowed(live,item.id,mode,canDelete,canEdit))return;
+          if(!p.reviewRequired){
+            let removed=null;try{removed=DominionRuleTree.remove(live,item.id,mode,role,canDelete,canEdit);}catch(err){}
+            if(removed){current.mgmt.regeln=removed;recordRuleChange(current,live,removed,role,'Regel gelöscht',at,item.id);return current;}
+          }
+          const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
+          if(requests.some(x=>x.id===id))return;
+          current.mgmtApplications=[{id,category:'regeln',submittedBy:'Daisy',ruleOperation:'delete',deleteMode:mode,ruleDeleteBaseline:sanitizeForFirebase(live),ruleStructure:live.map(x=>[x.id,x.parentId||'']),item:{...item,title:'Löschung: '+item.title},status:'pending',createdAt:at,history:[{action:'submitted',role,at}]},...requests];return current;
+        },undefined,false);
+        if(!result.committed)throw Error('Serverstand oder Berechtigung geändert.');
+        ruleUndo=null;showToast(role==='Master'?'Regel gelöscht.':'Löschung gespeichert oder zur Prüfung eingereicht.');return true;
+      }catch(e){showToast(e.message,'error');}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    async function addRuleChild(parent,draft,intendedProposal){
+      if(!hasPermission('regeln','add'))return;
+      if(!draft){const proposal=currentRole!=='Master'&&(!!appState.permissions?.regeln?.reviewRequired||!!(parent&&DominionRuleTree.branchLocked(DominionRuleTree.normalize(appState.mgmt.regeln),parent.id)));return openRuleDialog({heading:(parent?'Unterregel':'Hauptregel')+(proposal?' beantragen':' anlegen'),submit:d=>addRuleChild(parent,d,proposal)});}
+      const {title,desc}=draft;
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      const ref=firebaseDbRef,role=currentRole,at=Date.now(),id='mgmt-'+crypto.randomUUID();
+      ruleMovePending=true;
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(current=>{
+          if(!current||ref!==firebaseDbRef||currentRole!==role)return;
+          current.mgmt ||= {};
+          const rows=DominionRuleTree.normalize(current.mgmt?.regeln),target=rows.find(x=>x.id===parent?.id);
+          if(parent&&!target)return;
+          const p=current.permissions?.regeln||{};
+          if(role!=='Master'&&(!p.visible||!p.add))return;
+          const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
+          if(rows.some(x=>x.id===id)||requests.some(x=>x.item?.id===id))return;
+          current.mgmtCounters ||= {};
+          const numbers=[...rows,...requests.filter(x=>x.category==='regeln').map(x=>x.item||{})].map(x=>Number(String(x.itemNumber||'').match(/-(\d+)$/)?.[1])||0);
+          const n=Math.max(Number(current.mgmtCounters.regeln)||0,...numbers)+1;
+          current.mgmtCounters.regeln=n;
+          const item={id,parentId:parent?.id||null,itemNumber:'R-'+String(n).padStart(4,'0'),title:title.trim(),desc,done:false,createdBy:role};
+          const requiresProposal=role!=='Master'&&(!!p.reviewRequired||!!(parent&&DominionRuleTree.branchLocked(rows,parent.id)));
+          if(requiresProposal!==intendedProposal)return;
+          if(requiresProposal){
+            current.mgmtApplications=[{id:'application-'+id,category:'regeln',item,status:'pending',createdAt:at,history:[{action:'submitted',role,at}]},...requests];
+          }else {current.mgmt.regeln=[...rows,item];if(role==='Daisy'){const key='item:'+id,amount=rewardAmount(current.rewardRules?.regeln);const ledger=Object.values(current.rewardLedger||{}).filter(Boolean);if(amount>0&&!ledger.some(x=>x.id===key)&&!Object.values(current.deletedRewardKeys||{}).includes(key))current.rewardLedger=[...ledger,{id:key,amount,description:'Neuer Eintrag: '+title,timestamp:at,actorRole:role}];}recordRuleChange(current,rows,current.mgmt.regeln,role,parent?'Unterregel angelegt':'Hauptregel angelegt',at,id);}
+          return current;
+        },undefined,false);
+        if(!result.committed)throw Error('Unterregel konnte nicht gespeichert werden.');
+        if(parent)collapsedRuleIds.delete(parent.id);ruleUndo=null;showToast('Regel gespeichert oder zur Prüfung eingereicht.');return true;
+      }catch(e){showToast(e.message,'error');}
+      finally{ruleMovePending=false;renderVerwaltung();}
+    }
+    function attachRuleDrag(grip,item,rows,listEl){
+      let start=null,active=false,timer=null,target=null;
+      grip.style.touchAction='none';
+      const clear=()=>{clearTimeout(timer);if(target)target.classList.remove('ring-2','ring-amber-400');target=null;start=null;active=false;};
+      grip.addEventListener('pointerdown',e=>{
+        if(e.button!==0||ruleMovePending)return;
+        start={x:e.clientX,y:e.clientY,id:e.pointerId};grip.setPointerCapture(e.pointerId);
+        timer=setTimeout(()=>{if(start)active=true;},e.pointerType==='touch'?350:0);
+      });
+      grip.addEventListener('pointermove',e=>{
+        if(!start||e.pointerId!==start.id)return;
+        if(!active){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)clear();return;}
+        const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-rule-id]');
+        const valid=el&&listEl.contains(el)&&!DominionRuleTree.descendants(rows,item.id).has(el.dataset.ruleId)?el:null;
+        if(target!==valid){if(target)target.classList.remove('ring-2','ring-amber-400');target=valid;if(target)target.classList.add('ring-2','ring-amber-400');}
+      });
+      grip.addEventListener('pointerup',e=>{
+        if(!start||e.pointerId!==start.id)return;
+        const dest=active&&target?rows.find(x=>x.id===target.dataset.ruleId):null;
+        const rect=target?.getBoundingClientRect();clear();
+        if(!dest||!rect)return;
+        const fraction=(e.clientY-rect.top)/rect.height;
+        const peers=rows.filter(x=>x.parentId===dest.parentId&&x.id!==item.id);
+        const plan=fraction<0.25?[dest.parentId,dest.id]:fraction>0.75?[dest.parentId,peers[peers.findIndex(x=>x.id===dest.id)+1]?.id||null]:[dest.id,null];
+        commitRuleMove(item.id,plan);
+      });
+      grip.addEventListener('pointercancel',clear);grip.addEventListener('lostpointercapture',clear);
+    }
+    let ruleHistoryOpen=false;
+    function renderRuleHistory(listEl){
+      const history=Object.values(lastRemoteRawState?.ruleHistory||{}).filter(Boolean).sort((a,b)=>Number(b.at||0)-Number(a.at||0));
+      const section=document.createElement('details');section.className='rounded-xl border border-slate-700 p-3 mt-3';section.open=ruleHistoryOpen;
+      section.addEventListener('toggle',()=>{ruleHistoryOpen=section.open;if(section.open)acknowledgeRuleHistory(history.slice(0,100).map(x=>x.id));});
+      const summary=document.createElement('summary');summary.className='cursor-pointer font-semibold text-amber-300';summary.textContent='Regelhistorie ('+history.length+')'+(ruleUnreadEvents().length?' · '+ruleUnreadEvents().length+' neu':'');section.append(summary);
+      for(const entry of history.slice(0,100)){
+        const card=document.createElement('div');card.className='mt-2 p-2 rounded-lg bg-white/5';
+        const heading=document.createElement('p');heading.className='text-sm font-semibold';heading.textContent=entry.action+' · '+entry.role;card.append(heading);
+        const time=document.createElement('p');time.className='text-xs text-slate-400';time.textContent=new Date(entry.at).toLocaleString('de-DE');card.append(time);
+        for(const change of Object.values(entry.changes||{})){const line=document.createElement('p');line.className='text-xs break-words mt-1';line.textContent=(change.oldNumber||'–')+' → '+(change.newNumber||'–')+' · '+change.title;card.append(line);
+          if(change.before&&change.after){
+            const fields=[['title','Titel'],['desc','Beschreibung'],['masterLocked','Einzelsperre'],['branchLocked','Zweigsperre']];
+            for(const [key,label] of fields){
+              const a=change.before[key]??'',b=change.after[key]??'';
+              if(a===b)continue;
+              const fmt=v=>typeof v==='boolean'?(v?'aktiv':'inaktiv'):(v||'–');
+              const detail=document.createElement('p');detail.className='text-xs text-slate-300 whitespace-pre-wrap break-words pl-2';
+              detail.textContent=label+': '+fmt(a)+' → '+fmt(b);card.append(detail);
+            }
+          }
+        }
+        section.append(card);
+      }
+      if(history.length>100){const p=document.createElement('p');p.className='text-xs text-slate-400';p.textContent='Die letzten 100 Ereignisse werden angezeigt.';section.append(p);}
+      listEl.append(section);
+    }
+    let ruleCatalogOpen=true;
+    function renderRuleTree(listEl,items) {
+      listEl.replaceChildren();
+      const toolbar=document.createElement('div');
+      toolbar.className='flex flex-wrap justify-between items-center gap-2 mb-3';
+      const heading=document.createElement('span');heading.className='font-semibold text-amber-300';heading.textContent=(ruleCatalogOpen?'▾ ':'▸ ')+'Regelwerk ('+items.length+')';heading.setAttribute('role','button');heading.tabIndex=0;heading.setAttribute('aria-expanded',String(ruleCatalogOpen));heading.classList.add('cursor-pointer');heading.onclick=()=>{ruleCatalogOpen=!ruleCatalogOpen;renderVerwaltung();};heading.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();heading.click();}};toolbar.append(heading);
+      const button=(label,title,action)=>{const b=document.createElement('button');b.type='button';b.className='px-2 py-1 rounded-lg bg-white/5 text-xs';b.textContent=label;b.title=title;b.onclick=action;return b;};
+      if(currentRole==='Master'||['edit','delete','editOwn','editOthers','add','deleteOwn','deleteOthers'].some(k=>hasPermission('regeln',k))){const modeButton=button(ruleEditMode?'✓ Zum Ansichtsmodus':'✏️ Bearbeiten','Ansicht wechseln',()=>{ruleEditMode=!ruleEditMode;renderVerwaltung();});modeButton.className='px-3 py-2 rounded-lg text-xs font-semibold border border-amber-500/50 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25';modeButton.setAttribute('aria-pressed',String(ruleEditMode));toolbar.append(modeButton);}
+      if(ruleEditMode&&currentRole==='Master'&&ruleUndo){const undoButton=button('↶ Rückgängig','Letzte Verschiebung rückgängig',()=>commitRuleMove(null,null,true));undoButton.className='px-3 py-2 rounded-lg text-xs font-semibold border border-slate-500 bg-slate-700/50 text-slate-100 hover:bg-slate-700';toolbar.append(undoButton);}
+      if(ruleEditMode&&hasPermission('regeln','add'))toolbar.append(button('+ Hauptregel','Hauptregel anlegen',()=>addRuleChild(null)));
+      listEl.append(toolbar);
+      if(!ruleCatalogOpen)return;
+      let rows;try{rows=DominionRuleTree.tree(items);}catch(e){const p=document.createElement('p');p.textContent='Regelstruktur ungültig. Keine Änderungen möglich.';listEl.append(p);return;}
+      const hidden=new Set();
+      for(const item of rows){
+        if(hidden.has(item.parentId)){hidden.add(item.id);continue;}
+        const card=document.createElement('div');card.className='p-3 rounded-xl bg-white/[0.03] border border-slate-800 mb-2';
+        // Visual hierarchy only: responsive indentation and subtle depth accents.
+        const indent=Math.min(item.depth*(window.innerWidth<480?18:24),window.innerWidth<480?72:120);
+        card.style.marginLeft=indent+'px';
+        const level=Math.min(item.depth,3);
+        card.style.backgroundColor=['rgba(201,151,62,0.075)','rgba(148,163,184,0.065)','rgba(100,116,139,0.105)','rgba(148,163,184,0.035)'][level];
+        card.style.borderLeft='3px solid '+['rgba(201,151,62,0.55)','rgba(201,151,62,0.32)','rgba(148,163,184,0.36)','rgba(148,163,184,0.20)'][level];
+        if(item.depth===0)card.style.marginTop='14px';
+        card.id='item-'+item.id;card.dataset.ruleId=item.id;
+        const head=document.createElement('div');head.className='flex items-center gap-2';
+        const toggleSlot=document.createElement('span');toggleSlot.className='inline-flex items-center justify-center shrink-0';toggleSlot.style.width='28px';
+        if(rows.some(r=>r.parentId===item.id)){const toggle=button(collapsedRuleIds.has(item.id)?'▸':'▾','Unterregeln ein-/ausklappen',()=>{if(collapsedRuleIds.has(item.id))collapsedRuleIds.delete(item.id);else collapsedRuleIds.add(item.id);renderVerwaltung();});toggle.style.width='28px';toggle.setAttribute('aria-expanded',String(!collapsedRuleIds.has(item.id)));toggleSlot.append(toggle);}
+        head.append(toggleSlot);
+        if(collapsedRuleIds.has(item.id))hidden.add(item.id);
+        const title=document.createElement('span');title.className='font-semibold text-sm break-words min-w-0';title.textContent=item.number+' '+(item.title||'');head.append(title);
+        if(DominionRuleTree.locked(rows,item.id)){const lock=document.createElement('span');lock.textContent=item.branchLocked?'▣ 🔒':'🔒';lock.title=item.branchLocked?'Zweigsperre':item.masterLocked?'Einzelsperre':'Geerbte Sperre';lock.setAttribute('aria-label',lock.title);lock.className=item.branchLocked||item.masterLocked?'text-amber-400':'grayscale opacity-60';head.append(lock);}
+        card.append(head);
+        if(item.desc){const p=document.createElement('p');p.className='text-xs text-slate-400 mt-1 whitespace-pre-wrap break-words';p.textContent=item.desc;card.append(p);}
+        if(ruleEditMode){const controls=document.createElement('div');controls.className='flex flex-wrap gap-2 mt-2';
+          if(currentRole==='Master')controls.append(button('✏️','Bearbeiten',()=>proposeRuleEdit(item)));
+          else {const p=appState.permissions?.regeln||{};if(p[item.createdBy==='Daisy'?'editOwn':'editOthers']??p.edit)controls.append(button((p.reviewRequired||DominionRuleTree.locked(rows,item.id))?'✏️ Vorschlag':'✏️','Regel bearbeiten oder Änderung vorschlagen',()=>proposeRuleEdit(item)));}
+          if(currentRole==='Master'||(appState.permissions?.regeln?.[item.createdBy==='Daisy'?'editOwn':'editOthers']??appState.permissions?.regeln?.edit))for(const [direction,label,title] of [['up','↑','Nach oben'],['down','↓','Nach unten'],['left','←','Höhere Ebene'],['right','→','Unterordnen']]){const b=button(label,title,()=>currentRole==='Master'?commitRuleMove(item.id,direction):proposeRuleMove(item,direction));b.disabled=ruleMovePending||!ruleMovePlan(rows,item.id,direction);if(b.disabled)b.classList.add('opacity-30');controls.append(b);}
+          if(currentRole==='Master'){controls.append(button(item.masterLocked?'🔒':'🔓','Einzelsperre umschalten',()=>toggleRuleLock(item.id,false)));controls.append(button(item.branchLocked?'🔒 Zweig':'🔓 Zweig','Zweigsperre umschalten',()=>toggleRuleLock(item.id,true)));}
+          if(currentRole==='Master'||(appState.permissions?.regeln?.[item.createdBy==='Daisy'?'deleteOwn':'deleteOthers']??appState.permissions?.regeln?.delete))controls.append(button('🗑️','Regel löschen oder Löschung vorschlagen',()=>requestRuleDelete(item)));
+          if(hasPermission('regeln','add'))controls.append(button('+ Unterregel','Unterregel anlegen oder vorschlagen',()=>addRuleChild(item)));
+          if(currentRole==='Master'){const grip=button('⠿','Ziehen: oben/unten neben Regel, Mitte als Unterregel',()=>{});grip.style.cursor='grab';attachRuleDrag(grip,item,rows,listEl);controls.prepend(grip);}
+          card.append(controls);
+        }
+        listEl.append(card);
       }
     }
 
@@ -7316,6 +7693,7 @@
       numberMgmtItems(appState);
       const items = appState.mgmt[activeMgmtCategory] || [];
       const listEl = document.getElementById('mgmt-items-list');
+      if (activeMgmtCategory === 'regeln') { document.getElementById('mgmt-add-box').classList.add('hidden'); renderRuleTree(listEl,items); renderRuleHistory(listEl); return; }
       const rewardCategory = ['belohnungen', 'strafen'].includes(activeMgmtCategory);
       const catalogOpen = listEl.querySelector('[data-str-section="catalog"]')?.open ?? false;
       const wrapCatalog = () => {
