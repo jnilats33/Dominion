@@ -3043,6 +3043,8 @@
       delete stateWithoutChat.chat;
       delete stateWithoutChat.chatV2;
       delete stateWithoutChat.fcmToken;
+      // Rule history is transaction-owned.
+      delete stateWithoutChat.ruleHistory;
       for (const [key, value] of Object.entries(stateWithoutChat)) {
         if (key === 'firebase' || key === 'version') continue;
         const baseline = lastRemoteState[key] === undefined ? null : lastRemoteState[key];
@@ -3234,7 +3236,7 @@
     let activeAuthApp = null, authBusy = false, authReady = false;
     let pushRegistrationQueue = Promise.resolve();
     function roleWriteBusy() {
-      return authBusy || calendarWritePending || pendingCollectionWrites.size || recoveryPending || deadlineTransactionPending || taskCreationPending || taskClosurePending || redemptionPending || mgmtDecisionPending || mgmtReadReceiptPending || developmentBalancePending || developmentImportPending || pushSaving;
+      return authBusy || ruleMovePending || calendarWritePending || pendingCollectionWrites.size || recoveryPending || deadlineTransactionPending || taskCreationPending || taskClosurePending || redemptionPending || mgmtDecisionPending || mgmtReadReceiptPending || developmentBalancePending || developmentImportPending || pushSaving;
     }
     function roleFirebaseApp() {
       if (!activeAuthApp || !testAuthUser || testAuthRole !== currentRole) throw new Error('Keine passende Firebase-Sitzung.');
@@ -3683,6 +3685,7 @@
       {id:'rewards',label:'Rewards'}, {id:'einstellungen',label:'Einstellungen'}
     ];
     function activityEventType(item) {
+      if(item.eventType==='ruleChanged')return /gelöscht/.test(item.action)?'deleted':/angelegt/.test(item.action)?'created':'changed';
       if (String(item.id || '').startsWith('application-feed-')) {
         const action = String(item.action || '');
         if (action.startsWith('Antrag gestellt')) return 'submitted';
@@ -4075,11 +4078,22 @@
       menuNewHighlights[tab] = new Set(ids);
       badgeSave(tab, badgeItems(tab).map(x => String(x.id)));
     }
+    function applicationAuthor(a){return a?.submittedBy||a?.history?.[0]?.role||a?.item?.createdBy;}
+    function ruleUnreadEvents(){
+      const entries=Object.values(lastRemoteRawState?.ruleHistory||{}).filter(x=>x&&x.id&&x.role!==currentRole&&x.action!=='Antrag freigegeben');
+      const seen=badgeSeen('ruleHistory');
+      if(seen===null){if(lastRemoteRawState)badgeSave('ruleHistory',entries.map(x=>x.id));return [];}
+      return entries.filter(x=>!seen.includes(x.id));
+    }
+    function acknowledgeRuleHistory(ids){
+      badgeSave('ruleHistory',[...(badgeSeen('ruleHistory')||[]),...ids]);
+      updateMgmtNavigationBadges();
+    }
     function mgmtAttentionCount(cat) {
-      return (appState.mgmtApplications || []).filter(a =>
+      return (cat==='regeln'?ruleUnreadEvents().length:0)+ (appState.mgmtApplications || []).filter(a =>
         a.category === cat && a.item &&
         ((currentRole === 'Master' && a.status === 'pending') ||
-         (currentRole === 'Daisy' && a.status === 'revision' && a.item.createdBy === 'Daisy') ||
+         (currentRole === 'Daisy' && a.status === 'revision' && applicationAuthor(a) === 'Daisy') ||
          isMgmtDecisionUnread(a))
       ).length;
     }
