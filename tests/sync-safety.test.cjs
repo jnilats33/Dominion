@@ -12,17 +12,19 @@ const source = html.slice(start,end);
 const draftStorage = new Map();
 const localStorageMock = {getItem:key=>draftStorage.get(key)??null,setItem:(key,value)=>draftStorage.set(key,value)};
 const documentMock = {getElementById(){return null;}};
+const settle=()=>new Promise(resolve=>setImmediate(resolve));
+const snapshot=value=>({val:()=>structuredClone(value??null)});
 function harness(remote, local) {
   let state = structuredClone(remote);
   const notifications = [];
   const calls = [];
   const sandbox = {
     appState: structuredClone(local), lastRemoteState: structuredClone(remote), lastRemoteRawState: structuredClone(remote),
-    firebaseDbRef: {child(key) {return {transaction(update, done) {
+    firebaseDbRef: {child(key) {return {once:async()=>snapshot(state[key]),transaction(update, done) {
       calls.push(key);
       const result = update(structuredClone(state[key] ?? null));
       if (result === undefined) done(null,false);
-      else {state[key] = structuredClone(result);done(null,true);}
+      else {state[key] = structuredClone(result);done(null,true,snapshot(state[key]));}
     }};}},
     productionRoomLoaded:true, productionSyncConflict:false, isApplyingRemoteUpdate:false,
     saveStateLocalOnly(){}, sanitizeForFirebase:x=>JSON.parse(JSON.stringify(x)),
@@ -33,46 +35,54 @@ function harness(remote, local) {
   vm.runInContext(source+'\nthis.runPersist = persistState; this.same = sameRemoteValue;',sandbox);
   return {sandbox,calls,notifications,get state(){return state;},mutateRemote(key,value){state[key]=value;}};
 }
-test('no changes: no transactions',()=>{
+test('no changes: no transactions',async()=>{
   const h=harness({kalender:[{id:'a'}]}, {kalender:[{id:'a'}]});
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.calls,[]);
 });
-test('unrelated remote collection survives',()=>{
+test('unrelated remote collection survives',async()=>{
   const h=harness({kalender:[{id:'a'}],einkauf:[{id:'x'}]}, {kalender:[{id:'a'},{id:'b'}],einkauf:[{id:'x'}]});
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.calls,['kalender']);
   assert.deepEqual(h.state.einkauf,[{id:'x'}]);
 });
-test('stale snapshot aborts rather than overwriting concurrent remote edit',()=>{
+test('stale snapshot aborts rather than overwriting concurrent remote edit',async()=>{
   const h=harness({kalender:[{id:'a'}]}, {kalender:[{id:'a'},{id:'local'}]});
   h.mutateRemote('kalender',[{id:'a'},{id:'remote'}]);
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.state.kalender,[{id:'a'},{id:'remote'}]);
   assert.equal(h.notifications.length,1);
 });
-test('missing RTDB empty array and local empty array compare equal',()=>{
+test('missing RTDB empty array and local empty array compare equal',async()=>{
   const h=harness({kalender:null},{kalender:[]});
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.calls,[]);
 });
-test('chat and token excluded from general sync',()=>{
+test('chat and token excluded from general sync',async()=>{
   const h=harness({kalender:[]},{kalender:[],chat:[{id:'c'}],chatV2:{c:{}},fcmToken:'secret'});
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.calls,[]);
 });
-test('disabled sync cannot write',()=>{
+test('disabled sync cannot write',async()=>{
   const h=harness({kalender:[]},{kalender:[{id:'new'}]});
   h.sandbox.productionRoomLoaded=false;
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.calls,[]);
 });
 
-test('two rapid writes from same baseline must not silently lose the second',()=>{
+test('two rapid writes from same baseline must not silently lose the second',async()=>{
   const h=harness({kalender:[{id:'a'}]},{kalender:[{id:'a'},{id:'first'}]});
   h.sandbox.runPersist();
+  await settle();
   h.sandbox.appState.kalender.push({id:'second'});
   h.sandbox.runPersist();
+  await settle();
   assert.deepEqual(h.state.kalender,[{id:'a'},{id:'first'},{id:'second'}]);
 });
 
@@ -81,7 +91,7 @@ function delayedHarness(remote,local) {
   const pending=[], notifications=[];
   const sandbox={
     appState:structuredClone(local),lastRemoteState:structuredClone(remote),lastRemoteRawState:structuredClone(remote),
-    firebaseDbRef:{child(key){return {transaction(update,done){pending.push({key,update,done});}}}},
+    firebaseDbRef:{child(key){return {once:async()=>snapshot(state[key]),transaction(update,done){pending.push({key,update,done});}}}},
     productionRoomLoaded:true,productionSyncConflict:false,isApplyingRemoteUpdate:false,
     saveStateLocalOnly(){},sanitizeForFirebase:x=>JSON.parse(JSON.stringify(x)),
     updateSyncIndicator(){},showToast:m=>notifications.push(m),console,document:documentMock,localStorage:localStorageMock,SYNC_CONFLICT_DRAFT_KEY:'dominion_sync_conflict_draft_v1'
@@ -93,32 +103,38 @@ function delayedHarness(remote,local) {
     assert.ok(job,'pending transaction');
     const result=job.update(structuredClone(state[job.key]??null));
     if(result===undefined)job.done(null,false);
-    else {state[job.key]=structuredClone(result);job.done(null,true);}
+    else {state[job.key]=structuredClone(result);job.done(null,true,snapshot(state[job.key]));}
   }
   return {sandbox,pending,notifications,flush,get state(){return state;},mutateRemote(k,v){state[k]=v;}};
 }
-test('delayed transaction queues second local edit',()=>{
+test('delayed transaction queues second local edit',async()=>{
   const h=delayedHarness({kalender:[{id:'a'}]},{kalender:[{id:'a'},{id:'first'}]});
   h.sandbox.runPersist();
+  await settle();
   h.sandbox.appState.kalender.push({id:'second'});
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,1);
   h.flush();
+  await settle();
   assert.equal(h.pending.length,1);
   h.flush();
+  await settle();
   assert.deepEqual(h.state.kalender,[{id:'a'},{id:'first'},{id:'second'}]);
 });
-test('delayed external conflict does not retry and overwrite remote changes',()=>{
+test('delayed external conflict does not retry and overwrite remote changes',async()=>{
   const h=delayedHarness({kalender:[{id:'a'}]},{kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'remote'}]);
   h.flush();
+  await settle();
   assert.deepEqual(h.state.kalender,[{id:'a'},{id:'remote'}]);
   assert.equal(h.pending.length,0);
   assert.equal(h.sandbox.productionRoomLoaded,false);
 });
 
-test('room listener must preserve unsaved local edits during pending transaction (source guard)',()=>{
+test('room listener must preserve unsaved local edits during pending transaction (source guard)',async()=>{
   const listenerStart=html.indexOf("firebaseDbRef.on('value'");
   const listenerEnd=html.indexOf('    function updateSyncIndicator(',listenerStart);
   assert.ok(listenerStart>=0 && listenerEnd>listenerStart);
@@ -129,11 +145,12 @@ test('room listener must preserve unsaved local edits during pending transaction
 });
 
 function listenerHarness(remote,local) {
+  let state=structuredClone(remote);
   const pending=[];
   const sandbox={
     appState:structuredClone(local),lastRemoteState:structuredClone(remote),lastRemoteRawState:structuredClone(remote),
     productionRoomLoaded:true,productionSyncConflict:false,isApplyingRemoteUpdate:false,
-    firebaseDbRef:{child(key){return {transaction(update,done){pending.push({key,update,done});}}}},
+    firebaseDbRef:{child(key){return {once:async()=>snapshot(state[key]),transaction(update,done){pending.push({key,update,done});}}}},
     saveStateLocalOnly(){},sanitizeForFirebase:x=>JSON.parse(JSON.stringify(x)),
     updateSyncIndicator(){},showToast(){},refreshAllUI(){},localStorage:localStorageMock,SYNC_CONFLICT_DRAFT_KEY:'dominion_sync_conflict_draft_v1',
     mergeWithDefaults:x=>structuredClone(x),console,document:documentMock
@@ -146,22 +163,24 @@ function listenerHarness(remote,local) {
   vm.createContext(sandbox);
   vm.runInContext(source+'\nthis.runPersist=persistState;this.deliver=function(snapshot){'+listenerBody+'};',sandbox);
   const valid=data=>({mgmt:{aufgaben:[]},basics:{},permissions:{},...structuredClone(data)});
-  return {sandbox,pending,deliver:data=>sandbox.deliver({val:()=>valid(data)})};
+  return {sandbox,pending,deliver:data=>{state=valid(data);sandbox.deliver({val:()=>structuredClone(state)});}};
 }
-test('incoming unrelated snapshot retains uncommitted local calendar edit',()=>{
+test('incoming unrelated snapshot retains uncommitted local calendar edit',async()=>{
   const remote={kalender:[{id:'a'}],einkauf:[]};
   const h=listenerHarness(remote,{...remote,kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,1);
   h.deliver({...remote,einkauf:[{id:'other-device'}]});
   assert.deepEqual(h.sandbox.appState.kalender,[{id:'a'},{id:'local'}]);
   assert.deepEqual(h.sandbox.appState.einkauf,[{id:'other-device'}]);
 });
 
-test('same-collection remote edit during pending write must abort without overwrite',()=>{
+test('same-collection remote edit during pending write must abort without overwrite',async()=>{
   const remote={kalender:[{id:'a'}]};
   const h=listenerHarness(remote,{...remote,kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,1);
   h.deliver({kalender:[{id:'a'},{id:'daisy'}]});
   const job=h.pending.shift();
@@ -171,21 +190,25 @@ test('same-collection remote edit during pending write must abort without overwr
   assert.equal(h.sandbox.productionRoomLoaded,false);
   assert.deepEqual(h.sandbox.appState.kalender,[{id:'a'},{id:'local'}]);
 });
-test('failed transaction disables subsequent writes until reconciliation',()=>{
+test('failed transaction disables subsequent writes until reconciliation',async()=>{
   const h=delayedHarness({kalender:[{id:'a'}]},{kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'remote'}]);
   h.flush();
+  await settle();
   h.sandbox.appState.kalender.push({id:'another'});
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,0);
   assert.equal(h.sandbox.productionRoomLoaded,false);
 });
 
-test('incoming snapshot cannot unlock writes after a transaction conflict',()=>{
+test('incoming snapshot cannot unlock writes after a transaction conflict',async()=>{
   const remote={kalender:[{id:'a'}]};
   const h=listenerHarness(remote,{...remote,kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   const job=h.pending.shift();
   assert.ok(job);
   assert.equal(job.update([{id:'a'},{id:'daisy'}]),undefined);
@@ -195,15 +218,18 @@ test('incoming snapshot cannot unlock writes after a transaction conflict',()=>{
   assert.equal(h.sandbox.productionRoomLoaded,false);
   h.sandbox.appState.kalender.push({id:'another'});
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,0);
 });
 
-test('conflict draft persists and prevents writes after reload',()=>{
+test('conflict draft persists and prevents writes after reload',async()=>{
   draftStorage.clear();
   const h=delayedHarness({kalender:[{id:'a'}]},{kalender:[{id:'a'},{id:'unsaved'}]});
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'remote'}]);
   h.flush();
+  await settle();
   const draft=JSON.parse(draftStorage.get('dominion_sync_conflict_draft_v1'));
   assert.deepEqual(draft.drafts.kalender,[{id:'a'},{id:'unsaved'}]);
   const fresh=delayedHarness({kalender:[{id:'a'},{id:'remote'}]},{kalender:[{id:'a'},{id:'remote'}]});
@@ -212,21 +238,25 @@ test('conflict draft persists and prevents writes after reload',()=>{
   assert.equal(fresh.sandbox.productionRoomLoaded,false);
   assert.deepEqual(JSON.parse(JSON.stringify(fresh.sandbox.appState.kalender)),[{id:'a'},{id:'unsaved'}]);
   fresh.sandbox.runPersist();
+  await settle();
   assert.equal(fresh.pending.length,0);
   draftStorage.clear();
 });
 
-test('two independent conflicts preserve both recovery drafts',()=>{
+test('two independent conflicts preserve both recovery drafts',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'a'}],einkauf:[{id:'x'}]};
   const local={kalender:[{id:'a'},{id:'local-k'}],einkauf:[{id:'x'},{id:'local-e'}]};
   const h=delayedHarness(remote,local);
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'remote-k'}]);
   h.mutateRemote('einkauf',[{id:'x'},{id:'remote-e'}]);
   assert.equal(h.pending.length,2,'both collection transactions must be pending');
   h.flush();
+  await settle();
   h.flush();
+  await settle();
   assert.equal(h.pending.length,0,'both transaction callbacks must complete');
   const draft=JSON.parse(draftStorage.get('dominion_sync_conflict_draft_v1'));
   assert.deepEqual(Object.keys(draft.drafts).sort(),['einkauf','kalender']);
@@ -240,11 +270,12 @@ test('two independent conflicts preserve both recovery drafts',()=>{
   draftStorage.clear();
 });
 
-test('remote snapshots cannot revert edits made after conflict draft',()=>{
+test('remote snapshots cannot revert edits made after conflict draft',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'a'}],einkauf:[{id:'x'}]};
   const h=listenerHarness(remote,{...remote,kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   const job=h.pending.shift();
   assert.equal(job.update([{id:'a'},{id:'remote'}]),undefined);
   job.done(null,false);
@@ -254,17 +285,20 @@ test('remote snapshots cannot revert edits made after conflict draft',()=>{
     [{id:'a'},{id:'local'},{id:'newer-local'}]);
   assert.equal(h.sandbox.productionRoomLoaded,false);
   h.sandbox.runPersist();
+  await settle();
   assert.equal(h.pending.length,0);
   draftStorage.clear();
 });
 
-test('edits after conflict update recovery draft and survive simulated restart',()=>{
+test('edits after conflict update recovery draft and survive simulated restart',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'a'}]};
   const h=delayedHarness(remote,{kalender:[{id:'a'},{id:'local'}]});
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'remote'}]);
   h.flush();
+  await settle();
   assert.equal(h.sandbox.productionSyncConflict,true);
   // Execute the real local save function from the HTML, not the test stub.
   const saveStart=html.indexOf('    function saveStateLocalOnly()');
@@ -282,11 +316,12 @@ test('edits after conflict update recovery draft and survive simulated restart',
     [{id:'a'},{id:'local'},{id:'later-edit'}]);
   assert.equal(fresh.sandbox.productionRoomLoaded,false);
   fresh.sandbox.runPersist();
+  await settle();
   assert.equal(fresh.pending.length,0);
   draftStorage.clear();
 });
 
-test('read-only conflict review compares server and local without writing',()=>{
+test('read-only conflict review compares server and local without writing',async()=>{
   draftStorage.clear();
   const h=delayedHarness({kalender:[{id:'server'}],einkauf:[{id:'same'}]},
     {kalender:[{id:'local'}],einkauf:[{id:'same'}]});
@@ -304,7 +339,7 @@ test('read-only conflict review compares server and local without writing',()=>{
   draftStorage.clear();
 });
 
-test('read-only conflict review fails safely when draft is corrupt or server unavailable',()=>{
+test('read-only conflict review fails safely when draft is corrupt or server unavailable',async()=>{
   draftStorage.clear();
   const h=delayedHarness({kalender:[]},{kalender:[]});
   draftStorage.set('dominion_sync_conflict_draft_v1','{invalid');
@@ -318,7 +353,7 @@ test('read-only conflict review fails safely when draft is corrupt or server una
   draftStorage.clear();
 });
 
-test('locked conflict preserves local draft but accepts unrelated remote updates',()=>{
+test('locked conflict preserves local draft but accepts unrelated remote updates',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'server'}],einkauf:[{id:'old'}]};
   const h=listenerHarness(remote,{kalender:[{id:'local'}],einkauf:[{id:'old'}]});
@@ -335,7 +370,7 @@ test('locked conflict preserves local draft but accepts unrelated remote updates
   draftStorage.clear();
 });
 
-test('locked local save adds only edited collections to recovery draft',()=>{
+test('locked local save adds only edited collections to recovery draft',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'server'}],einkauf:[{id:'unchanged'}]};
   const h=delayedHarness(remote,{kalender:[{id:'local'}],einkauf:[{id:'unchanged'}]});
@@ -352,14 +387,16 @@ test('locked local save adds only edited collections to recovery draft',()=>{
   draftStorage.clear();
 });
 
-test('conflict captures unsent edits in other collections before locking',()=>{
+test('conflict captures unsent edits in other collections before locking',async()=>{
   draftStorage.clear();
   const remote={kalender:[{id:'a'}],einkauf:[{id:'old'}]};
   const local={kalender:[{id:'a'},{id:'local'}],einkauf:[{id:'old'},{id:'local-shopping'}]};
   const h=delayedHarness(remote,local);
   h.sandbox.runPersist();
+  await settle();
   h.mutateRemote('kalender',[{id:'a'},{id:'other-device'}]);
   h.flush();
+  await settle();
   assert.equal(h.sandbox.productionSyncConflict,true);
   const draft=JSON.parse(draftStorage.get('dominion_sync_conflict_draft_v1'));
   assert.deepEqual(draft.drafts.kalender,local.kalender);
