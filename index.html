@@ -5641,7 +5641,7 @@
     }
     let calendarWritePending = false;
     async function commitCalendar(data, original, pair) {
-      if(calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || location.hostname!=='jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
+      if(ruleMovePending || calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || location.hostname!=='jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
         calendarConflictMessage('Speichern derzeit nicht möglich. Bitte Live-Synchronisation prüfen.'); return false;
       }
       const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=getDisplayName(role);
@@ -6058,7 +6058,7 @@
     let deadlineTransactionPending = false;
     function processTaskDeadlines() {
       migrateLegacyTasks();
-      if (taskClosurePending || deadlineTransactionPending || !firebaseDbRef || !productionRoomLoaded ||
+      if (ruleMovePending || taskClosurePending || deadlineTransactionPending || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending ||
           pendingCollectionWrites.size || !lastRemoteState || !lastRemoteRawState ||
           firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM) return false;
@@ -6178,7 +6178,7 @@
     let taskCreationPending = false;
     async function saveTask() {
       if (!editingTaskId && currentRole !== 'Master' && (!hasPermission('aufgaben', 'add') || document.getElementById('task-kind').value !== 'personal')) return;
-      if (taskCreationPending) return;
+      if (ruleMovePending || taskCreationPending) return;
       const title = document.getElementById('task-title').value.trim();
       const desc = document.getElementById('task-desc').value.trim();
       const assignee = document.getElementById('task-assignee').value;
