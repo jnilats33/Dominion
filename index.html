@@ -6932,6 +6932,7 @@
     }
 
 
+    function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
     function renderMgmtApplications() {
       let panel = document.getElementById('mgmt-applications-panel');
       if (!panel) {
@@ -6944,11 +6945,11 @@
       const applications = (appState.mgmtApplications || []).filter(a =>
         a.category === activeMgmtCategory &&
         ['pending','revision'].includes(a.status) &&
-        (currentRole === 'Master' || a.item?.createdBy === currentRole));
+        (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const history = (appState.mgmtApplications || []).filter(a =>
         a.category === activeMgmtCategory &&
         ['approved','rejected'].includes(a.status) &&
-        (currentRole === 'Master' || a.item?.createdBy === currentRole));
+        (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const requestsOpen = panel.querySelector('[data-str-section="requests"]')?.open ?? true;
       const historyOpen = panel.querySelector('details')?.open ?? false;
       panel.classList.toggle('hidden', !MGMT_CATEGORIES.some(cat => cat.id === activeMgmtCategory && cat.id !== 'aufgaben' && (appState.permissions?.[cat.id]?.reviewRequired || applications.length || history.length)));
@@ -7012,7 +7013,7 @@
     function editMgmtApplication(id) {
       if (currentRole !== 'Master') return;
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
-      if (!a || a.status !== 'pending' || !a.item || a.item.masterLocked) return;
+      if (!a || a.status !== 'pending' || !a.item || (a.item.masterLocked && !a.ruleOperation)) return;
       const title = prompt('Antragsbezeichnung bearbeiten:', a.item.title || '');
       if (title === null || !title.trim()) return;
       const desc = prompt('Antragsbeschreibung bearbeiten:', a.item.desc || '');
@@ -7030,7 +7031,7 @@
     }
     let mgmtDecisionPending = false;
     async function decideMgmtApplication(id, decision) {
-      if (currentRole !== 'Master' || !['approved','revision','rejected'].includes(decision) || mgmtDecisionPending) return;
+      if (currentRole !== 'Master' || !['approved','revision','rejected'].includes(decision) || mgmtDecisionPending || ruleMovePending) return;
       const application = (appState.mgmtApplications || []).find(x => x.id === id);
       if (!application || application.status !== 'pending') return;
       // Route comments through Dominion's own dialog, not browser prompts.
@@ -7088,11 +7089,30 @@
             if (!current || !sameRemoteValue(current,baseline)) return;
             const next = sanitizeForFirebase(current);
             const request = (next.mgmtApplications || []).find(x => x.id === id);
-            if (!request || request.status !== 'pending' || !request.item ||
-                !Array.isArray(next.mgmt?.[request.category])) return;
+            if (!request || request.status !== 'pending' || !request.item) return;
+            if(request.category==='regeln'){next.mgmt ||= {};next.mgmt.regeln=DominionRuleTree.normalize(next.mgmt.regeln);}
+            if(!Array.isArray(next.mgmt?.[request.category]))return;
             if (decision === 'approved') {
+              if(request.category==='regeln'&&request.ruleOperation==='delete'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                if(!request.ruleDeleteBaseline||!sameRemoteValue(rows,request.ruleDeleteBaseline))return;
+                if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||'']),request.ruleStructure))return;
+                try{next.mgmt.regeln=DominionRuleTree.remove(rows,request.item.id,request.deleteMode,'Master');}catch(e){return;}
+              }else if(request.category==='regeln'&&request.ruleOperation==='move'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||'']),request.ruleStructure))return;
+                if(!request.ruleApprovalBaseline||!sameRemoteValue(ruleMoveApprovalBaseline(rows,request.item.id,request.destinationParent,next.permissions?.regeln),request.ruleApprovalBaseline))return;
+                try{next.mgmt.regeln=DominionRuleTree.move(rows,request.item.id,request.destinationParent||null,request.destinationBefore||null,'Master');}catch(e){return;}
+              }else if(request.category==='regeln'&&request.ruleOperation==='edit'){
+                const rows=DominionRuleTree.normalize(next.mgmt.regeln);
+                const target=rows.find(x=>x.id===request.item.id);
+                if(!target||!sameRemoteValue({title:target.title||'',desc:target.desc||''},request.ruleBaseline))return;
+                target.title=request.item.title;target.desc=request.item.desc||'';
+                next.mgmt.regeln=rows;
+              }else{
               if (next.mgmt[request.category].some(item => item.id === request.item.id)) return;
-              next.mgmt[request.category].unshift({...request.item});
+              if(request.category==='regeln'&&request.item.parentId&&!next.mgmt.regeln.some(x=>x.id===request.item.parentId))return;
+              if(request.category==='regeln')next.mgmt.regeln.push({...request.item});else next.mgmt[request.category].unshift({...request.item});
               const key = 'item:' + request.item.id;
               const amount = rewardAmount(next.rewardRules?.[request.category]);
               if (amount > 0 && !(next.rewardLedger || []).some(row => row.id === key) &&
@@ -7101,7 +7121,9 @@
                 next.rewardLedger.push({id:key,amount,description:'Freigegebener Eintrag: ' + request.item.title,
                   timestamp,actorRole:'Master'});
               }
+              }
             }
+            if(decision==='approved'&&request.category==='regeln')recordRuleChange(next,current.mgmt?.regeln,next.mgmt?.regeln,'Master','Antrag freigegeben',timestamp,request.item.id);
             request.status = decision;
             request.comment = comment;
             request.decidedAt = timestamp;
@@ -7121,9 +7143,9 @@
     let applicationImageDraft = null;
     function openApplicationDialog(id, mode) {
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
-      if (!a || !a.item || a.item.masterLocked) return;
+      if (!a || !a.item || (a.item.masterLocked && !a.ruleOperation)) return;
       if (mode === 'revision' && (currentRole !== 'Daisy' || a.status !== 'revision' ||
-          a.item.createdBy !== 'Daisy' || !hasPermission(a.category,'add'))) return;
+          applicationAuthor(a) !== 'Daisy' || !canReviseApplication(a))) return;
       if (mode === 'edit' && (currentRole !== 'Master' || a.status !== 'pending')) return;
       if (mode === 'decision' && (currentRole !== 'Master' || a.status !== 'pending')) return;
       let dialog = document.getElementById('application-edit-dialog');
@@ -7200,7 +7222,7 @@
       const dialog=document.getElementById('application-edit-dialog');
       const id=dialog?.dataset.id,mode=dialog?.dataset.mode;
       const a=(appState.mgmtApplications||[]).find(x=>x.id===id);
-      if (!a || !a.item || a.item.masterLocked) return closeApplicationDialog();
+      if (!a || !a.item || (a.item.masterLocked && !a.ruleOperation)) return closeApplicationDialog();
       if (mode==='decision') {
         if (currentRole!=='Master' || a.status!=='pending') return;
         const decision=dialog.dataset.decision;
@@ -7210,7 +7232,7 @@
         decideMgmtApplication(id,decision);
         return;
       }
-      if (mode==='revision' && (currentRole!=='Daisy' || a.status!=='revision' || a.item.createdBy!=='Daisy' || !hasPermission(a.category,'add'))) return;
+      if (mode==='revision' && (currentRole!=='Daisy' || a.status!=='revision' || applicationAuthor(a)!=='Daisy' || !canReviseApplication(a))) return;
       if (mode==='edit' && (currentRole!=='Master' || a.status!=='pending')) return;
       const title=dialog.querySelector('#application-dialog-title').value.trim();
       if (!title) return showToast('Bezeichnung erforderlich.','error');
