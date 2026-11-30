@@ -19,3 +19,41 @@ test('approval history avoids duplicate activity event',()=>{const r=rows(),room
 test('no-op does not create history',()=>{const r=rows(),room={};ctx.recordRuleChange(room,r,r,'Master','noop',4,'b');assert.equal(room.ruleHistory,undefined);});
 
 test('missing permission values survive Firebase null removal',()=>{const b=JSON.parse(baseline(rows()));assert.deepEqual(b.permissions,[true,'unset',true,'unset','unset']);assert.ok(b.permissions.every(x=>x!==null));});
+
+function receiptHarness(a){
+  const storage=new Map(), messages=[];
+  let server=[structuredClone(a)], writes=0;
+  const sandbox=vm.createContext({currentRole:'Daisy',appState:{mgmtApplications:[structuredClone(a)]},
+    localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
+    location:{hostname:'jnilats33.github.io',pathname:'/Dominion/'},firebaseRoomPathPending:'room',DEFAULT_ROOM_CODE:'room',
+    productionRoomLoaded:true,productionSyncConflict:false,testAuthUser:{},testAuthRole:'Daisy',isApplyingRemoteUpdate:false,
+    showToast:m=>messages.push(m),renderDashboard(){},renderMgmtApplications(){},
+    firebaseDbRef:{child(key){assert.equal(key,'mgmtApplications');return {transaction(update,done){const next=update(structuredClone(server));if(next!==undefined){server=next;writes++;}done(null,next!==undefined,{val:()=>structuredClone(server)});}}}}});
+  vm.runInContext(extract('applicationAuthor','    function ruleUnreadEvents')+extract('mgmtDecisionReadKey','    function renderDashboard()'),sandbox);
+  return {sandbox,messages,get server(){return server;},get writes(){return writes;}};
+}
+for(const action of ['edit','move','delete']){
+  test('Daisy can acknowledge '+action+' proposal for Master rule',async()=>{
+    const a={id:'p',category:'regeln',action,submittedBy:'Daisy',item:{createdBy:'Master'},status:'approved',decidedAt:1};
+    const h=receiptHarness(a);
+    assert.equal(h.sandbox.isMgmtDecisionUnread(a),true);
+    await h.sandbox.acknowledgeMgmtDecision('p');
+    assert.equal(h.writes,1);
+    assert.ok(h.server[0].readByDaisyAt>=1);
+    assert.equal(h.sandbox.isMgmtDecisionUnread(a),false);
+  });
+}
+test('legacy applications retain author fallback and can be acknowledged',async()=>{
+  const a={id:'p',item:{createdBy:'Daisy'},status:'rejected',decidedAt:1};
+  const h=receiptHarness(a);
+  assert.equal(h.sandbox.isMgmtDecisionUnread(a),true);
+  await h.sandbox.acknowledgeMgmtDecision('p');
+  assert.equal(h.writes,1);
+});
+test('already acknowledged decisions do not create another unread badge or write',async()=>{
+  const a={id:'p',submittedBy:'Daisy',item:{createdBy:'Master'},status:'approved',decidedAt:1,readByDaisyAt:2};
+  const h=receiptHarness(a);
+  assert.equal(h.sandbox.isMgmtDecisionUnread(a),false);
+  await h.sandbox.acknowledgeMgmtDecision('p');
+  assert.equal(h.writes,0);
+});
