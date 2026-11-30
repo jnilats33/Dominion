@@ -4762,7 +4762,7 @@
       return 'dominion-prod-decision-read:Daisy:' + a.id + ':' + String(a.decidedAt || 0);
     }
     function isMgmtDecisionUnread(a) {
-      if (currentRole !== 'Daisy' || a.item?.createdBy !== 'Daisy' ||
+      if (currentRole !== 'Daisy' || applicationAuthor(a) !== 'Daisy' ||
           !['approved','rejected'].includes(a.status)) return false;
       if (a.readByDaisyAt && Number(a.readByDaisyAt) >= Number(a.decidedAt || 0)) return false;
       try { return localStorage.getItem(mgmtDecisionReadKey(a)) !== '1'; }
@@ -4788,7 +4788,7 @@
           firebaseDbRef.child('mgmtApplications').transaction(current => {
             if (!Array.isArray(current)) return;
             const entry = current.find(x => x && x.id === id);
-            if (!entry || entry.item?.createdBy !== 'Daisy' ||
+            if (!entry || applicationAuthor(entry) !== 'Daisy' ||
                 !['approved','rejected'].includes(entry.status) ||
                 Number(entry.decidedAt || 0) !== decidedAt) return;
             if (Number(entry.readByDaisyAt || 0) >= decidedAt && decidedAt > 0) return;
