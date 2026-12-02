@@ -1,0 +1,17 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync('index.html','utf8');
+const ctx=vm.createContext({getDisplayName:r=>r});
+vm.runInContext(html.slice(html.indexOf('    function taskCreationDate('),html.indexOf('    function renderTasks()')),ctx);
+const now=new Date(2026,11,1,12);
+const group=rows=>ctx.groupTasksForDisplay(rows,now,t=>t.status||'open');
+const ids=rows=>Array.from(rows,t=>t.id);
+test('creation date from original task id',()=>{const stamp=new Date(2026,11,1,8).getTime();assert.equal(ctx.taskCreationLabel({id:'task-'+stamp+'-abc',createdBy:'Daisy'},now),'Daisy · Heute');});
+test('yesterday and missing metadata',()=>{assert.equal(ctx.taskCreationLabel({createdAt:new Date(2026,10,30,8).toISOString(),createdBy:'Master'},now),'Master · Gestern');assert.equal(ctx.taskCreationLabel({id:'legacy',createdBy:'Master'},now),'Master');assert.equal(ctx.taskCreationLabel({id:'legacy'},now),'');});
+test('older dates omit time',()=>assert.equal(ctx.taskCreationLabel({createdAt:'2026-11-25T12:00:00',createdBy:'Daisy'},now),'Daisy · 25.11.2026'));
+test('urgency groups sort without mutating input',()=>{const rows=[{id:'later',deadline:'2026-12-03T10:00'},{id:'today2',deadline:'2026-12-01T20:00'},{id:'today1',deadline:'2026-12-01T13:00'},{id:'soon',deadline:'2026-12-02T10:00'},{id:'old',status:'overdue'},{id:'review',status:'review'},{id:'none',deadline:'invalid'}];const before=JSON.stringify(rows);const g=group(rows);assert.deepEqual(ids(g.today),['today1','today2']);assert.deepEqual(ids(g.upcoming),['soon','later']);assert.deepEqual(ids(g.overdue),['old']);assert.deepEqual(ids(g.review),['review']);assert.deepEqual(ids(g.undated),['none']);assert.equal(Object.values(g).flat().length,rows.length);assert.equal(JSON.stringify(rows),before);});
+test('closed tasks newest first',()=>{const g=group([{id:'a',status:'done',closedAt:100},{id:'b',status:'done',closedAt:200},{id:'c',status:'rejected'}]);assert.deepEqual(ids(g.done),['b','a']);assert.deepEqual(ids(g.rejected),['c']);});
+test('navigation opens collapsed groups',()=>{assert.match(html,/tabId==='aufgaben'\?'task-card-':'item-'/);assert.equal((html.match(/closest\('details\[data-task-group\]'\)/g)||[]).length,2);});
+test('layout and collapsed defaults',()=>{assert.match(html,/--dominion-app-width: 1200px/);assert.match(html,/task-card-lock/);assert.match(html,/taskGroupOpen\[key\] \?\? !\['done','rejected'\]/);});

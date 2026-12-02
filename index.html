@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dominion – v2.18</title>
+  <title>Dominion – v2.19</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,16 @@
 
     /* Responsive navigation and narrow cover displays */
     html, body { max-width: 100%; overflow-x: clip; }
-    #main-app, #view-container, #view-container > section { min-width: 0; max-width: 100%; }
+    :root { --dominion-app-width: 1200px; }
+    #main-app { width: 100%; min-width: 0; max-width: var(--dominion-app-width); margin-inline: auto; }
+    #view-container, #view-container > section { min-width: 0; max-width: 100%; }
+    #bottom-nav { width: 100%; max-width: var(--dominion-app-width); margin-inline: auto; }
+    #bottom-nav > div { max-width: 100%; }
+    .task-card-header { display: grid; grid-template-columns: minmax(0,1fr) 36px 96px; gap: 8px; align-items: start; }
+    .task-card-title { min-width: 0; overflow-wrap: anywhere; }
+    .task-card-lock { display: flex; justify-content: center; }
+    .task-card-status { text-align: right; overflow-wrap: anywhere; }
+    @media (max-width: 479px) { .task-card-header { grid-template-columns: minmax(0,1fr) 32px 76px; gap: 6px; } }
     #bottom-nav > div { grid-template-columns: repeat(8, minmax(0, 1fr)); }
     #bottom-nav .nav-btn { min-width: 0; position: relative; }
     body { padding-bottom: 96px; }
@@ -144,6 +153,13 @@
       cursor: not-allowed;
     }
   </style>
+<style>
+@media (max-width: 480px) {
+  #chat-composer { display: grid; grid-template-columns: repeat(3, max-content) minmax(0, 1fr) max-content; }
+  #chat-composer > #chat-input { grid-column: 1 / 5; grid-row: 2; width: 100%; min-width: 0; }
+  #chat-composer > button:last-child { grid-column: 5; grid-row: 2; }
+}
+</style>
 </head>
 <body class="pb-24">
 
@@ -284,7 +300,7 @@
             <h3 class="font-display text-sm font-bold text-[#e5b55c] flex items-center gap-2">
               <span>🚀</span> Update-News: Dominion <span id="dashboard-version-news"></span>
             </h3>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.18</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.19</span>
           </div>
           <details id="dashboard-news-current" class="group border-t border-slate-800 pt-3" open>
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-[#e5b55c] hover:text-white">
@@ -292,7 +308,7 @@
               <span class="group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
             </summary>
             <div class="mt-3 space-y-3">
-          <p class="text-[11px] text-slate-400">Version 2.18 · Regelwerk</p><p class="text-xs text-slate-300">Das Regelwerk wurde zu einer hierarchischen Verwaltung mit eigenen Änderungsprozessen ausgebaut.</p><div><h4 class="font-semibold text-xs text-[#e5b55c]">Hierarchisches Regelwerk</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Hauptregeln und beliebig verschachtelte Unterregeln in einer Baumansicht.</li><li>Automatische hierarchische Nummerierung (1, 1.1, 1.1.1) unabhängig von der dauerhaften internen Identität.</li><li>Ein- und ausklappbare Regelzweige und gesonderter Bearbeitungsmodus.</li><li>Regeln über Richtungstasten verschieben; Master kann zusätzlich Drag-and-drop nutzen.</li><li>Letzte Regelverschiebung rückgängig machen, sofern der Datenstand dies zulässt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Berechtigungen und Sperren</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Einzelsperren und vererbbare Zweigsperren durch Master.</li><li>Differenzierte Rechte für eigene und fremde Regeln; gesperrte Änderungen können bei entsprechender Berechtigung als Vorschlag eingereicht werden.</li><li>Anträge auf Neuanlage, Änderung, Verschiebung und Löschung mit Freigabe, Ablehnung oder Nachbesserung.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Löschung und Punkte</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regel einzeln löschen und Unterregeln erhalten oder den gesamten Zweig löschen.</li><li>Konfigurierte Punktegutschrift für neue Regeln durch Daisy erst bei direkter Anlage beziehungsweise Freigabe.</li><li>Änderung, Verschiebung und Löschung lösen keine automatische Punktebuchung aus.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Historie und Benachrichtigungen</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regeländerungen mit Rolle, Zeitpunkt und Änderungsdaten dokumentieren.</li><li>Integration in Activity Stream und rollenbezogene Verwaltungszähler.</li><li>Antragsentscheidungen und ungelesene Regeländerungen werden getrennt berücksichtigt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Technik und Datenintegrität</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Atomare Regeltransaktionen mit Prüfung des Serverstands und Schutz vor konkurrierenden Änderungen.</li><li>Veraltete Anträge werden anhand relevanter Vergleichsdaten geprüft.</li><li>Regelhistorie vor Überschreiben durch allgemeine Synchronisation geschützt.</li><li>Bestehende Regeln werden für die Baumdarstellung normalisiert; die übrigen Verwaltungsbereiche bleiben erhalten.</li></ul></div><p class="text-[11px] text-slate-400">Nicht Bestandteil dieser Freigabe: zeitgesteuerte Erinnerungen aus TEST 2.17 und neue Regel-Pushmeldungen. Praktische Funktionsprüfung nach Freigabe vorgesehen.</p>
+          <p class="text-[11px] text-slate-400">Version 2.19 · Regelwerk und Bedienkomfort</p><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Antragsverlauf unterhalb des Regelkatalogs, standardmäßig geschlossen; leere Antragsbereiche werden ausgeblendet.</li><li>Umgliederungsanträge zeigen bisherige und beantragte Position sowie die Anzahl mitverschobener Unterregeln.</li><li>Erstellerangaben im Regelwerk und in Aufgaben, chronologische Aufgabengruppen und separate Schlossspalte.</li><li>Zentrierte, responsive Darstellung und kompaktere Aktionen im Aktivitätsstream.</li><li>Mobile Chat-Eingabeleiste mit sichtbarem Senden-Button; Verwaltungsmenüpunkte brechen bei Bedarf um.</li></ul>
             </div>
           </details>
           <details id="dashboard-news-history" class="group border-t border-slate-800 pt-3">
@@ -304,7 +320,7 @@
               <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full min-w-[340px] text-left border-collapse">
                   <thead class="bg-white/[0.05] text-slate-400"><tr><th scope="col" class="px-3 py-2 w-28">Version / Datum</th><th scope="col" class="px-3 py-2">Änderungen im Einzelnen</th></tr></thead>
-                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.16 · 28.11.2026</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
+                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.18</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Version 2.18 · Regelwerk</p><p class="text-xs text-slate-300">Das Regelwerk wurde zu einer hierarchischen Verwaltung mit eigenen Änderungsprozessen ausgebaut.</p><div><h4 class="font-semibold text-xs text-[#e5b55c]">Hierarchisches Regelwerk</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Hauptregeln und beliebig verschachtelte Unterregeln in einer Baumansicht.</li><li>Automatische hierarchische Nummerierung (1, 1.1, 1.1.1) unabhängig von der dauerhaften internen Identität.</li><li>Ein- und ausklappbare Regelzweige und gesonderter Bearbeitungsmodus.</li><li>Regeln über Richtungstasten verschieben; Master kann zusätzlich Drag-and-drop nutzen.</li><li>Letzte Regelverschiebung rückgängig machen, sofern der Datenstand dies zulässt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Berechtigungen und Sperren</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Einzelsperren und vererbbare Zweigsperren durch Master.</li><li>Differenzierte Rechte für eigene und fremde Regeln; gesperrte Änderungen können bei entsprechender Berechtigung als Vorschlag eingereicht werden.</li><li>Anträge auf Neuanlage, Änderung, Verschiebung und Löschung mit Freigabe, Ablehnung oder Nachbesserung.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Löschung und Punkte</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regel einzeln löschen und Unterregeln erhalten oder den gesamten Zweig löschen.</li><li>Konfigurierte Punktegutschrift für neue Regeln durch Daisy erst bei direkter Anlage beziehungsweise Freigabe.</li><li>Änderung, Verschiebung und Löschung lösen keine automatische Punktebuchung aus.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Historie und Benachrichtigungen</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regeländerungen mit Rolle, Zeitpunkt und Änderungsdaten dokumentieren.</li><li>Integration in Activity Stream und rollenbezogene Verwaltungszähler.</li><li>Antragsentscheidungen und ungelesene Regeländerungen werden getrennt berücksichtigt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Technik und Datenintegrität</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Atomare Regeltransaktionen mit Prüfung des Serverstands und Schutz vor konkurrierenden Änderungen.</li><li>Veraltete Anträge werden anhand relevanter Vergleichsdaten geprüft.</li><li>Regelhistorie vor Überschreiben durch allgemeine Synchronisation geschützt.</li><li>Bestehende Regeln werden für die Baumdarstellung normalisiert; die übrigen Verwaltungsbereiche bleiben erhalten.</li></ul></div><p class="text-[11px] text-slate-400">Nicht Bestandteil dieser Freigabe: zeitgesteuerte Erinnerungen aus TEST 2.17 und neue Regel-Pushmeldungen. Praktische Funktionsprüfung nach Freigabe vorgesehen.</p></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.16 · 28.11.2026</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.9<div class="font-normal text-[10px] text-slate-500 mt-1">21.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Kalender</strong><ul class="list-disc pl-4 space-y-1"><li>Termin-Pop-ups zur Anlage und Bearbeitung eingeführt.</li><li>Termine mit Start- und Enddatum sowie Uhrzeiten, auch über mehrere Tage, unterstützt.</li><li>Gemeinsame Termine für Master und Daisy als verknüpfte Einträge angelegt.</li><li>Getrennte Plus- und Minuspunkte für Erfüllung und Nichterfüllung vorgesehen; Buchung erst nach Bestätigung.</li></ul></div><div><strong class="text-slate-200">Dashboard &amp; Ansicht</strong><ul class="list-disc pl-4 space-y-1"><li>Dashboard-Bereiche lassen sich in der gewünschten Reihenfolge sortieren.</li><li>Einzelne Statistik-Kacheln sind in den Ansichtseinstellungen ein- und ausblendbar.</li><li>Zwei neue Kacheln: eingelöste Belohnungen und zu erwartende Bestrafungen.</li></ul></div><div><strong class="text-slate-200">Neue Inhalte</strong><ul class="list-disc pl-4 space-y-1"><li>Menüzähler für neue beziehungsweise ungelesene Inhalte ergänzt.</li><li>Kennzeichnung neuer Inhalte in den betroffenen Bereichen überarbeitet.</li></ul></div><div><strong class="text-slate-200">Chat &amp; Medien</strong><ul class="list-disc pl-4 space-y-1"><li>Chat- und Audioverhalten überarbeitet.</li><li>Bilder-Upload für Toys und Kleidung wiederhergestellt beziehungsweise weiter abgesichert.</li></ul></div><div><strong class="text-slate-200">Synchronisation &amp; Datenbestand</strong><ul class="list-disc pl-4 space-y-1"><li>Abgleich von lokalem Zustand und Firebase-Serverbestand geprüft.</li><li>Schreibkonflikte werden gesperrt und ein lokaler Konfliktentwurf wird gesichert.</li><li>Konfliktprüfung ohne Schreibzugriff auf Serverdaten ergänzt.</li><li>Test-Strafennummern bleiben bei der lokalen Nummerierung erhalten, um unbeabsichtigte Abweichungen zu vermeiden.</li><li>Konflikt kann nach bewusster Bestätigung durch Übernahme des aktuellen Serverstands abgeschlossen werden.</li><li>Eine zwischenzeitlich geprüfte gezielte Strafennummern-Reparatur wurde wegen nicht erfüllter Sicherheitsbedingungen nicht durchgeführt.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.8<div class="font-normal text-[10px] text-slate-500 mt-1">20.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Punkte &amp; Verwaltung</strong><ul class="list-disc pl-4 space-y-1"><li>Punktebuchungen und Löschfunktion überarbeitet.</li><li>Verbesserungen an Dashboard und Benachrichtigungen.</li><li>Synchronisationsverhalten untersucht und verbessert.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.7<div class="font-normal text-[10px] text-slate-500 mt-1">19.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Belohnungen &amp; Strafen</strong><ul class="list-disc pl-4 space-y-1"><li>Punktewerte für Belohnungen und Strafen direkt im Formular.</li><li>Löschfunktion für Punktebuchungen eingeführt; Fehler später in v2.8 behoben.</li><li>Bonus-Hinweise für Daisy ergänzt.</li></ul></div><div><strong class="text-slate-200">Dashboard</strong><ul class="list-disc pl-4 space-y-1"><li>Bereiche „Heute“ und „Nächste Termine &amp; Deadlines“ mit Rollenfilter ergänzt.</li></ul></div></td></tr>
@@ -522,7 +538,7 @@
             <div id="chat-emoji-options" class="grid grid-cols-8 sm:grid-cols-12 gap-1 max-h-36 overflow-y-auto"></div>
           </div>
           <!-- Chat Input Bar -->
-          <div class="p-3 bg-black/40 border-t border-slate-800 flex items-center gap-2">
+          <div id="chat-composer" class="p-3 bg-black/40 border-t border-slate-800 flex items-center gap-2">
             <label class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer transition shrink-0" title="Bild anhängen">
               📷
               <input id="chat-image-input" type="file" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)" />
@@ -533,7 +549,7 @@
             </button>
             <input id="chat-input" type="text" placeholder="Nachricht schreiben..."
                    onkeydown="if(event.key==='Enter') sendChatMessage()"
-                   class="flex-1 px-3.5 py-2.5 text-sm" />
+                   class="flex-1 min-w-0 px-3.5 py-2.5 text-sm" />
             <button onclick="sendChatMessage()" class="px-4 py-2.5 rounded-xl gold-gradient font-semibold text-sm shrink-0 shadow">
               Senden
             </button>
@@ -692,7 +708,7 @@
           </div>
 
           <!-- Sub-Navigation for Verwaltung -->
-          <div id="verwaltung-subtabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4 border-b border-slate-800">
+          <div id="verwaltung-subtabs" class="flex flex-wrap gap-2 pb-2 mb-4 border-b border-slate-800">
             <!-- Rendered dynamically -->
           </div>
 
@@ -1151,7 +1167,7 @@
      * DOMINION APP v2.3 - STATE, MIGRATION & FCM PUSH ENGINE
      * =========================================================================
      */
-    const APP_VERSION = '2.18';
+    const APP_VERSION = '2.19';
     const STORAGE_KEY = 'dominion_app_state_v2';
     const LEGACY_KEYS = [];
     const DEVICE_PREFS_KEY = 'dominion_device_prefs_v2';
@@ -3863,8 +3879,9 @@
 
       setTimeout(() => {
         if (itemId) {
-          const el = document.getElementById('item-' + itemId);
+          const el = document.getElementById((tabId==='aufgaben'?'task-card-':'item-') + itemId);
           if (el) {
+            const group=el.closest('details[data-task-group]'); if(group) group.open=true;
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.classList.add('highlight-target');
             setTimeout(() => el.classList.remove('highlight-target'), 2300);
@@ -4911,7 +4928,7 @@
           const liveActorName = getDisplayName(item.actorRole) || item.actorName;
 
           return `
-            <div class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-slate-800 flex items-center justify-between gap-3 transition">
+            <div class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-slate-800 flex flex-col items-stretch lg:flex-row lg:items-center justify-between gap-3 transition">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badgeColor}">
@@ -4921,11 +4938,13 @@
                 </div>
                 <p class="text-xs sm:text-sm text-slate-200 mt-1 break-words">${escapeHtml(item.action)}</p>
               </div>
+              <div class="flex flex-wrap justify-end gap-2 min-w-0">
               ${currentRole === 'Master' && item.eventType === 'taskWithdrawn' && appState.taskTrash?.[item.withdrawnTaskId]?.withdrawnAt === item.timestamp ? `<button class="shrink-0 px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-200 text-xs" title="Aufgabe wiederherstellen" onclick="restoreWithdrawnTask('${escapeHtml(item.withdrawnTaskId)}')">↶ Rückgängig</button>` : ''}
               <button onclick="jumpToTarget('${item.targetTab}', ${item.targetSubCategory ? `'${item.targetSubCategory}'` : 'null'}, ${item.targetItemId ? `'${item.targetItemId}'` : 'null'})"
                       class="shrink-0 px-3 py-1.5 rounded-lg bg-[#c9973e]/15 hover:bg-[#c9973e] text-[#e5b55c] hover:text-[#0f1117] border border-[#c9973e]/40 text-xs font-semibold transition">
                 Ansehen →
               </button>
+              </div>
             </div>
           `;
         }).join('');
@@ -5563,7 +5582,7 @@
       if (currentRole !== 'Master' && !hasPermission('aufgaben','visible')) return;
       switchTab('aufgaben');
       const card = document.getElementById('task-card-'+id);
-      if (card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.focus({preventScroll:true}); }
+      if (card) { const group=card.closest('details[data-task-group]'); if(group) group.open=true; card.scrollIntoView({behavior:'smooth',block:'center'}); card.focus({preventScroll:true}); }
     }
     function calendarEndDate(ev) { return ev.endDate || ev.date; }
     function calendarCoversDate(ev, iso) { return ev.date <= iso && calendarEndDate(ev) >= iso; }
@@ -6467,6 +6486,41 @@
       logActivity('hat Aufgabe '+(task.masterLocked?'gesperrt':'entsperrt')+': „'+task.title+'“','aufgaben','aufgaben',id);
       persistState(); refreshAllUI();
     }
+    function taskCreationDate(task) {
+      const match = /^task-(\d{13})-[a-z0-9]+$/.exec(String(task.id||''));
+      const raw = task.createdAt ?? (match ? Number(match[1]) : null);
+      if (raw === null || raw === '') return null;
+      const date = new Date(raw);
+      return Number.isFinite(date.getTime()) ? date : null;
+    }
+    function taskCreationLabel(task, now = new Date()) {
+      const date = taskCreationDate(task);
+      const yesterday = new Date(now); yesterday.setDate(yesterday.getDate()-1);
+      const day = date ? (date.toDateString()===now.toDateString()?'Heute':date.toDateString()===yesterday.toDateString()?'Gestern':date.toLocaleDateString('de-DE')) : '';
+      const author = ['Master','Daisy'].includes(task.createdBy) ? getDisplayName(task.createdBy) : '';
+      return [author,day].filter(Boolean).join(' · ');
+    }
+    const taskGroupOpen = {};
+    function groupTasksForDisplay(tasks, now = new Date(), statusOf = taskStatus) {
+      const groups = {review:[],overdue:[],today:[],upcoming:[],undated:[],done:[],rejected:[]};
+      const time = value => value ? new Date(value).getTime() : NaN;
+      const valid = (value,fallback) => Number.isFinite(value) ? value : fallback;
+      for (const task of tasks) {
+        const status = statusOf(task);
+        const deadline = time(task.deadline);
+        const key = ['review','overdue','done','rejected'].includes(status) ? status :
+          !Number.isFinite(deadline) ? 'undated' : new Date(deadline).toDateString()===now.toDateString() ? 'today' : 'upcoming';
+        groups[key].push(task);
+      }
+      for (const [key,rows] of Object.entries(groups)) {
+        rows.sort((a,b)=>{
+          if (key==='done'||key==='rejected') return valid(time(b.closedAt||b.completedAt),0)-valid(time(a.closedAt||a.completedAt),0);
+          if (key==='undated') return (taskCreationDate(b)?.getTime()||0)-(taskCreationDate(a)?.getTime()||0);
+          return valid(time(a.deadline),Infinity)-valid(time(b.deadline),Infinity);
+        });
+      }
+      return groups;
+    }
     function renderTasks() {
       migrateLegacyTasks();
       const permitted = currentRole === 'Master' || hasPermission('aufgaben','visible');
@@ -6478,9 +6532,10 @@
       if (currentRole === 'Daisy') { assignee.disabled = false; if (!editingTaskId) document.getElementById('task-kind').value = 'personal'; } else assignee.disabled = false;
       updateTaskForm();
       const labels = { open: ['Offen','text-sky-300','border-sky-800'], review: ['Zur Prüfung','text-amber-300','border-amber-800'], overdue: ['Frist überschritten','text-rose-300','border-rose-800'], done: ['Erfüllt','text-emerald-300','border-emerald-800'], rejected: ['Nicht erfüllt','text-slate-400','border-slate-700'] };
-      list.innerHTML = appState.mgmt.aufgaben.map(t => {
+      const renderCard = t => {
         const status = taskStatus(t);
         const style = labels[status];
+        const creationLabel = taskCreationLabel(t);
         const personal = t.taskKind === 'personal' || (t.assignee === 'Master' && t.taskKind !== 'reward');
         const buttons = personal
           ? ((currentRole === 'Daisy' && t.assignee === 'Daisy') && !['done','rejected'].includes(status) ? '<button onclick="completeMasterTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-emerald-900/40 text-emerald-200">Erledigt</button>' : '')
@@ -6488,8 +6543,16 @@
         const reviewButtons = '';
         const lock = currentRole === 'Master' ? '<button class="px-2 py-1 rounded-lg bg-white/10" title="'+(t.masterLocked?'Aufgabe entsperren':'Aufgabe sperren')+'" onclick="toggleTaskMasterLock(\''+t.id+'\')">'+(t.masterLocked?'🔒':'🔓')+'</button>' : (t.masterLocked?'<span title="Durch Master gesperrt">🔒</span>':'');
         const edit = canChangeEntry('aufgaben','edit',t) && status === 'open' ? '<button onclick="editTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10">Bearbeiten</button>' : '';
-        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + lock + badgeMark("aufgaben",t.id) + '<span class="text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + edit + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + '</div></div>';
+        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock">' + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + edit + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
+      };
+      const groups = groupTasksForDisplay(appState.mgmt.aufgaben);
+      const headings = {review:'Zur Prüfung',overdue:'Überfällig',today:'Heute',upcoming:'Bevorstehend',undated:'Ohne Frist',done:'Erfüllte Aufgaben',rejected:'Nicht erfüllte Aufgaben'};
+      const colors = {review:'text-amber-300',overdue:'text-rose-300',today:'text-amber-300',upcoming:'text-sky-300',undated:'text-slate-400',done:'text-emerald-300',rejected:'text-slate-400'};
+      list.innerHTML = Object.entries(groups).filter(([,rows])=>rows.length).map(([key,rows])=>{
+        const open = taskGroupOpen[key] ?? !['done','rejected'].includes(key);
+        return '<details data-task-group="'+key+'" '+(open?'open':'')+'><summary class="cursor-pointer text-sm font-medium '+colors[key]+' py-2">'+headings[key]+' <span class="text-xs text-slate-400">('+rows.length+')</span></summary><div class="space-y-3">'+rows.map(renderCard).join('')+'</div></details>';
       }).join('') || '<p class="text-xs text-slate-400">Noch keine Aufgaben vorhanden.</p>';
+      list.querySelectorAll('details[data-task-group]').forEach(el=>el.addEventListener('toggle',()=>{taskGroupOpen[el.dataset.taskGroup]=el.open;}));
     }
     // Selection is local and provisional until an RTDB ledger transaction commits.
     let redemptionSelection = {};
@@ -6950,6 +7013,16 @@
 
 
     function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
+    function ruleMovePreview(a) {
+      if(a.category!=="regeln"||a.ruleOperation!=="move")return "";
+      try {
+        const rows=DominionRuleTree.normalize(appState.mgmt.regeln);
+        if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||""]),a.ruleStructure)||!sameRemoteValue(ruleMoveApprovalBaseline(rows,a.item.id,a.destinationParent,appState.permissions?.regeln),a.ruleApprovalBaseline))throw Error();
+        const before=DominionRuleTree.tree(rows),after=DominionRuleTree.tree(DominionRuleTree.move(rows,a.item.id,a.destinationParent||null,a.destinationBefore||null,"Master"));
+        const path=(list,id)=>{const parts=[];while(id){const x=list.find(r=>r.id===id);if(!x)throw Error();parts.unshift(x.number+" "+x.title);id=x.parentId;}return parts.join(" / ");};
+        return `<div class="mt-2 text-xs space-y-1 break-words"><p>Bisher: ${escapeHtml(path(before,a.item.id))}</p><p class="text-amber-200">Beantragt: ${escapeHtml(path(after,a.item.id))}</p><p>Mitverschobene Unterregeln: ${DominionRuleTree.descendants(rows,a.item.id).size-1}</p></div>`;
+      }catch(e){return '<p class="text-xs text-amber-300 mt-2">Zielvorschau nicht verfügbar: Regelbestand oder Antragsgrundlage prüfen.</p>';}
+    }
     function renderMgmtApplications() {
       let panel = document.getElementById('mgmt-applications-panel');
       if (!panel) {
@@ -6968,7 +7041,10 @@
         ['approved','rejected'].includes(a.status) &&
         (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const requestsOpen = panel.querySelector('[data-str-section="requests"]')?.open ?? true;
-      const historyOpen = panel.querySelector('details')?.open ?? false;
+      const historyOpen = panel.querySelector('details:not([data-str-section="requests"])')?.open ?? false;
+      const previousRuleHistory=document.getElementById("rule-application-history");
+      const ruleApplicationHistoryOpen=previousRuleHistory?.open??false;
+      previousRuleHistory?.remove();
       panel.classList.toggle('hidden', !MGMT_CATEGORIES.some(cat => cat.id === activeMgmtCategory && cat.id !== 'aufgaben' && (appState.permissions?.[cat.id]?.reviewRequired || applications.length || history.length)));
       const labels = {pending:'Zur Prüfung',revision:'Nachbesserung erforderlich',rejected:'Abgelehnt',approved:'Freigegeben'};
       panel.innerHTML = (applications.length ? '<h3 class="font-semibold text-amber-300">Anträge zur Bearbeitung</h3>' : '') + applications.map(a => {
@@ -6976,7 +7052,7 @@
           ? `<div class="flex flex-wrap gap-2 mt-2"><button class="text-xs px-3 py-2 rounded-lg bg-sky-900" onclick="openApplicationDialog('${a.id}','edit')">Bearbeiten</button><button class="text-xs px-3 py-2 rounded-lg bg-emerald-800" onclick="decideMgmtApplication('${a.id}','approved')">Freigeben</button><button class="text-xs px-3 py-2 rounded-lg bg-amber-800" onclick="decideMgmtApplication('${a.id}','revision')">Nachbesserung</button><button class="text-xs px-3 py-2 rounded-lg bg-rose-900" onclick="decideMgmtApplication('${a.id}','rejected')">Ablehnen</button></div>`
           : currentRole === 'Daisy' && a.status === 'revision'
           ? `<button class="text-xs px-3 py-2 rounded-lg bg-amber-800 mt-2" onclick="reviseMgmtApplication('${a.id}')">Überarbeiten und erneut einreichen</button>` : '';
-        return `<div class="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3 text-sm"><div class="${a.status !== 'approved' ? 'opacity-65 saturate-0' : ''}"><strong class="text-slate-300">${escapeHtml(a.item?.title || '')}</strong><span class="ml-2 text-xs text-slate-400">${labels[a.status] || a.status}</span><p class="text-xs text-slate-400 mt-1">${escapeHtml(a.item?.desc || '')}</p>${rewardImage(a.item || {}, a.category) ? `<img src="${escapeHtml(rewardImage(a.item || {}, a.category))}" alt="Bild zu ${escapeHtml(a.item?.title || 'Antrag')}" loading="lazy" class="rounded-xl max-h-48 w-auto mt-2 border border-slate-700 ${a.status !== 'approved' ? 'grayscale' : ''}" />` : ''}${a.comment ? `<p class="text-xs mt-2">Kommentar: ${escapeHtml(a.comment)}</p>` : ''}</div>${actions}</div>`;
+        return `<div class="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3 text-sm"><div class="${a.status !== 'approved' ? 'opacity-65 saturate-0' : ''}"><strong class="text-slate-300">${escapeHtml(a.item?.title || '')}</strong><span class="ml-2 text-xs text-slate-400">${labels[a.status] || a.status}</span><p class="text-xs text-slate-400 mt-1">${escapeHtml(a.item?.desc || '')}</p>${rewardImage(a.item || {}, a.category) ? `<img src="${escapeHtml(rewardImage(a.item || {}, a.category))}" alt="Bild zu ${escapeHtml(a.item?.title || 'Antrag')}" loading="lazy" class="rounded-xl max-h-48 w-auto mt-2 border border-slate-700 ${a.status !== 'approved' ? 'grayscale' : ''}" />` : ''}${a.comment ? `<p class="text-xs mt-2">Kommentar: ${escapeHtml(a.comment)}</p>` : ''}</div>${ruleMovePreview(a)}${actions}</div>`;
       }).join('') +
         (history.length ? '<details class="rounded-lg border border-slate-700 p-3 mt-3"><summary class="cursor-pointer text-sm font-semibold text-amber-300">Antragsverlauf (' + history.length + ')</summary><div class="space-y-2 mt-3">' +
           history.slice().sort((a,b) => (b.decidedAt || b.createdAt || 0) - (a.decidedAt || a.createdAt || 0)).map(a => {
@@ -7024,6 +7100,12 @@
           empty.textContent = 'Noch keine abgeschlossenen Anträge.';
           emptyHistory.append(empty);
           panel.append(emptyHistory);
+        }
+        if(activeMgmtCategory==="regeln"){
+          const historyNode=panel.querySelector("details:not([data-str-section])");
+          if(historyNode){historyNode.id="rule-application-history";historyNode.open=ruleApplicationHistoryOpen;document.getElementById("mgmt-items-list").after(historyNode);}
+          panel.classList.toggle("hidden",!applications.length);
+          requestSection.open=true;
         }
       }
     }
@@ -7637,6 +7719,7 @@
           if(currentRole==='Master'){const grip=button('⠿','Ziehen: oben/unten neben Regel, Mitte als Unterregel',()=>{});grip.style.cursor='grab';attachRuleDrag(grip,item,rows,listEl);controls.prepend(grip);}
           card.append(controls);
         }
+        if(["Master","Daisy"].includes(item.createdBy)){const owner=document.createElement("p");owner.className="text-[10px] text-slate-400 text-right mt-2 break-words";owner.textContent="Ersteller: "+getDisplayName(item.createdBy);card.append(owner);}
         listEl.append(card);
       }
     }
@@ -7693,7 +7776,7 @@
       numberMgmtItems(appState);
       const items = appState.mgmt[activeMgmtCategory] || [];
       const listEl = document.getElementById('mgmt-items-list');
-      if (activeMgmtCategory === 'regeln') { document.getElementById('mgmt-add-box').classList.add('hidden'); renderRuleTree(listEl,items); renderRuleHistory(listEl); return; }
+      if (activeMgmtCategory === 'regeln') { document.getElementById('mgmt-add-box').classList.add('hidden'); renderRuleTree(listEl,items); const applicationHistory=document.getElementById("rule-application-history"); if(applicationHistory)listEl.append(applicationHistory); renderRuleHistory(listEl); return; }
       const rewardCategory = ['belohnungen', 'strafen'].includes(activeMgmtCategory);
       const catalogOpen = listEl.querySelector('[data-str-section="catalog"]')?.open ?? false;
       const wrapCatalog = () => {
