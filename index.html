@@ -45,7 +45,16 @@
 
     /* Responsive navigation and narrow cover displays */
     html, body { max-width: 100%; overflow-x: clip; }
-    #main-app, #view-container, #view-container > section { min-width: 0; max-width: 100%; }
+    :root { --dominion-app-width: 1200px; }
+    #main-app { width: 100%; min-width: 0; max-width: var(--dominion-app-width); margin-inline: auto; }
+    #view-container, #view-container > section { min-width: 0; max-width: 100%; }
+    #bottom-nav { width: 100%; max-width: var(--dominion-app-width); margin-inline: auto; }
+    #bottom-nav > div { max-width: 100%; }
+    .task-card-header { display: grid; grid-template-columns: minmax(0,1fr) 36px 96px; gap: 8px; align-items: start; }
+    .task-card-title { min-width: 0; overflow-wrap: anywhere; }
+    .task-card-lock { display: flex; justify-content: center; }
+    .task-card-status { text-align: right; overflow-wrap: anywhere; }
+    @media (max-width: 479px) { .task-card-header { grid-template-columns: minmax(0,1fr) 32px 76px; gap: 6px; } }
     #bottom-nav > div { grid-template-columns: repeat(8, minmax(0, 1fr)); }
     #bottom-nav .nav-btn { min-width: 0; position: relative; }
     body { padding-bottom: 96px; }
@@ -3863,8 +3872,9 @@
 
       setTimeout(() => {
         if (itemId) {
-          const el = document.getElementById('item-' + itemId);
+          const el = document.getElementById((tabId==='aufgaben'?'task-card-':'item-') + itemId);
           if (el) {
+            const group=el.closest('details[data-task-group]'); if(group) group.open=true;
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.classList.add('highlight-target');
             setTimeout(() => el.classList.remove('highlight-target'), 2300);
@@ -5563,7 +5573,7 @@
       if (currentRole !== 'Master' && !hasPermission('aufgaben','visible')) return;
       switchTab('aufgaben');
       const card = document.getElementById('task-card-'+id);
-      if (card) { card.scrollIntoView({behavior:'smooth',block:'center'}); card.focus({preventScroll:true}); }
+      if (card) { const group=card.closest('details[data-task-group]'); if(group) group.open=true; card.scrollIntoView({behavior:'smooth',block:'center'}); card.focus({preventScroll:true}); }
     }
     function calendarEndDate(ev) { return ev.endDate || ev.date; }
     function calendarCoversDate(ev, iso) { return ev.date <= iso && calendarEndDate(ev) >= iso; }
@@ -6467,6 +6477,41 @@
       logActivity('hat Aufgabe '+(task.masterLocked?'gesperrt':'entsperrt')+': „'+task.title+'“','aufgaben','aufgaben',id);
       persistState(); refreshAllUI();
     }
+    function taskCreationDate(task) {
+      const match = /^task-(\d{13})-[a-z0-9]+$/.exec(String(task.id||''));
+      const raw = task.createdAt ?? (match ? Number(match[1]) : null);
+      if (raw === null || raw === '') return null;
+      const date = new Date(raw);
+      return Number.isFinite(date.getTime()) ? date : null;
+    }
+    function taskCreationLabel(task, now = new Date()) {
+      const date = taskCreationDate(task);
+      const yesterday = new Date(now); yesterday.setDate(yesterday.getDate()-1);
+      const day = date ? (date.toDateString()===now.toDateString()?'Heute':date.toDateString()===yesterday.toDateString()?'Gestern':date.toLocaleDateString('de-DE')) : '';
+      const author = ['Master','Daisy'].includes(task.createdBy) ? getDisplayName(task.createdBy) : '';
+      return [author,day].filter(Boolean).join(' · ');
+    }
+    const taskGroupOpen = {};
+    function groupTasksForDisplay(tasks, now = new Date(), statusOf = taskStatus) {
+      const groups = {review:[],overdue:[],today:[],upcoming:[],undated:[],done:[],rejected:[]};
+      const time = value => value ? new Date(value).getTime() : NaN;
+      const valid = (value,fallback) => Number.isFinite(value) ? value : fallback;
+      for (const task of tasks) {
+        const status = statusOf(task);
+        const deadline = time(task.deadline);
+        const key = ['review','overdue','done','rejected'].includes(status) ? status :
+          !Number.isFinite(deadline) ? 'undated' : new Date(deadline).toDateString()===now.toDateString() ? 'today' : 'upcoming';
+        groups[key].push(task);
+      }
+      for (const [key,rows] of Object.entries(groups)) {
+        rows.sort((a,b)=>{
+          if (key==='done'||key==='rejected') return valid(time(b.closedAt||b.completedAt),0)-valid(time(a.closedAt||a.completedAt),0);
+          if (key==='undated') return (taskCreationDate(b)?.getTime()||0)-(taskCreationDate(a)?.getTime()||0);
+          return valid(time(a.deadline),Infinity)-valid(time(b.deadline),Infinity);
+        });
+      }
+      return groups;
+    }
     function renderTasks() {
       migrateLegacyTasks();
       const permitted = currentRole === 'Master' || hasPermission('aufgaben','visible');
@@ -6478,9 +6523,10 @@
       if (currentRole === 'Daisy') { assignee.disabled = false; if (!editingTaskId) document.getElementById('task-kind').value = 'personal'; } else assignee.disabled = false;
       updateTaskForm();
       const labels = { open: ['Offen','text-sky-300','border-sky-800'], review: ['Zur Prüfung','text-amber-300','border-amber-800'], overdue: ['Frist überschritten','text-rose-300','border-rose-800'], done: ['Erfüllt','text-emerald-300','border-emerald-800'], rejected: ['Nicht erfüllt','text-slate-400','border-slate-700'] };
-      list.innerHTML = appState.mgmt.aufgaben.map(t => {
+      const renderCard = t => {
         const status = taskStatus(t);
         const style = labels[status];
+        const creationLabel = taskCreationLabel(t);
         const personal = t.taskKind === 'personal' || (t.assignee === 'Master' && t.taskKind !== 'reward');
         const buttons = personal
           ? ((currentRole === 'Daisy' && t.assignee === 'Daisy') && !['done','rejected'].includes(status) ? '<button onclick="completeMasterTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-emerald-900/40 text-emerald-200">Erledigt</button>' : '')
@@ -6488,8 +6534,16 @@
         const reviewButtons = '';
         const lock = currentRole === 'Master' ? '<button class="px-2 py-1 rounded-lg bg-white/10" title="'+(t.masterLocked?'Aufgabe entsperren':'Aufgabe sperren')+'" onclick="toggleTaskMasterLock(\''+t.id+'\')">'+(t.masterLocked?'🔒':'🔓')+'</button>' : (t.masterLocked?'<span title="Durch Master gesperrt">🔒</span>':'');
         const edit = canChangeEntry('aufgaben','edit',t) && status === 'open' ? '<button onclick="editTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10">Bearbeiten</button>' : '';
-        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + lock + badgeMark("aufgaben",t.id) + '<span class="text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + edit + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + '</div></div>';
+        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock">' + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + edit + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
+      };
+      const groups = groupTasksForDisplay(appState.mgmt.aufgaben);
+      const headings = {review:'Zur Prüfung',overdue:'Überfällig',today:'Heute',upcoming:'Bevorstehend',undated:'Ohne Frist',done:'Erfüllte Aufgaben',rejected:'Nicht erfüllte Aufgaben'};
+      const colors = {review:'text-amber-300',overdue:'text-rose-300',today:'text-amber-300',upcoming:'text-sky-300',undated:'text-slate-400',done:'text-emerald-300',rejected:'text-slate-400'};
+      list.innerHTML = Object.entries(groups).filter(([,rows])=>rows.length).map(([key,rows])=>{
+        const open = taskGroupOpen[key] ?? !['done','rejected'].includes(key);
+        return '<details data-task-group="'+key+'" '+(open?'open':'')+'><summary class="cursor-pointer text-sm font-medium '+colors[key]+' py-2">'+headings[key]+' <span class="text-xs text-slate-400">('+rows.length+')</span></summary><div class="space-y-3">'+rows.map(renderCard).join('')+'</div></details>';
       }).join('') || '<p class="text-xs text-slate-400">Noch keine Aufgaben vorhanden.</p>';
+      list.querySelectorAll('details[data-task-group]').forEach(el=>el.addEventListener('toggle',()=>{taskGroupOpen[el.dataset.taskGroup]=el.open;}));
     }
     // Selection is local and provisional until an RTDB ledger transaction commits.
     let redemptionSelection = {};
