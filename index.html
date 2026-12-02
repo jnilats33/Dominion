@@ -7004,6 +7004,16 @@
 
 
     function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
+    function ruleMovePreview(a) {
+      if(a.category!=="regeln"||a.ruleOperation!=="move")return "";
+      try {
+        const rows=DominionRuleTree.normalize(appState.mgmt.regeln);
+        if(!sameRemoteValue(rows.map(x=>[x.id,x.parentId||""]),a.ruleStructure)||!sameRemoteValue(ruleMoveApprovalBaseline(rows,a.item.id,a.destinationParent,appState.permissions?.regeln),a.ruleApprovalBaseline))throw Error();
+        const before=DominionRuleTree.tree(rows),after=DominionRuleTree.tree(DominionRuleTree.move(rows,a.item.id,a.destinationParent||null,a.destinationBefore||null,"Master"));
+        const path=(list,id)=>{const parts=[];while(id){const x=list.find(r=>r.id===id);if(!x)throw Error();parts.unshift(x.number+" "+x.title);id=x.parentId;}return parts.join(" / ");};
+        return `<div class="mt-2 text-xs space-y-1 break-words"><p>Bisher: ${escapeHtml(path(before,a.item.id))}</p><p class="text-amber-200">Beantragt: ${escapeHtml(path(after,a.item.id))}</p><p>Mitverschobene Unterregeln: ${DominionRuleTree.descendants(rows,a.item.id).size-1}</p></div>`;
+      }catch(e){return '<p class="text-xs text-amber-300 mt-2">Zielvorschau nicht verfügbar: Regelbestand oder Antragsgrundlage prüfen.</p>';}
+    }
     function renderMgmtApplications() {
       let panel = document.getElementById('mgmt-applications-panel');
       if (!panel) {
@@ -7022,7 +7032,10 @@
         ['approved','rejected'].includes(a.status) &&
         (currentRole === 'Master' || applicationAuthor(a) === currentRole));
       const requestsOpen = panel.querySelector('[data-str-section="requests"]')?.open ?? true;
-      const historyOpen = panel.querySelector('details')?.open ?? false;
+      const historyOpen = panel.querySelector('details:not([data-str-section="requests"])')?.open ?? false;
+      const previousRuleHistory=document.getElementById("rule-application-history");
+      const ruleApplicationHistoryOpen=previousRuleHistory?.open??false;
+      previousRuleHistory?.remove();
       panel.classList.toggle('hidden', !MGMT_CATEGORIES.some(cat => cat.id === activeMgmtCategory && cat.id !== 'aufgaben' && (appState.permissions?.[cat.id]?.reviewRequired || applications.length || history.length)));
       const labels = {pending:'Zur Prüfung',revision:'Nachbesserung erforderlich',rejected:'Abgelehnt',approved:'Freigegeben'};
       panel.innerHTML = (applications.length ? '<h3 class="font-semibold text-amber-300">Anträge zur Bearbeitung</h3>' : '') + applications.map(a => {
@@ -7030,7 +7043,7 @@
           ? `<div class="flex flex-wrap gap-2 mt-2"><button class="text-xs px-3 py-2 rounded-lg bg-sky-900" onclick="openApplicationDialog('${a.id}','edit')">Bearbeiten</button><button class="text-xs px-3 py-2 rounded-lg bg-emerald-800" onclick="decideMgmtApplication('${a.id}','approved')">Freigeben</button><button class="text-xs px-3 py-2 rounded-lg bg-amber-800" onclick="decideMgmtApplication('${a.id}','revision')">Nachbesserung</button><button class="text-xs px-3 py-2 rounded-lg bg-rose-900" onclick="decideMgmtApplication('${a.id}','rejected')">Ablehnen</button></div>`
           : currentRole === 'Daisy' && a.status === 'revision'
           ? `<button class="text-xs px-3 py-2 rounded-lg bg-amber-800 mt-2" onclick="reviseMgmtApplication('${a.id}')">Überarbeiten und erneut einreichen</button>` : '';
-        return `<div class="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3 text-sm"><div class="${a.status !== 'approved' ? 'opacity-65 saturate-0' : ''}"><strong class="text-slate-300">${escapeHtml(a.item?.title || '')}</strong><span class="ml-2 text-xs text-slate-400">${labels[a.status] || a.status}</span><p class="text-xs text-slate-400 mt-1">${escapeHtml(a.item?.desc || '')}</p>${rewardImage(a.item || {}, a.category) ? `<img src="${escapeHtml(rewardImage(a.item || {}, a.category))}" alt="Bild zu ${escapeHtml(a.item?.title || 'Antrag')}" loading="lazy" class="rounded-xl max-h-48 w-auto mt-2 border border-slate-700 ${a.status !== 'approved' ? 'grayscale' : ''}" />` : ''}${a.comment ? `<p class="text-xs mt-2">Kommentar: ${escapeHtml(a.comment)}</p>` : ''}</div>${actions}</div>`;
+        return `<div class="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3 text-sm"><div class="${a.status !== 'approved' ? 'opacity-65 saturate-0' : ''}"><strong class="text-slate-300">${escapeHtml(a.item?.title || '')}</strong><span class="ml-2 text-xs text-slate-400">${labels[a.status] || a.status}</span><p class="text-xs text-slate-400 mt-1">${escapeHtml(a.item?.desc || '')}</p>${rewardImage(a.item || {}, a.category) ? `<img src="${escapeHtml(rewardImage(a.item || {}, a.category))}" alt="Bild zu ${escapeHtml(a.item?.title || 'Antrag')}" loading="lazy" class="rounded-xl max-h-48 w-auto mt-2 border border-slate-700 ${a.status !== 'approved' ? 'grayscale' : ''}" />` : ''}${a.comment ? `<p class="text-xs mt-2">Kommentar: ${escapeHtml(a.comment)}</p>` : ''}</div>${ruleMovePreview(a)}${actions}</div>`;
       }).join('') +
         (history.length ? '<details class="rounded-lg border border-slate-700 p-3 mt-3"><summary class="cursor-pointer text-sm font-semibold text-amber-300">Antragsverlauf (' + history.length + ')</summary><div class="space-y-2 mt-3">' +
           history.slice().sort((a,b) => (b.decidedAt || b.createdAt || 0) - (a.decidedAt || a.createdAt || 0)).map(a => {
@@ -7078,6 +7091,12 @@
           empty.textContent = 'Noch keine abgeschlossenen Anträge.';
           emptyHistory.append(empty);
           panel.append(emptyHistory);
+        }
+        if(activeMgmtCategory==="regeln"){
+          const historyNode=panel.querySelector("details:not([data-str-section])");
+          if(historyNode){historyNode.id="rule-application-history";historyNode.open=ruleApplicationHistoryOpen;document.getElementById("mgmt-items-list").after(historyNode);}
+          panel.classList.toggle("hidden",!applications.length);
+          requestSection.open=true;
         }
       }
     }
@@ -7691,6 +7710,7 @@
           if(currentRole==='Master'){const grip=button('⠿','Ziehen: oben/unten neben Regel, Mitte als Unterregel',()=>{});grip.style.cursor='grab';attachRuleDrag(grip,item,rows,listEl);controls.prepend(grip);}
           card.append(controls);
         }
+        if(["Master","Daisy"].includes(item.createdBy)){const owner=document.createElement("p");owner.className="text-[10px] text-slate-400 text-right mt-2 break-words";owner.textContent="Ersteller: "+getDisplayName(item.createdBy);card.append(owner);}
         listEl.append(card);
       }
     }
@@ -7747,7 +7767,7 @@
       numberMgmtItems(appState);
       const items = appState.mgmt[activeMgmtCategory] || [];
       const listEl = document.getElementById('mgmt-items-list');
-      if (activeMgmtCategory === 'regeln') { document.getElementById('mgmt-add-box').classList.add('hidden'); renderRuleTree(listEl,items); renderRuleHistory(listEl); return; }
+      if (activeMgmtCategory === 'regeln') { document.getElementById('mgmt-add-box').classList.add('hidden'); renderRuleTree(listEl,items); const applicationHistory=document.getElementById("rule-application-history"); if(applicationHistory)listEl.append(applicationHistory); renderRuleHistory(listEl); return; }
       const rewardCategory = ['belohnungen', 'strafen'].includes(activeMgmtCategory);
       const catalogOpen = listEl.querySelector('[data-str-section="catalog"]')?.open ?? false;
       const wrapCatalog = () => {
