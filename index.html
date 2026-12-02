@@ -153,6 +153,13 @@
       cursor: not-allowed;
     }
   </style>
+<style>
+@media (max-width: 480px) {
+  #chat-composer { display: grid; grid-template-columns: repeat(3, max-content) minmax(0, 1fr) max-content; }
+  #chat-composer > #chat-input { grid-column: 1 / 5; grid-row: 2; width: 100%; min-width: 0; }
+  #chat-composer > button:last-child { grid-column: 5; grid-row: 2; }
+}
+</style>
 </head>
 <body class="pb-24">
 
@@ -531,7 +538,7 @@
             <div id="chat-emoji-options" class="grid grid-cols-8 sm:grid-cols-12 gap-1 max-h-36 overflow-y-auto"></div>
           </div>
           <!-- Chat Input Bar -->
-          <div class="p-3 bg-black/40 border-t border-slate-800 flex items-center gap-2">
+          <div id="chat-composer" class="p-3 bg-black/40 border-t border-slate-800 flex items-center gap-2">
             <label class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer transition shrink-0" title="Bild anhängen">
               📷
               <input id="chat-image-input" type="file" accept="image/*" class="hidden" onchange="handleChatImageSelect(event)" />
@@ -542,7 +549,7 @@
             </button>
             <input id="chat-input" type="text" placeholder="Nachricht schreiben..."
                    onkeydown="if(event.key==='Enter') sendChatMessage()"
-                   class="flex-1 px-3.5 py-2.5 text-sm" />
+                   class="flex-1 min-w-0 px-3.5 py-2.5 text-sm" />
             <button onclick="sendChatMessage()" class="px-4 py-2.5 rounded-xl gold-gradient font-semibold text-sm shrink-0 shadow">
               Senden
             </button>
@@ -701,7 +708,7 @@
           </div>
 
           <!-- Sub-Navigation for Verwaltung -->
-          <div id="verwaltung-subtabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-4 border-b border-slate-800">
+          <div id="verwaltung-subtabs" class="flex flex-wrap gap-2 pb-2 mb-4 border-b border-slate-800">
             <!-- Rendered dynamically -->
           </div>
 
@@ -4921,7 +4928,7 @@
           const liveActorName = getDisplayName(item.actorRole) || item.actorName;
 
           return `
-            <div class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-slate-800 flex items-center justify-between gap-3 transition">
+            <div class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-slate-800 flex flex-col items-stretch lg:flex-row lg:items-center justify-between gap-3 transition">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${badgeColor}">
@@ -4931,11 +4938,13 @@
                 </div>
                 <p class="text-xs sm:text-sm text-slate-200 mt-1 break-words">${escapeHtml(item.action)}</p>
               </div>
+              <div class="flex flex-wrap justify-end gap-2 min-w-0">
               ${currentRole === 'Master' && item.eventType === 'taskWithdrawn' && appState.taskTrash?.[item.withdrawnTaskId]?.withdrawnAt === item.timestamp ? `<button class="shrink-0 px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-200 text-xs" title="Aufgabe wiederherstellen" onclick="restoreWithdrawnTask('${escapeHtml(item.withdrawnTaskId)}')">↶ Rückgängig</button>` : ''}
               <button onclick="jumpToTarget('${item.targetTab}', ${item.targetSubCategory ? `'${item.targetSubCategory}'` : 'null'}, ${item.targetItemId ? `'${item.targetItemId}'` : 'null'})"
                       class="shrink-0 px-3 py-1.5 rounded-lg bg-[#c9973e]/15 hover:bg-[#c9973e] text-[#e5b55c] hover:text-[#0f1117] border border-[#c9973e]/40 text-xs font-semibold transition">
                 Ansehen →
               </button>
+              </div>
             </div>
           `;
         }).join('');
