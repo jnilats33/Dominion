@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Dominion – v2.19.1</title>
+  <title>Dominion – v2.22.3</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -300,16 +300,14 @@
             <h3 class="font-display text-sm font-bold text-[#e5b55c] flex items-center gap-2">
               <span>🚀</span> Update-News: Dominion <span id="dashboard-version-news"></span>
             </h3>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.19.1</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#c9973e]/15 text-[#e5b55c] border border-[#c9973e]/30">Version 2.20</span>
           </div>
           <details id="dashboard-news-current" class="group border-t border-slate-800 pt-3" open>
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-[#e5b55c] hover:text-white">
               <span>📰 Aktuelles Update – Änderungen anzeigen</span>
               <span class="group-open:rotate-180 transition-transform" aria-hidden="true">▾</span>
             </summary>
-            <div class="mt-3 space-y-3">
-          <p class="text-[11px] text-slate-400">Version 2.19.1 · Chat und Fehlerkorrekturen</p><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Neue Chatnachrichten werden am Chatende automatisch sichtbar; beim Lesen älterer Nachrichten bleibt die Scrollposition erhalten.</li><li>Verzögert geladene Bilder werden beim automatischen Scrollen berücksichtigt.</li><li>Der Chat-Scrollbereich wurde für mobile Ansichten korrigiert.</li><li>Dashboard-Zähler für Nachbesserungsanträge berücksichtigen den tatsächlichen Antragsteller.</li></ul>
-            </div>
+            <div class="mt-3 space-y-3 text-xs text-slate-300"><p class="text-[11px] text-slate-400">Version 2.20 TEST</p><h4 class="font-semibold text-[#e5b55c]">Geräteverbindungen – experimentelle Vorschau</h4><p>Neue Geräteansicht für Daisy unter Einstellungen. QR-Kopplung zur praktischen Erprobung freigegeben. Keine Gerätesteuerung.</p><p class="text-[11px] text-slate-400">Version 2.19 TEST</p><h4 class="font-semibold text-[#e5b55c]">Regelwerk und Bedienkomfort</h4><ul class="list-disc pl-4 space-y-1"><li>Antragsverlauf unterhalb des Regelwerks, standardmäßig geschlossen; leere Antragsbereiche werden ausgeblendet.</li><li>Umgliederungsanträge zeigen bisherige und beantragte Position sowie betroffene Unterregeln.</li><li>Dezente Erstellerangaben und kompaktere Aktionen im Aktivitätsstream.</li><li>Zentrierte, responsive Darstellung und chronologisch gruppierte Aufgaben mit Ersteller und Datum.</li><li>Erinnerungsversand bleibt Gegenstand separater Prüfungen.</li></ul></div>
           </details>
           <details id="dashboard-news-history" class="group border-t border-slate-800 pt-3">
             <summary class="cursor-pointer select-none flex items-center justify-between gap-2 text-xs font-semibold text-[#e5b55c] hover:text-white">
@@ -320,7 +318,17 @@
               <div class="overflow-x-auto rounded-xl border border-slate-800">
                 <table class="w-full min-w-[340px] text-left border-collapse">
                   <thead class="bg-white/[0.05] text-slate-400"><tr><th scope="col" class="px-3 py-2 w-28">Version / Datum</th><th scope="col" class="px-3 py-2">Änderungen im Einzelnen</th></tr></thead>
-                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.19</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Version 2.19 · Regelwerk und Bedienkomfort</p><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Antragsverlauf unterhalb des Regelkatalogs, standardmäßig geschlossen; leere Antragsbereiche werden ausgeblendet.</li><li>Umgliederungsanträge zeigen bisherige und beantragte Position sowie die Anzahl mitverschobener Unterregeln.</li><li>Erstellerangaben im Regelwerk und in Aufgaben, chronologische Aufgabengruppen und separate Schlossspalte.</li><li>Zentrierte, responsive Darstellung und kompaktere Aktionen im Aktivitätsstream.</li><li>Mobile Chat-Eingabeleiste mit sichtbarem Senden-Button; Verwaltungsmenüpunkte brechen bei Bedarf um.</li></ul></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.18</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Version 2.18 · Regelwerk</p><p class="text-xs text-slate-300">Das Regelwerk wurde zu einer hierarchischen Verwaltung mit eigenen Änderungsprozessen ausgebaut.</p><div><h4 class="font-semibold text-xs text-[#e5b55c]">Hierarchisches Regelwerk</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Hauptregeln und beliebig verschachtelte Unterregeln in einer Baumansicht.</li><li>Automatische hierarchische Nummerierung (1, 1.1, 1.1.1) unabhängig von der dauerhaften internen Identität.</li><li>Ein- und ausklappbare Regelzweige und gesonderter Bearbeitungsmodus.</li><li>Regeln über Richtungstasten verschieben; Master kann zusätzlich Drag-and-drop nutzen.</li><li>Letzte Regelverschiebung rückgängig machen, sofern der Datenstand dies zulässt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Berechtigungen und Sperren</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Einzelsperren und vererbbare Zweigsperren durch Master.</li><li>Differenzierte Rechte für eigene und fremde Regeln; gesperrte Änderungen können bei entsprechender Berechtigung als Vorschlag eingereicht werden.</li><li>Anträge auf Neuanlage, Änderung, Verschiebung und Löschung mit Freigabe, Ablehnung oder Nachbesserung.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Löschung und Punkte</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regel einzeln löschen und Unterregeln erhalten oder den gesamten Zweig löschen.</li><li>Konfigurierte Punktegutschrift für neue Regeln durch Daisy erst bei direkter Anlage beziehungsweise Freigabe.</li><li>Änderung, Verschiebung und Löschung lösen keine automatische Punktebuchung aus.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Historie und Benachrichtigungen</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Regeländerungen mit Rolle, Zeitpunkt und Änderungsdaten dokumentieren.</li><li>Integration in Activity Stream und rollenbezogene Verwaltungszähler.</li><li>Antragsentscheidungen und ungelesene Regeländerungen werden getrennt berücksichtigt.</li></ul></div><div><h4 class="font-semibold text-xs text-[#e5b55c]">Technik und Datenintegrität</h4><ul class="list-disc pl-4 text-xs text-slate-300 space-y-1"><li>Atomare Regeltransaktionen mit Prüfung des Serverstands und Schutz vor konkurrierenden Änderungen.</li><li>Veraltete Anträge werden anhand relevanter Vergleichsdaten geprüft.</li><li>Regelhistorie vor Überschreiben durch allgemeine Synchronisation geschützt.</li><li>Bestehende Regeln werden für die Baumdarstellung normalisiert; die übrigen Verwaltungsbereiche bleiben erhalten.</li></ul></div><p class="text-[11px] text-slate-400">Nicht Bestandteil dieser Freigabe: zeitgesteuerte Erinnerungen aus TEST 2.17 und neue Regel-Pushmeldungen. Praktische Funktionsprüfung nach Freigabe vorgesehen.</p></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.16 · 28.11.2026</th><td class="px-3 py-3"><p class="text-[11px] text-slate-400">Stand: 28.11.2026 · Version 2.16</p><ul class="list-disc pl-4 text-xs text-slate-300"><li>Neue Menüstruktur mit Einkauf unter Planung.</li><li>Profile, Avatare und neuer Kopfbereich.</li><li>Anwesenheitsanzeige und Diagnosewerkzeuge.</li><li>Abhaken von Einkaufsartikeln korrigiert.</li></ul></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="px-3 py-3">v2.15 · 26.11.2026</th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Kalender</h4><ul class="list-disc pl-4"><li>Ort und Notizen für Termine.</li><li>Gemeinsame Zeitachse und ausgerichtete Tagesansicht.</li><li>Atomare Speicherung mit Kollisionsprüfung.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben</h4><ul class="list-disc pl-4"><li>Aufgabennummern, Sperrfunktion für Master und Fristverlängerung mit Verlauf.</li><li>Zurückziehen mit Sicherheitsabfrage und Wiederherstellung einschließlich Punktebuchungen über den Activity Stream.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><p>Aktuelle Update-News öffnen sich bei jeder neuen Version automatisch.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.14<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Planung</h4><ul class="list-disc pl-4"><li>Übersicht, Termine, Aufgaben und Rituale (in Vorbereitung) unter einem Menü.</li><li>Chronologische Tagesgruppen: heute, bevorstehend und vergangen; Rollenfilter und Kalenderpiktogramme mit Zählern.</li><li>Tagesansicht mit freien und belegten Zeitfenstern, Tageswechsel und direkter Terminbearbeitung.</li><li>Rollenbezogene Kollisionsprüfung und 30 Minuten Standarddauer; punktuelle Termine bleiben möglich.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Synchronisation</h4><p>Firebase-konformer Vergleich und bestätigte Serverbasis; allgemeine Konfliktabschlussprüfung im TEST verbessert.</p></div></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.13<div class="font-normal text-[10px] text-slate-500">25.11.2026</div></th><td class="px-3 py-3"><div class="space-y-3 text-xs text-slate-300"><div><h4 class="font-semibold text-[#e5b55c]">Anmeldung und Push</h4><ul class="list-disc pl-4"><li>Getrennte dauerhafte Firebase-Sitzungen für beide Rollen.</li><li>Automatische Push-Registrierung und mehrere Geräte pro Rolle.</li><li>Benachrichtigungseinstellungen und differenzierte Aufgabenmeldungen.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Aufgaben und Verwaltung</h4><ul class="list-disc pl-4"><li>Transaktionaler Aufgabenabschluss, Korrektur und Rücknahme mit Punkteausgleich.</li><li>Lesebestätigungen für Antragsentscheidungen und erweiterte Menüzähler.</li></ul></div><div><h4 class="font-semibold text-[#e5b55c]">Dashboard</h4><ul class="list-disc pl-4"><li>Rollen- und Ereignisfilter im Activity Stream.</li><li>Update-News und Historie mit gespeicherter Ansicht.</li></ul></div><p>Offen: zeitgesteuerte Erinnerungen, Aufgabenrückmeldungen mit Anhängen und weitere Stabilitätsprüfungen.</p></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c]">v2.12<div class="font-normal text-[10px] text-slate-500">23.11.2026</div></th><td class="px-3 py-3">Synchronisationsprüfung, atomare Aufgabenerstellung, Fristüberschreitungen und Punktebuchungen; Aufgabenformulare und Dashboard-Einstellungen.</td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.11<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Aufgaben in einem gemeinsamen Pop-up anlegen und bearbeiten.</li><li>Erinnerungsvorlauf für Aufgaben und Kalendertermine wählbar.</li><li>Push-Backend für Aufgaben und Termine weiter vorbereitet; anschließende TEST-Phase bestätigte Aufgaben-Push in beide Richtungen.</li><li>Versionshistorie und Update-News erweitert.</li></ul></td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
+                  <tbody><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 text-[#e5b55c]">v2.18 TEST</th><td class="px-3 py-3"><div class="mt-3 space-y-3 text-xs text-slate-300"><p class="text-[11px] text-slate-400">Version 2.18 TEST</p><h4 class="font-semibold text-[#e5b55c]">Hierarchisches Regelwerk</h4><ul class="list-disc pl-4 space-y-1"><li>Haupt- und Unterregeln, automatische Nummerierung, einklappbare Zweige und Umgliederung.</li><li>Einzel- und Zweigsperren, Anträge und Freigaben.</li><li>Zweiglöschung oder Hochstufung der Unterregeln; Verschiebung rückgängig machen.</li><li>Regelhistorie mit Vorher-/Nachher-Werten und Activity Stream.</li><li>Regelbenachrichtigungen vorbereitet; Firebase-Deployment und Praxistest erforderlich.</li><li>Testregelkatalog mit zwölf Regeln und 29 automatisierte Regressionstests.</li></ul></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 text-[#e5b55c]">v2.17 TEST</th><td class="px-3 py-3"><div class="mt-3 space-y-3 text-xs text-slate-300"><p class="text-[11px] text-slate-400">Stand: 29.11.2026 · Version 2.17 TEST</p><h4 class="font-semibold text-[#e5b55c]">Erinnerungen für Aufgaben und Termine</h4><ul class="list-disc pl-4 space-y-1"><li>Mehrere Erinnerungen je Eintrag, frei wählbare Vorlaufzeiten und Empfänger.</li><li>Standardwerte: Aufgaben 24 Stunden und 1 Stunde, Termine 1 Stunde und 15 Minuten.</li><li>Persönliche Standardwerte und getrennte Push-Einstellungen.</li><li>Glockensymbol mit Anzahl eingerichteter Erinnerungen.</li><li>Zeitgesteuerter Versand vorbereitet; Firebase-Deployment und Integrationstest erforderlich.</li></ul></div></td></tr><tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 text-[#e5b55c]">v2.15 TEST</th><td class="px-3 py-3"><div class="mt-3 space-y-3"><div class="text-xs text-slate-300"><h4 class="font-semibold text-[#e5b55c]">Planung – Übersicht, Termine, Aufgaben und Rituale</h4><p>Rollenbezogene Kollisionsprüfung beim Anlegen und Bearbeiten; neue Termine mit 30 Minuten vorbelegt.</p><p>Datumsgruppen in der chronologischen Liste; Kalenderpiktogramme springen zum passenden Eintrag mit Hervorhebung.</p></div>
+          <p class="text-[11px] text-slate-400">Stand: 25.11.2026 · Version 2.15 TEST</p>
+          <div class="text-xs text-slate-300"><h4 class="font-semibold text-[#e5b55c] mb-1">Aufgaben – neues Pop-up</h4><ul class="list-disc pl-4 space-y-1"><li>Aufgaben werden jetzt in einem Pop-up im Design des Kalenderdialogs angelegt.</li><li>Auch bestehende Aufgaben werden im selben Pop-up bearbeitet.</li><li>Deadline, Erinnerung, Zuständigkeit, Aufgabenart und Punkte bleiben erhalten.</li></ul></div>
+          <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+            <div><h4 class="font-semibold text-[#e5b55c] mb-1">Aufgaben – Erinnerungen</h4><ul class="list-disc pl-4 space-y-1"><li>Neues Dropdown zur Auswahl des Erinnerungs-Vorlaufs beim Anlegen von Aufgaben.</li><li>Auswahl: keine Erinnerung, 30 Minuten, 1 Stunde, 4 Stunden, 1 Tag, 3 Tage oder 2 Wochen vor der Deadline.</li><li>Gewählte Erinnerung wird mit der Aufgabe gespeichert und beim späteren Bearbeiten wieder angezeigt.</li></ul></div>
+            <div><h4 class="font-semibold text-[#e5b55c] mb-1">Kalender – Erinnerungen</h4><ul class="list-disc pl-4 space-y-1"><li>Dasselbe Erinnerungs-Dropdown beim Anlegen von Terminen ergänzt.</li><li>Erinnerungseinstellung wird bei gemeinsamen Terminen in den zugehörigen Einträgen gespeichert.</li><li>Beim Bearbeiten eines Termins kann die Erinnerungszeit geändert werden; bei verknüpften Terminen entsprechend der gewählten gemeinsamen Bearbeitung.</li></ul></div>
+            <div><h4 class="font-semibold text-[#e5b55c] mb-1">Benachrichtigungen – Vorbereitung</h4><ul class="list-disc pl-4 space-y-1"><li>Backend-Funktionen für neue Aufgaben an die andere Rolle und für neue beziehungsweise geänderte Termine vorbereitet.</li><li>Bei Terminänderungen wird die bearbeitende Rolle für die spätere Benachrichtigungslogik erfasst.</li><li>Diese neuen Firebase-Funktionen sind noch nicht deployt; auch der zeitgesteuerte Erinnerungs-Push ist noch nicht aktiv.</li><li>Bestehende Chat-Push-Benachrichtigungen bleiben unverändert.</li></ul></div>
+            <div><h4 class="font-semibold text-[#e5b55c] mb-1">Update-News &amp; Historie</h4><ul class="list-disc pl-4 space-y-1"><li>Historie in eine zweispaltige Versionen-Tabelle umgestellt.</li><li>Änderungen pro Version nach Funktionsbereichen und als einzelne Punkte aufgeführt.</li><li>Synchronisations- und Datensicherungsarbeiten sowie der Status nicht abgeschlossener Reparaturversuche dokumentiert.</li></ul></div>
+          </div>
+            </div>
+          </td></tr>                <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.10<div class="font-normal text-[10px] text-slate-500 mt-1">22.11.2026</div></th><td class="px-3 py-3"><ul class="list-disc pl-4 space-y-1"><li>Erinnerungsauswahl für Aufgaben und Kalendertermine.</li><li>Speicherung und nachträgliche Bearbeitung der Erinnerungszeiten.</li><li>Erweiterte Update-News und tabellarische Versionshistorie.</li><li>Push-Backend für neue Aufgaben und Terminänderungen vorbereitet, noch nicht deployt.</li></ul></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.9<div class="font-normal text-[10px] text-slate-500 mt-1">21.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Kalender</strong><ul class="list-disc pl-4 space-y-1"><li>Termin-Pop-ups zur Anlage und Bearbeitung eingeführt.</li><li>Termine mit Start- und Enddatum sowie Uhrzeiten, auch über mehrere Tage, unterstützt.</li><li>Gemeinsame Termine für Master und Daisy als verknüpfte Einträge angelegt.</li><li>Getrennte Plus- und Minuspunkte für Erfüllung und Nichterfüllung vorgesehen; Buchung erst nach Bestätigung.</li></ul></div><div><strong class="text-slate-200">Dashboard &amp; Ansicht</strong><ul class="list-disc pl-4 space-y-1"><li>Dashboard-Bereiche lassen sich in der gewünschten Reihenfolge sortieren.</li><li>Einzelne Statistik-Kacheln sind in den Ansichtseinstellungen ein- und ausblendbar.</li><li>Zwei neue Kacheln: eingelöste Belohnungen und zu erwartende Bestrafungen.</li></ul></div><div><strong class="text-slate-200">Neue Inhalte</strong><ul class="list-disc pl-4 space-y-1"><li>Menüzähler für neue beziehungsweise ungelesene Inhalte ergänzt.</li><li>Kennzeichnung neuer Inhalte in den betroffenen Bereichen überarbeitet.</li></ul></div><div><strong class="text-slate-200">Chat &amp; Medien</strong><ul class="list-disc pl-4 space-y-1"><li>Chat- und Audioverhalten überarbeitet.</li><li>Bilder-Upload für Toys und Kleidung wiederhergestellt beziehungsweise weiter abgesichert.</li></ul></div><div><strong class="text-slate-200">Synchronisation &amp; Datenbestand</strong><ul class="list-disc pl-4 space-y-1"><li>Abgleich von lokalem Zustand und Firebase-Serverbestand geprüft.</li><li>Schreibkonflikte werden gesperrt und ein lokaler Konfliktentwurf wird gesichert.</li><li>Konfliktprüfung ohne Schreibzugriff auf Serverdaten ergänzt.</li><li>Test-Strafennummern bleiben bei der lokalen Nummerierung erhalten, um unbeabsichtigte Abweichungen zu vermeiden.</li><li>Konflikt kann nach bewusster Bestätigung durch Übernahme des aktuellen Serverstands abgeschlossen werden.</li><li>Eine zwischenzeitlich geprüfte gezielte Strafennummern-Reparatur wurde wegen nicht erfüllter Sicherheitsbedingungen nicht durchgeführt.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.8<div class="font-normal text-[10px] text-slate-500 mt-1">20.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Punkte &amp; Verwaltung</strong><ul class="list-disc pl-4 space-y-1"><li>Punktebuchungen und Löschfunktion überarbeitet.</li><li>Verbesserungen an Dashboard und Benachrichtigungen.</li><li>Synchronisationsverhalten untersucht und verbessert.</li></ul></div></td></tr>
                 <tr class="border-b border-slate-800/80 align-top"><th scope="row" class="text-left px-3 py-3 font-semibold text-[#e5b55c] whitespace-nowrap">v2.7<div class="font-normal text-[10px] text-slate-500 mt-1">19.11.2026</div></th><td class="px-3 py-3 space-y-3"><div><strong class="text-slate-200">Belohnungen &amp; Strafen</strong><ul class="list-disc pl-4 space-y-1"><li>Punktewerte für Belohnungen und Strafen direkt im Formular.</li><li>Löschfunktion für Punktebuchungen eingeführt; Fehler später in v2.8 behoben.</li><li>Bonus-Hinweise für Daisy ergänzt.</li></ul></div><div><strong class="text-slate-200">Dashboard</strong><ul class="list-disc pl-4 space-y-1"><li>Bereiche „Heute“ und „Nächste Termine &amp; Deadlines“ mit Rollenfilter ergänzt.</li></ul></div></td></tr>
@@ -644,7 +652,7 @@
                   <label class="text-xs text-slate-300">Enddatum (optional)<input id="cal-end-date" type="date" class="w-full mt-1 px-3 py-2.5 text-sm" /></label>
                   <label class="text-xs text-slate-300">Endzeit (optional)<input id="cal-end-time" type="time" class="w-full mt-1 px-3 py-2.5 text-sm" /></label>
                 </div>
-                <label class="block text-xs text-slate-300">Erinnerung<select id="cal-reminder" class="w-full mt-1 px-3 py-2.5 text-sm"><option value="">Keine Erinnerung</option><option value="30">30 Minuten vorher</option><option value="60">1 Stunde vorher</option><option value="240">4 Stunden vorher</option><option value="1440">1 Tag vorher</option><option value="4320">3 Tage vorher</option><option value="20160">2 Wochen vorher</option></select></label>
+                <div id="cal-reminder-editor" class="text-xs text-slate-300 space-y-1"></div>
                 <div id="cal-points-section" class="hidden rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 space-y-2"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><label class="block text-xs text-slate-300">Punkte bei Erfüllung<input id="cal-points-plus" type="number" min="0" step="1" value="0" class="w-full mt-1 px-3 py-2.5 text-sm" /></label><label class="block text-xs text-slate-300">Abzug für Nichterfüllung<input id="cal-points-minus" type="number" min="0" step="1" value="0" class="w-full mt-1 px-3 py-2.5 text-sm" /></label></div><p class="text-[11px] text-slate-400">Punkte werden erst nach Bestätigung durch Master gebucht.</p></div>
                 <div id="cal-conflict" role="alert" class="hidden rounded-xl border border-rose-500/60 bg-rose-500/10 p-3 text-sm text-rose-200 whitespace-pre-line"></div><div id="cal-edit-actions" class="hidden"><label class="text-xs text-slate-300 flex items-center gap-2"><input id="cal-edit-pair" type="checkbox" checked /> Beide verknüpften Termine ändern</label></div>
               </div>
@@ -761,7 +769,7 @@
                 <input id="task-deadline" type="datetime-local" class="w-full mt-1 px-2 py-2"/>
               </label>
             </div>
-            <label class="text-xs text-slate-300">Erinnerung<select id="task-reminder" class="w-full mt-1 px-2 py-2"><option value="">Keine Erinnerung</option><option value="30">30 Minuten vorher</option><option value="60">1 Stunde vorher</option><option value="240">4 Stunden vorher</option><option value="1440">1 Tag vorher</option><option value="4320">3 Tage vorher</option><option value="20160">2 Wochen vorher</option></select></label>
+            <div id="task-reminder-editor" class="text-xs text-slate-300 space-y-1"></div>
             <label id="task-kind-wrap" class="text-xs text-slate-300">Aufgabenart<select id="task-kind" onchange="updateTaskForm()" class="w-full mt-1 px-2 py-2"><option value="reward">Mit Punkten und Prüfung</option><option value="personal">Organisatorisch – ohne Punkte und Prüfung</option></select></label>
             <div id="task-points-fields" class="grid grid-cols-2 gap-2">
               <label class="text-xs text-slate-300">Punkte bei Erfüllung<input id="task-plus" type="number" min="0" value="0" class="w-full mt-1 px-2 py-2"/></label>
@@ -826,7 +834,7 @@
             <p id="settings-role-subtitle" class="text-xs text-slate-400">Persönliche Optionen & Systemkonfiguration</p>
           </div>
 
-          <details class="mb-4 rounded-xl border border-slate-800 p-3"><summary class="cursor-pointer text-xs text-slate-400">TEST – Diagnosewerkzeuge</summary><div class="flex flex-wrap gap-2 mt-2">              <button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
+          <details class="mb-4 rounded-xl border border-slate-800 p-3"><summary class="cursor-pointer text-xs text-slate-400">TEST – Diagnosewerkzeuge</summary><div class="flex flex-wrap gap-2 mt-2">              <button type="button" id="presence-security-test" onclick="runPresenceSecurityTest()" class="px-3 py-2 rounded-lg border border-amber-500 text-amber-200 text-xs">Anwesenheit – Sicherheitstest</button><pre id="presence-security-result" class="w-full whitespace-pre-wrap break-words text-xs text-slate-300" aria-live="polite"></pre><button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
                 class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
                 title="TEST: geprüften Verspätungsvorgang atomar wiederherstellen">Verspätung reparieren</button>
               <button id="sync-counter-seven-button" type="button" onclick="repairSeventhCounterTest()" hidden
@@ -1002,7 +1010,8 @@
           </div>
 
           <!-- SUB-TAB C: SICHERHEIT & PUSH (MASTER ONLY) -->
-          <div id="settings-panel-benachrichtigungen" class="hidden space-y-5"><div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">🔔 Push-Ereignisse</h3><div id="push-preferences-list" class="space-y-2"></div><p id="push-preferences-status" class="text-xs text-amber-300"></p></div>
+          <div id="settings-panel-devices" class="hidden space-y-3"></div>
+          <div id="settings-panel-benachrichtigungen" class="hidden space-y-5"><div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">🔔 Push-Ereignisse</h3><div id="push-preferences-list" class="space-y-2"></div><p id="push-preferences-status" class="text-xs text-amber-300"></p></div><div class="p-4 rounded-2xl border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">Standardwerte für Erinnerungen</h3><p class="text-xs text-slate-400">Nur für neue Einträge; persönliche Standardwerte werden serverseitig gespeichert.</p><div id="daisy-reminder-defaults" class="space-y-3"></div></div>
             <div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3.5">
               <h3 class="font-semibold text-sm text-white">🔔 Benachrichtigungen auf diesem Gerät</h3>
               <p class="text-xs text-slate-300">Erlaube Benachrichtigungen für dieses Smartphone. Die Zustellung bei geschlossener App wird separat getestet.</p>
@@ -1019,6 +1028,11 @@
               <button type="button" onclick="importDevelopmentFixtures()" id="development-import-button"
                 class="px-4 py-2 rounded-xl gold-gradient text-xs font-semibold disabled:opacity-40">Testdaten laden</button>
               <div class="border-t border-slate-700 pt-4 mt-3 space-y-2">
+                <h4 class="text-sm font-semibold text-white">Testregelkatalog</h4>
+                <p class="text-xs text-slate-400">12 Testregeln mit Hierarchie und Sperren. Bestehende Regeln bleiben erhalten; keine Punktebuchung.</p>
+                <button type="button" id="development-rule-import" onclick="importDevelopmentRuleCatalog()" class="px-4 py-2 rounded-xl gold-gradient text-xs font-semibold disabled:opacity-40">Testregelkatalog laden</button>
+              </div>
+              <div class="border-t border-slate-700 pt-4 mt-3 space-y-2">
                 <h4 class="text-sm font-semibold text-white">🎯 Test-Punktestand</h4>
                 <p class="text-xs text-slate-400">Setzt den Gesamtpunktestand über eine zusätzliche Testbuchung auf einen definierten Wert. Bestehende Buchungen bleiben erhalten.</p>
                 <div id="development-balance-current" class="text-xs text-slate-300"></div>
@@ -1030,7 +1044,7 @@
               </div>
             </div>
           </div>
-          <div id="settings-panel-sicherheit" class="hidden space-y-5"><div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">🔔 Push-Ereignisse</h3><div id="master-push-preferences-list" class="space-y-2"></div><p id="master-push-preferences-status" class="text-xs text-amber-300"></p></div>
+          <div id="settings-panel-sicherheit" class="hidden space-y-5"><div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">🔔 Push-Ereignisse</h3><div id="master-push-preferences-list" class="space-y-2"></div><p id="master-push-preferences-status" class="text-xs text-amber-300"></p></div><div class="p-4 rounded-2xl border border-slate-800 space-y-3"><h3 class="font-semibold text-sm">Standardwerte für Erinnerungen</h3><p class="text-xs text-slate-400">Nur für neue Einträge; persönliche Standardwerte werden serverseitig gespeichert.</p><div id="master-reminder-defaults" class="space-y-3"></div></div>
             <!-- Firebase Live-Sync -->
             <div class="p-4 rounded-2xl bg-white/[0.03] border border-slate-800 space-y-3.5">
               <div class="flex items-center justify-between">
@@ -1159,22 +1173,23 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
-  <script src="./rule-tree.js"></script>
 
-  <script>
+  <script src="./rule-tree.js"></script>
+<script>
     /**
      * =========================================================================
      * DOMINION APP v2.3 - STATE, MIGRATION & FCM PUSH ENGINE
      * =========================================================================
      */
-    const APP_VERSION = '2.19.1';
+    const APP_VERSION = '2.22.3';
     const STORAGE_KEY = 'dominion_app_state_v2';
     const LEGACY_KEYS = [];
-    const DEVICE_PREFS_KEY = 'dominion_device_prefs_v2';
-    const PUSH_EVENTS = {chat:'Neue Chatnachrichten',task:'Neue Aufgaben',taskReview:'Aufgaben zur Prüfung',taskDone:'Aufgabe erledigt',taskRejected:'Aufgabe nicht erledigt',taskWithdrawn:'Aufgabe zurückgezogen',taskCorrected:'Aufgabenabschluss korrigiert',calendar:'Kalendertermine',shopping:'Einkaufsliste',rewards:'Belohnungen und Einlösungen',penalty:'Strafbuch'};
-    const SYNC_CONFLICT_DRAFT_KEY = 'dominion_sync_conflict_draft_v1';
+    const DEVICE_PREFS_KEY = 'dominion_test_device_prefs_20261114';
+    const PUSH_EVENTS = {chat:'Neue Chatnachrichten',task:'Neue Aufgaben',taskReview:'Aufgaben zur Prüfung',taskDone:'Aufgabe erledigt',taskRejected:'Aufgabe nicht erledigt',taskWithdrawn:'Aufgabe zurückgezogen',taskCorrected:'Aufgabenabschluss korrigiert',calendar:'Kalendertermine',shopping:'Einkaufsliste',rewards:'Belohnungen und Einlösungen',penalty:'Strafbuch',taskReminder:'Erinnerungen an Aufgaben',calendarReminder:'Erinnerungen an Termine',rules:'Regelwerk und Regelanträge'};
+    const SYNC_CONFLICT_DRAFT_KEY = 'dominion_test_sync_conflict_draft_v1';
     const DEFAULT_FB_URL = 'https://dominionapp-45bfa-default-rtdb.europe-west1.firebasedatabase.app';
     const DEFAULT_ROOM_CODE = 'D+W Connection';
+    function isProductionClient(){ return (location.hostname === 'jnilats33.github.io' && location.pathname.startsWith('/Dominion/')) || (window.Capacitor?.isNativePlatform?.() === true && window.Capacitor?.getPlatform?.() === 'android'); }
     const FIREBASE_WEB_CONFIG = {"apiKey":"AIzaSyC3YyPJsXsX-u2EHKHcByPVj1Ru2Fn3YPo","authDomain":"dominionapp-45bfa.firebaseapp.com","databaseURL":"https://dominionapp-45bfa-default-rtdb.europe-west1.firebasedatabase.app","projectId":"dominionapp-45bfa","storageBucket":"dominionapp-45bfa.firebasestorage.app","messagingSenderId":"1047436704498","appId":"1:1047436704498:web:4b7f9b229b5ad7cc0fee6b"};
     const APP_CHECK_SITE_KEY = '6Lf8qCEuAAAAAMZqG3IpnbUZJyKqeUppFurGChqL';
     const FCM_VAPID_KEY = 'BIjo1CgqJnE-B12MQNhsc-PBNigNW1JhuPz241wPvVnveqnlrPOxBblc0bVt5ZNBGuzODM1fj83ibkb_hgnGVaU';
@@ -2580,13 +2595,13 @@
       }
       if (productionSyncConflict && lastRemoteState && firebaseDbRef &&
           location.hostname === 'jnilats33.github.io' &&
-          location.pathname.startsWith('/Dominion/') &&
-          firebaseRoomPathPending === DEFAULT_ROOM_CODE) {
+          location.pathname.startsWith('/Dominion-Test/') &&
+          firebaseRoomPathPending === DEVELOPMENT_TEST_ROOM) {
         const resolve = document.createElement('button');
         resolve.type = 'button';
         resolve.className = 'ml-2 mt-2 px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm';
         resolve.textContent = 'Konflikt abschließen – Serverdaten übernehmen';
-        // PROD local-only diagnostic. No Firebase writes or changes to guards.
+        // TEST-only persistent diagnostic. No Firebase writes or changes to guards.
         const resolveDiagnostic = document.createElement('pre');
         resolveDiagnostic.className = 'mt-3 p-3 text-xs whitespace-pre-wrap break-words rounded-lg border border-amber-500/40 bg-black/40 text-amber-100';
         resolveDiagnostic.setAttribute('role', 'status');
@@ -2603,14 +2618,14 @@
             const snapshot = await firebaseDbRef.once('value');
             const raw = snapshot.val();
             if (!raw || !raw.mgmt || !raw.basics || !raw.permissions) throw new Error('Serverdaten nicht vollständig.');
-            // PROD final guard: compare fresh server state with the
+            // TEST-only final guard: compare fresh server state with the
             // preserved local draft before discarding anything locally.
             if (!productionSyncConflict || !testAuthUser ||
                 testAuthRole !== 'Master' || currentRole !== 'Master' ||
                 location.hostname !== 'jnilats33.github.io' ||
-                !location.pathname.startsWith('/Dominion/') ||
-                firebaseRoomPathPending !== DEFAULT_ROOM_CODE)
-              throw new Error('PROD-Sicherheitsbedingungen nicht erfüllt.');
+                !location.pathname.startsWith('/Dominion-Test/') ||
+                firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM)
+              throw new Error('TEST-Sicherheitsbedingungen nicht erfüllt.');
             const draft = JSON.parse(localStorage.getItem(SYNC_CONFLICT_DRAFT_KEY) || 'null');
             if (!draft?.drafts || typeof draft.drafts !== 'object')
               throw new Error('Konfliktentwurf fehlt oder ist nicht lesbar.');
@@ -3060,7 +3075,7 @@
       delete stateWithoutChat.chat;
       delete stateWithoutChat.chatV2;
       delete stateWithoutChat.fcmToken;
-      // Rule history is transaction-owned.
+      // Rule history is transaction-owned; generic collection saves must never replace it.
       delete stateWithoutChat.ruleHistory;
       for (const [key, value] of Object.entries(stateWithoutChat)) {
         if (key === 'firebase' || key === 'version') continue;
@@ -3272,6 +3287,7 @@
       return app.functions('europe-west1');
     }
     function activateRoleSession() {
+      clearDevicePanel();
       const app = roleApps.get(currentRole);
       const user = app && verifiedSessions.get(app);
       const next = user && app.auth().currentUser === user ? app : null;
@@ -3908,6 +3924,7 @@
     }
 
     function selectRole(role) {
+      clearDevicePanel();
       if (role === 'Master') {
         document.getElementById('role-select-buttons').classList.add('hidden');
         document.getElementById('master-pin-box').classList.remove('hidden');
@@ -3969,6 +3986,7 @@
     }
 
     function logoutRole() {
+      clearDevicePanel();
       if (roleWriteBusy()) { showToast('Bitte laufende Speicherung abwarten.','error'); return; }
       if (!profileCanLeave()) return;
       stopPresence();
@@ -3997,19 +4015,20 @@
       localStorage.setItem(DEVICE_PREFS_KEY, JSON.stringify(prefs));
     }
 
-    let pushPrefs = null, pushPrefsRole = null, pushSaving = false;
+    let pushPrefs = null, pushPrefsRole = null, pushSaving = false, serverReminderDefaults = null;
     async function loadPushPrefs() {
-      pushPrefs = null; pushPrefsRole = null; renderPushPrefs();
+      pushPrefs = null; pushPrefsRole = null; serverReminderDefaults=null; renderPushPrefs();
       if (!testAuthUser || testAuthRole !== currentRole) return;
       const role = currentRole;
       try {
         const response = await (await prepareRoleCallable(roleFirebaseApp())).httpsCallable('getProductionPushPreferences')();
         if (role !== currentRole || role !== testAuthRole) return;
-        pushPrefs = response.data.preferences; pushPrefsRole = role;
+        pushPrefs = response.data.preferences; pushPrefsRole = role; serverReminderDefaults=response.data.reminderDefaults||null;
       } catch(e) { console.warn('Push-Einstellungen:',e); }
       renderPushPrefs();
     }
     function renderPushPrefs() {
+      renderReminderDefaultsPanel();
       const master = currentRole === 'Master';
       const list = document.getElementById(master ? 'master-push-preferences-list' : 'push-preferences-list');
       const status = document.getElementById(master ? 'master-push-preferences-status' : 'push-preferences-status');
@@ -4099,6 +4118,7 @@
       badgeSave(tab, badgeItems(tab).map(x => String(x.id)));
     }
     function applicationAuthor(a){return a?.submittedBy||a?.history?.[0]?.role||a?.item?.createdBy;}
+    function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
     function ruleUnreadEvents(){
       const entries=Object.values(lastRemoteRawState?.ruleHistory||{}).filter(x=>x&&x.id&&x.role!==currentRole&&x.action!=='Antrag freigegeben');
       const seen=badgeSeen('ruleHistory');
@@ -4244,8 +4264,38 @@
       if(c.session)c.session.remove().catch(e=>console.warn('Presence cleanup',e));
       renderHeaderAvatars();
     }
-        function startPresence(){
-      if(!currentRole||!testAuthUser||testAuthRole!==currentRole||!firebaseDbRef||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+    async function runPresenceSecurityTest(){
+      const out=document.getElementById('presence-security-result'),btn=document.getElementById('presence-security-test');
+      const role=currentRole,user=testAuthUser;
+      if(!user||testAuthRole!==role||!['Master','Daisy'].includes(role)||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion-Test/')||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||DEFAULT_ROOM_CODE!=='dominion-test-20261114-isolated'||!presenceContext?.connected){out.textContent='TEST-Anmeldung und Verbindung erforderlich.';return;}
+      const db=roleFirebaseApp().database(),root=db.ref('presence/'+DEFAULT_ROOM_CODE),other=role==='Master'?'Daisy':'Master',own=root.child(role).push(),foreign=root.child(other).push(),lines=['Rolle: '+role];
+      const valid=()=>currentRole===role&&testAuthUser===user&&testAuthRole===role&&presenceContext?.connected;
+      const payload={state:'background',updatedAt:firebase.database.ServerValue.TIMESTAMP};
+      btn.disabled=true;
+      const check=async(label,allowed,fn)=>{
+        if(!valid())throw Error('Sitzung oder Verbindung geändert');
+        try{await fn();lines.push((allowed?'OK':'FEHLER – unerwartet erlaubt')+' | '+label);}
+        catch(e){const denied=/permission.denied/i.test(String(e.code||'')+' '+String(e.message||''));lines.push((!allowed&&denied?'OK – verweigert':'FEHLER – '+(e.code||e.message))+' | '+label);}
+        out.textContent=lines.join('\n');
+      };
+      try{
+        await check('TEST lesen',true,()=>root.once('value'));
+        await own.onDisconnect().remove();
+        await check('Eigene Sitzung schreiben',true,()=>own.set(payload));
+        await check('Partner-Sitzung schreiben',false,()=>foreign.set(payload));
+        await check('Partner-Sitzung löschen',false,()=>foreign.remove());
+        await check('Ungültiger Status',false,()=>own.set({...payload,state:'invalid'}));
+        await check('Zusatzfeld',false,()=>own.set({...payload,extra:true}));
+        await check('Alter Zeitstempel',false,()=>own.set({...payload,updatedAt:1}));
+        await check('Zukünftiger Zeitstempel',false,()=>own.set({...payload,updatedAt:4102444800000}));
+        await check('Fehlendes Pflichtfeld',false,()=>own.set({state:'background'}));
+        await check('PROD-Anwesenheit lesen',false,()=>db.ref('presence/D+W Connection').once('value'));
+        await check('Eigene Sitzung löschen',true,()=>own.remove());
+      }catch(e){lines.push('ABBRUCH: '+e.message);}
+      finally{if(valid()){try{await own.remove();await own.onDisconnect().cancel();}catch(e){lines.push('Aufräumen fehlgeschlagen: '+e.message);}}else lines.push('Aufräumen über onDisconnect vorgesehen.');out.textContent=lines.join('\n');btn.disabled=false;}
+    }
+    function startPresence(){
+      if(!currentRole||!testAuthUser||testAuthRole!==currentRole||!firebaseDbRef||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       if(presenceContext?.role===currentRole)return;
       stopPresence();
       const db=roleFirebaseApp().database(),role=currentRole;
@@ -4387,6 +4437,7 @@
       });
     }
     function switchTab(tabId) {
+      if(tabId !== 'einstellungen') clearDevicePanel();
       if (activeTab === 'profil' && tabId !== 'profil' && !profileCanLeave()) return;
       if(tabId==='aufgaben'&&!hasPermission('aufgaben','visible')) tabId='dashboard';
       if (currentRole === 'Daisy' && ['kalender', 'einkauf', 'strafbuch'].includes(tabId)) {
@@ -4546,8 +4597,7 @@
         const el = document.getElementById(id);
         if (!el || el.dataset.preferenceRole === role) continue;
         el.dataset.preferenceRole = role;
-        el.open = id === 'dashboard-news-current' && prefs.currentVersion !== APP_VERSION ? true : typeof prefs[id] === 'boolean' ? prefs[id] : defaultOpen;
-        if (id === 'dashboard-news-current' && prefs.currentVersion !== APP_VERSION) { try { const all = JSON.parse(localStorage.getItem(DASHBOARD_NEWS_PREF_KEY) || '{}'); all[role] = {...all[role], currentVersion:APP_VERSION, [id]:true}; localStorage.setItem(DASHBOARD_NEWS_PREF_KEY,JSON.stringify(all)); } catch (_) {} }
+        el.open = typeof prefs[id] === 'boolean' ? prefs[id] : defaultOpen;
         el.ontoggle = () => {
           if (currentRole !== role || el.dataset.preferenceRole !== role) return;
           try {
@@ -4790,12 +4840,12 @@
       if (currentRole !== 'Daisy' || mgmtReadReceiptPending) return;
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
       if (!a || !isMgmtDecisionUnread(a)) return;
-      if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion/') ||
+      if (!isProductionClient() ||
+
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           !testAuthUser || testAuthRole !== 'Daisy' || isApplyingRemoteUpdate) {
-        showToast('Lesebestätigung nicht gespeichert: Produktiv-Synchronisation prüfen.', 'error');
+        showToast('Lesebestätigung nicht gespeichert: TEST-Synchronisation prüfen.', 'error');
         return;
       }
       mgmtReadReceiptPending = true;
@@ -5515,7 +5565,7 @@
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md border ${pillClass}">
                   ${isMasterEv ? '♛' : '🌸'} ${escapeHtml(ownerName)}
                 </span>
-                <span class="font-semibold text-sm text-white">${escapeHtml(ev.title)}${badgeMark("kalender",ev.id)}</span>${ev.location ? `<div class="text-xs text-slate-300 break-words">📍 ${escapeHtml(ev.location)}</div>` : ""}${ev.notes ? `<div class="text-xs text-slate-400 whitespace-pre-wrap break-words">${escapeHtml(ev.notes)}</div>` : ""}
+                <span class="font-semibold text-sm text-white">${escapeHtml(ev.title)}${reminderBadge(ev)}${badgeMark("kalender",ev.id)}</span>${ev.location ? `<div class="text-xs text-slate-300 break-words">📍 ${escapeHtml(ev.location)}</div>` : ""}${ev.notes ? `<div class="text-xs text-slate-400 whitespace-pre-wrap break-words">${escapeHtml(ev.notes)}</div>` : ""}
               </div>
               <div class="text-xs text-slate-400 mt-1">📅 ${calendarRangeLabel(ev)}</div>${ownerRole === 'Daisy' && ((ev.pointsPlus != null ? Number(ev.pointsPlus) : Math.max(0, Number(ev.points || 0))) || (ev.pointsMinus != null ? Number(ev.pointsMinus) : Math.max(0,-Number(ev.points || 0)))) ? `<div class="text-xs mt-1 ${ev.confirmed ? 'text-emerald-300' : 'text-amber-300'}">${ev.confirmed ? ('✓ ' + (ev.confirmOutcome === 'unfulfilled' ? 'Nicht erfüllt' : 'Erfüllt')) : '⏳ Vorgemerkt'}: +${ev.pointsPlus != null ? ev.pointsPlus : Math.max(0,Number(ev.points || 0))} / −${ev.pointsMinus != null ? ev.pointsMinus : Math.max(0,-Number(ev.points || 0))} Punkte</div>` : ''}
             </div>
@@ -5580,8 +5630,8 @@
       const cells=columns.map((c,i)=>{
         const col=i+2;
         const head='<h4 style="grid-column:'+col+';grid-row:1" class="text-sm font-semibold '+(c.role==='Master'?'text-[#e5b55c]':'text-rose-300')+'">'+escapeHtml(getDisplayName(c.role))+'</h4>';
-        const ranges=c.ranges.map(r=>'<div style="grid-column:'+col+';grid-row:'+(shared.indexOf(r.a)+2)+' / '+(shared.indexOf(r.b)+2)+'" class="min-w-0 p-2 rounded border border-slate-700 '+(r.busy.length?'bg-amber-500/10':'bg-emerald-500/5')+'"><span class="text-xs text-slate-400">'+label(r.a)+' – '+label(r.b)+'</span><div class="text-xs break-words '+(r.busy.length?'text-white':'text-emerald-300')+'">'+(r.busy.length?r.busy.map(x=>'<button type="button" class="block w-full text-left underline decoration-dotted hover:text-[#e5b55c]" data-day-event="'+escapeHtml(x.e.id)+'">'+escapeHtml(x.e.title)+' ✎</button>').join(''):'Kein Zeitblock eingetragen')+'</div></div>').join('');
-        const points=c.points.map(b=>'<button type="button" data-day-event="'+escapeHtml(b.e.id)+'" class="block w-full text-left text-xs p-2 border border-slate-700 rounded hover:text-[#e5b55c]">'+(b.start===null?'Ohne Uhrzeit':label(b.start))+' · '+escapeHtml(b.e.title)+' (Dauer offen) ✎</button>').join('');
+        const ranges=c.ranges.map(r=>'<div style="grid-column:'+col+';grid-row:'+(shared.indexOf(r.a)+2)+' / '+(shared.indexOf(r.b)+2)+'" class="min-w-0 p-2 rounded border border-slate-700 '+(r.busy.length?'bg-amber-500/10':'bg-emerald-500/5')+'"><span class="text-xs text-slate-400">'+label(r.a)+' – '+label(r.b)+'</span><div class="text-xs break-words '+(r.busy.length?'text-white':'text-emerald-300')+'">'+(r.busy.length?r.busy.map(x=>'<button type="button" class="block w-full text-left underline decoration-dotted hover:text-[#e5b55c]" data-day-event="'+escapeHtml(x.e.id)+'">'+escapeHtml(x.e.title)+reminderBadge(x.e)+' ✎</button>').join(''):'Kein Zeitblock eingetragen')+'</div></div>').join('');
+        const points=c.points.map(b=>'<button type="button" data-day-event="'+escapeHtml(b.e.id)+'" class="block w-full text-left text-xs p-2 border border-slate-700 rounded hover:text-[#e5b55c]">'+(b.start===null?'Ohne Uhrzeit':label(b.start))+' · '+escapeHtml(b.e.title)+reminderBadge(b.e)+' (Dauer offen) ✎</button>').join('');
         const deadlines=ts.filter(t=>t.assignee===c.role).map(t=>'<button class="block text-left text-xs p-2 border border-slate-700 rounded w-full" data-day-task="'+escapeHtml(t.id)+'">✓ '+escapeHtml(t.deadline.slice(11,16))+' · '+escapeHtml(t.title)+'</button>').join('');
         return head+ranges+'<div style="grid-column:'+col+';grid-row:'+(shared.length+1)+'" class="min-w-0 space-y-1">'+points+deadlines+'</div>';
       }).join('');
@@ -5648,6 +5698,35 @@
       document.getElementById('cal-end-date').value=localPlanningDate(d)===date?'':localPlanningDate(d);
       document.getElementById('cal-end-time').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
     }
+        const REMINDER_OPTIONS = [0,5,15,30,60,120,240,1440,2880,4320,10080,20160];
+    const baseReminderDefaults = kind => ({enabled:true,offsets:kind==='cal'?[60,15]:[1440,60],recipient:'assignee'});
+    function reminderDefaults(kind){if(pushPrefsRole===currentRole&&serverReminderDefaults?.[kind]){const d=serverReminderDefaults[kind];return {...d,offsets:Object.values(d.offsets||{})};}try{const d=JSON.parse(localStorage.getItem('dominion_test_reminder_defaults_'+currentRole+'_'+kind)||'null');if(d&&Array.isArray(d.offsets))return d;}catch(e){}return baseReminderDefaults(kind);}
+    function reminderBadge(item){const d=item.reminders;const n=d?(d.enabled?Object.values(d.offsets||{}).length:0):(item.reminderMinutes!=null?1:0);return n?' <span class="text-xs text-amber-300" title="Eingerichtete Erinnerungen">🔔 '+n+'</span>':'';}
+    function renderReminderDefaultsPanel(){
+      const root=document.getElementById(currentRole==='Master'?'master-reminder-defaults':'daisy-reminder-defaults');
+      if(!root)return;
+      root.innerHTML=['task','cal'].map(k=>'<div class="space-y-1"><strong class="text-xs">'+(k==='task'?'Aufgaben':'Termine')+'</strong><label class="block text-xs"><input type="checkbox" data-default-enabled="'+k+'" '+(reminderDefaults(k).enabled?'checked':'')+'> Standardmäßig aktiv</label><div class="flex flex-wrap gap-2">'+REMINDER_OPTIONS.map(n=>'<label class="text-xs"><input type="checkbox" data-default-kind="'+k+'" value="'+n+'" '+(reminderDefaults(k).offsets.includes(n)?'checked':'')+'> '+reminderLabel(n)+'</label>').join('')+'</div></div>').join('')+'<button type="button" class="px-3 py-2 rounded bg-white/10 text-xs" data-save-reminder-defaults>Standardwerte speichern</button>';
+      root.querySelector('[data-save-reminder-defaults]').onclick=async()=>{const role=currentRole,button=root.querySelector('[data-save-reminder-defaults]');if(!testAuthUser||testAuthRole!==role||pushPrefsRole!==role)return showToast('Firebase-Anmeldung erforderlich.','error');const data={};for(const k of ['task','cal'])data[k]={enabled:root.querySelector('[data-default-enabled="'+k+'"]').checked,offsets:[...root.querySelectorAll('[data-default-kind="'+k+'"]:checked')].map(e=>Number(e.value)),recipient:'assignee'};button.disabled=true;try{const response=await (await prepareRoleCallable(roleFirebaseApp())).httpsCallable('setProductionReminderDefaults')(data);if(!response.data?.saved)throw Error('Nicht gespeichert');if(currentRole===role&&pushPrefsRole===role){serverReminderDefaults=response.data.defaults;showToast('Standardwerte serverseitig gespeichert.');}}catch(e){showToast('Standardwerte konnten nicht gespeichert werden.','error');}finally{button.disabled=false;}};
+
+    }
+    function reminderLabel(n){return n===0?'Zum Zeitpunkt':n%1440===0?(n/1440)+' Tag(e) vorher':n%60===0?(n/60)+' Stunde(n) vorher':n+' Minuten vorher';}
+    function renderReminderEditor(kind,item){
+      const root=document.getElementById(kind+'-reminder-editor');
+      const legacy=item?.reminderMinutes;
+      const data=item?(item.reminders||{enabled:legacy!=null,offsets:legacy!=null?[Number(legacy)]:[],recipient:'assignee'}):reminderDefaults(kind);
+      root._reminder={enabled:!!data.enabled,offsets:[...new Set((Array.isArray(data.offsets)?data.offsets:Object.values(data.offsets||{})).map(Number).filter(n=>REMINDER_OPTIONS.includes(n)))],recipient:['Master','Daisy','both','assignee'].includes(data.recipient)?data.recipient:'assignee'};
+      drawReminderEditor(kind);
+    }
+    function drawReminderEditor(kind){
+      const root=document.getElementById(kind+'-reminder-editor'), d=root._reminder;
+      root.innerHTML='';
+      const label=document.createElement('label'), check=document.createElement('input');check.type='checkbox';check.checked=d.enabled;check.onchange=()=>{d.enabled=check.checked;drawReminderEditor(kind);};label.append(check,document.createTextNode(' Erinnerungen aktiv'));root.append(label);
+      if(!d.enabled)return;
+      d.offsets.forEach((n,i)=>{const row=document.createElement('div');row.className='flex gap-2 mt-1';const select=document.createElement('select');select.className='flex-1 min-w-0';REMINDER_OPTIONS.filter(v=>v===n||!d.offsets.includes(v)).forEach(v=>select.add(new Option(reminderLabel(v),String(v))));select.value=String(n);select.onchange=()=>{d.offsets[i]=Number(select.value);drawReminderEditor(kind);};const del=document.createElement('button');del.type='button';del.textContent='✕';del.onclick=()=>{d.offsets.splice(i,1);drawReminderEditor(kind);};row.append(select,del);root.append(row);});
+      const add=document.createElement('button');add.type='button';add.className='text-xs text-amber-300 mt-2';add.textContent='+ Weitere Erinnerung';add.disabled=d.offsets.length>=REMINDER_OPTIONS.length;add.onclick=()=>{d.offsets.push(REMINDER_OPTIONS.find(n=>!d.offsets.includes(n)));drawReminderEditor(kind);};root.append(add);
+      const recipient=document.createElement('select');recipient.className='w-full mt-2';[['assignee',kind==='cal'?'Teilnehmende Rolle(n)':'Zuständige Rolle'],['Master','Master'],['Daisy','Daisy'],['both','Beide']].forEach(([v,l])=>recipient.add(new Option(l,v)));recipient.value=d.recipient;recipient.onchange=()=>d.recipient=recipient.value;root.append(recipient);
+    }
+    function readReminderEditor(kind){const d=document.getElementById(kind+'-reminder-editor')._reminder||reminderDefaults(kind);return {enabled:d.enabled&&d.offsets.length>0,offsets:[...d.offsets].sort((a,b)=>b-a),recipient:d.recipient,configuredAt:Date.now()};}
     function calendarFormData() {
       calendarConflictMessage('');
       const title = document.getElementById('cal-title').value.trim();
@@ -5656,7 +5735,7 @@
       const endDate = document.getElementById('cal-end-date').value || '';
       const endTime = document.getElementById('cal-end-time').value || '';
       const owner = document.getElementById('cal-owner').value;
-      const reminderMinutes = document.getElementById('cal-reminder').value === '' ? null : Number(document.getElementById('cal-reminder').value);
+      const reminders = readReminderEditor('cal'); const reminderMinutes = reminders.enabled ? reminders.offsets[0] : null;
       const pointsPlus = Number(document.getElementById('cal-points-plus').value || 0);
       const pointsMinus = Number(document.getElementById('cal-points-minus').value || 0);
       if (!title || !date) { showToast('Bitte Titel und Datum angeben.', 'error'); return null; }
@@ -5668,11 +5747,11 @@
         calendarConflictMessage('Bitte eine gültige Zeitspanne angeben oder Enddatum und Endzeit für einen punktuellen Termin entfernen.');
         return null;
       }
-      return {title,date,time,endDate,endTime,owner,pointsPlus,pointsMinus,reminderMinutes,location:document.getElementById('cal-location').value.trim(),notes:document.getElementById('cal-notes').value.trim()};
+      return {title,date,time,endDate,endTime,owner,pointsPlus,pointsMinus,reminderMinutes,reminders,location:document.getElementById('cal-location').value.trim(),notes:document.getElementById('cal-notes').value.trim()};
     }
     let calendarWritePending = false;
     async function commitCalendar(data, original, pair) {
-      if(ruleMovePending || calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || location.hostname!=='jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
+      if(ruleMovePending || calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || !isProductionClient() || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
         calendarConflictMessage('Speichern derzeit nicht möglich. Bitte Live-Synchronisation prüfen.'); return false;
       }
       const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=getDisplayName(role);
@@ -5703,9 +5782,9 @@
           const conflicts=span?events.filter(e=>!targets.some(t=>t.id===e.id)&&roles.includes(getEventOwnerRole(e))&&(()=>{const x=calendarInterval(e);return x&&span[0]<x[1]&&x[0]<span[1];})()):[];
           if(conflicts.length){reason='Terminkonflikt auf dem Server: '+conflicts.map(e=>e.title+' · '+e.date+' '+(e.time||'')+' – '+(e.endTime||'Tagesende')).join('; ');return;}
           if(original){
-            targets.forEach(x=>{Object.assign(x,{title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,location:data.location,notes:data.notes,lastEditedBy:role});if(x.owner==='Daisy'&&role==='Master'&&!x.confirmed&&x.id===original.id){x.pointsPlus=data.pointsPlus;x.pointsMinus=data.pointsMinus;delete x.points;}});
+            targets.forEach(x=>{Object.assign(x,{title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,lastEditedBy:role});if(x.owner==='Daisy'&&role==='Master'&&!x.confirmed&&x.id===original.id){x.pointsPlus=data.pointsPlus;x.pointsMinus=data.pointsMinus;delete x.points;}});
           }else{
-            targets=owners.map((owner,i)=>({id:ids[i],title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,location:data.location,notes:data.notes,owner,createdBy:role,groupId:owners.length===2?groupId:null,pointsPlus:owner==='Daisy'&&role==='Master'?data.pointsPlus:0,pointsMinus:owner==='Daisy'&&role==='Master'?data.pointsMinus:0,confirmed:false}));
+            targets=owners.map((owner,i)=>({id:ids[i],title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,owner,createdBy:role,groupId:owners.length===2?groupId:null,pointsPlus:owner==='Daisy'&&role==='Master'?data.pointsPlus:0,pointsMinus:owner==='Daisy'&&role==='Master'?data.pointsMinus:0,confirmed:false}));
             events.push(...targets);
           }
           next.kalender=events;
@@ -5737,7 +5816,7 @@
       document.getElementById('cal-end-date').value = ev.endDate || '';
       document.getElementById('cal-end-time').value = ev.endTime || '';
       document.getElementById('cal-owner').value = ev.owner;
-      document.getElementById('cal-reminder').value = ev.reminderMinutes == null ? '' : String(ev.reminderMinutes);
+      renderReminderEditor('cal',ev);
       document.getElementById('cal-points-plus').value = ev.pointsPlus != null ? ev.pointsPlus : Math.max(0,Number(ev.points || 0));
       document.getElementById('cal-points-minus').value = ev.pointsMinus != null ? ev.pointsMinus : Math.max(0,-Number(ev.points || 0));
       document.getElementById('cal-edit-actions').classList.remove('hidden');
@@ -5787,7 +5866,7 @@
       if(calendarWritePending)return;
       calendarEditingId = null;
       document.getElementById('cal-dialog').classList.add('hidden');
-      document.getElementById('cal-reminder').value = '';
+      renderReminderEditor('cal');
       document.getElementById('cal-owner').disabled = false;
     }
     function cancelCalendarEdit() { closeCalendarDialog(); }
@@ -6198,7 +6277,7 @@
       editingTaskId = null;
       ['task-title', 'task-desc', 'task-deadline'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('task-assignee').value = 'Daisy';
-      document.getElementById('task-reminder').value = '';
+      renderReminderEditor('task');
       document.getElementById('task-kind').value = currentRole === 'Daisy' ? 'personal' : 'reward';
       document.getElementById('task-plus').value = 0;
       document.getElementById('task-minus').value = 0;
@@ -6215,7 +6294,7 @@
       const assignee = document.getElementById('task-assignee').value;
       const kind = currentRole === 'Daisy' || assignee === 'Master' ? 'personal' : document.getElementById('task-kind').value;
       const deadline = document.getElementById('task-deadline').value;
-      const reminderMinutes = document.getElementById('task-reminder').value === '' ? null : Number(document.getElementById('task-reminder').value);
+      const reminders = readReminderEditor('task'); const reminderMinutes = reminders.enabled ? reminders.offsets[0] : null;
       if (!title || !deadline || !Number.isFinite(new Date(deadline).getTime())) return showToast('Titel und gültige Deadline erforderlich.', 'error');
       if (new Date(deadline).getTime() <= Date.now()) return showToast('Deadline muss in der Zukunft liegen.', 'error');
       const tasks = appState.mgmt.aufgaben;
@@ -6226,7 +6305,7 @@
         if (task.status !== 'open') return showToast('Der Aufgabenstatus wurde zwischenzeitlich geändert. Deine Änderungen wurden nicht gespeichert.','error');
         if (!canChangeEntry('aufgaben','edit',task)) return showToast('Du hast keine Bearbeitungsberechtigung mehr. Deine Änderungen wurden nicht gespeichert.','error');
       }
-      const values = { title, desc, assignee, deadline, reminderMinutes, taskKind: kind, plusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-plus').value) : 0, minusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-minus').value) : 0 };
+      const values = { title, desc, assignee, deadline, reminderMinutes, reminders, taskKind: kind, plusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-plus').value) : 0, minusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-minus').value) : 0 };
       if (task) {
         Object.assign(task, values);
         logActivity('hat Aufgabe angelegt/bearbeitet: „' + title + '“', 'aufgaben');
@@ -6234,8 +6313,8 @@
         return;
       }
       // Never fall back to local-only creation or independent collection writes.
-      if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion/') ||
+      if (!isProductionClient() ||
+
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
@@ -6322,7 +6401,7 @@
       document.getElementById('task-desc').value = t.desc || '';
       document.getElementById('task-assignee').value = t.assignee;
       document.getElementById('task-deadline').value = t.deadline || '';
-      document.getElementById('task-reminder').value = t.reminderMinutes == null ? '' : String(t.reminderMinutes);
+      renderReminderEditor('task',t);
       document.getElementById('task-kind').value = t.taskKind || (t.assignee === 'Daisy' ? 'reward' : 'personal');
       document.getElementById('task-plus').value = t.plusPoints || 0;
       document.getElementById('task-minus').value = t.minusPoints || 0;
@@ -6397,7 +6476,7 @@
       if (decision === 'extend' && (!Number.isFinite(Date.parse(deadline)) || Date.parse(deadline) <= Date.now())) { showToast('Neue Frist muss in der Zukunft liegen.','error'); return false; }
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser ||
           !['done','rejected','withdraw','extend'].includes(decision) || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
+          !isProductionClient() ||
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
           taskCreationPending || mgmtDecisionPending || pendingCollectionWrites.size || !lastRemoteState ||
@@ -6456,7 +6535,7 @@
     }
     async function restoreWithdrawnTask(id) {
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser || taskClosurePending ||
-          location.hostname !== 'jnilats33.github.io' || !location.pathname.startsWith('/Dominion/') ||
+          !isProductionClient() ||
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || roleWriteBusy() || !lastRemoteRawState)
         return showToast('Wiederherstellung gesperrt: Synchronisation zuerst prüfen.','error');
@@ -6554,8 +6633,8 @@
           : (currentRole === 'Daisy' && ['open','overdue'].includes(status) ? '<button onclick="reportTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-amber-900/40 text-amber-200">Erledigt melden</button>' : '');
         const reviewButtons = '';
         const lock = currentRole === 'Master' ? '<button class="px-2 py-1 rounded-lg bg-white/10" title="'+(t.masterLocked?'Aufgabe entsperren':'Aufgabe sperren')+'" onclick="toggleTaskMasterLock(\''+t.id+'\')">'+(t.masterLocked?'🔒':'🔓')+'</button>' : (t.masterLocked?'<span title="Durch Master gesperrt">🔒</span>':'');
-        const edit = canChangeEntry('aufgaben','edit',t) && status === 'open' ? '<button onclick="editTask(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10">Bearbeiten</button>' : '';
-        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock">' + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + edit + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
+        const edit = canChangeEntry('aufgaben','edit',t) && status === 'open' ? '<button onclick="editTask(\'' + t.id + '\')" class="px-2 py-1 rounded-lg bg-white/10" title="Aufgabe bearbeiten" aria-label="Aufgabe bearbeiten">✎</button>' : '';
+        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + reminderBadge(t) + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock flex items-center gap-1">' + edit + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p><div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
       };
       const groups = groupTasksForDisplay(appState.mgmt.aufgaben);
       const headings = {review:'Zur Prüfung',overdue:'Überfällig',today:'Heute',upcoming:'Bevorstehend',undated:'Ohne Frist',done:'Erfüllte Aufgaben',rejected:'Nicht erfüllte Aufgaben'};
@@ -7024,7 +7103,6 @@
     }
 
 
-    function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
     function ruleMovePreview(a) {
       if(a.category!=="regeln"||a.ruleOperation!=="move")return "";
       try {
@@ -7161,8 +7239,8 @@
         ? window.applicationDecisionConfirmed.comment : '';
       window.applicationDecisionConfirmed = null;
       // No local fallback: application, catalog and reward ledger must commit together.
-      if (location.hostname !== 'jnilats33.github.io' ||
-          !location.pathname.startsWith('/Dominion/') ||
+      if (!isProductionClient() ||
+
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE ||
           !firebaseDbRef || !productionRoomLoaded || productionSyncConflict ||
           isApplyingRemoteUpdate || recoveryPending || deadlineTransactionPending ||
@@ -7427,7 +7505,7 @@
       return null;
     }
     async function commitRuleMove(id,direction,undo=false){
-      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/')){showToast('Regelverschiebung derzeit nicht möglich.','error');return;}
+      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient()){showToast('Regelverschiebung derzeit nicht möglich.','error');return;}
       const ref=firebaseDbRef,role=currentRole;
       const baseline=lastRemoteRawState?.mgmt?.regeln||[];
       if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[])){showToast('Synchronisation abwarten.','error');return;}
@@ -7452,7 +7530,7 @@
       finally{ruleMovePending=false;renderVerwaltung();}
     }
     async function toggleRuleLock(id,branchLock){
-      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      if(currentRole!=='Master'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       const ref=firebaseDbRef,baseline=lastRemoteRawState?.mgmt?.regeln||[],at=Date.now();
       if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[])){showToast('Synchronisation abwarten.','error');return;}
       ruleMovePending=true;
@@ -7500,7 +7578,7 @@
         const request=role!=='Master'&&(p.reviewRequired||DominionRuleTree.locked(DominionRuleTree.normalize(appState.mgmt.regeln),item.id));
         return openRuleDialog({heading:request?'Regeländerung vorschlagen':'Regel bearbeiten',title:item.title||'',desc:item.desc||'',submit:d=>proposeRuleEdit(item,d,request)});
       }
-      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||recoveryPending||deadlineTransactionPending||taskCreationPending||mgmtDecisionPending||pendingCollectionWrites.size||!testAuthUser||testAuthRole!==role||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return false;
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||recoveryPending||deadlineTransactionPending||taskCreationPending||mgmtDecisionPending||pendingCollectionWrites.size||!testAuthUser||testAuthRole!==role||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return false;
       const {title,desc}=draft,ref=firebaseDbRef,at=Date.now(),id='rule-proposal-'+crypto.randomUUID(),baseline={title:item.title||'',desc:item.desc||''};
       ruleMovePending=true;
       try{
@@ -7531,10 +7609,10 @@
         let row=map.get(start);
         while(row){branch.add(row.id);row=map.get(row.parentId);}
       }
-      return {locks:rows.filter(x=>branch.has(x.id)).map(x=>[x.id,!!x.masterLocked,!!x.branchLocked,x.createdBy||'']),permissions:['visible','reviewRequired','editOwn','editOthers','edit'].map(k=>permissions?.[k]??'unset')};
+      return {locks:rows.filter(x=>branch.has(x.id)).map(x=>[x.id,!!x.masterLocked,!!x.branchLocked,x.createdBy||'']),permissions:['visible','reviewRequired','editOwn','editOthers','edit'].map(k=>permissions?.[k]??null)};
     }
     async function proposeRuleMove(item,direction){
-      if(currentRole!=='Daisy'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      if(currentRole!=='Daisy'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       const rows=DominionRuleTree.normalize(appState.mgmt.regeln),plan=ruleMovePlan(rows,item.id,direction);if(!plan)return;
       const localPerm=appState.permissions?.regeln||{};
       const intendedProposal=!!localPerm.reviewRequired||[...DominionRuleTree.descendants(rows,item.id)].some(x=>DominionRuleTree.locked(rows,x))||!!(plan[0]&&DominionRuleTree.branchLocked(rows,plan[0]));
@@ -7570,7 +7648,7 @@
       const rows=DominionRuleTree.normalize(appState.mgmt.regeln),branch=DominionRuleTree.descendants(rows,item.id);
       if(!mode)return openRuleDialog({heading:currentRole==='Master'?'Regel löschen':'Löschung vorschlagen',title:item.title,deletion:true,count:branch.size,submit:m=>requestRuleDelete(item,m,sanitizeForFirebase(rows))});
       if(!sameRemoteValue(rows,confirmedRows))throw Error('Regelbestand wurde zwischenzeitlich geändert. Bitte Dialog schließen und Löschung erneut prüfen.');
-      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       const ref=firebaseDbRef,role=currentRole,at=Date.now(),id='rule-proposal-'+crypto.randomUUID(),baseline=lastRemoteRawState?.mgmt?.regeln||[];
       if(!sameRemoteValue(appState.mgmt.regeln||[],lastRemoteState?.mgmt?.regeln||[]))return;
       ruleMovePending=true;
@@ -7601,7 +7679,7 @@
       if(!hasPermission('regeln','add'))return;
       if(!draft){const proposal=currentRole!=='Master'&&(!!appState.permissions?.regeln?.reviewRequired||!!(parent&&DominionRuleTree.branchLocked(DominionRuleTree.normalize(appState.mgmt.regeln),parent.id)));return openRuleDialog({heading:(parent?'Unterregel':'Hauptregel')+(proposal?' beantragen':' anlegen'),submit:d=>addRuleChild(parent,d,proposal)});}
       const {title,desc}=draft;
-      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion/'))return;
+      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       const ref=firebaseDbRef,role=currentRole,at=Date.now(),id='mgmt-'+crypto.randomUUID();
       ruleMovePending=true;
       try{
@@ -7968,6 +8046,7 @@
       const catObj = MGMT_CATEGORIES.find(c => c.id === catId);
       const item = (appState.mgmt[catId] || []).find(i => i.id === itemId);
       if (!canChangeEntry(catId, 'delete', item)) return;
+      if(catId==='regeln'){try{if(DominionRuleTree.descendants(DominionRuleTree.normalize(appState.mgmt.regeln),itemId).size>1){showToast('Regelzweig-Löschung noch nicht verfügbar.','error');return;}}catch(e){return;}}
       appState.mgmt[catId] = (appState.mgmt[catId] || []).filter(i => i.id !== itemId);
       if (item) {
         logActivity(`hat ${catObj ? catObj.singular : 'Eintrag'} gelöscht: „${item.title}“`, 'verwaltung', catId);
@@ -7976,6 +8055,72 @@
       refreshAllUI();
     }
 
+    let deviceView = null;
+    function clearDevicePanel(){
+      if(deviceView){clearInterval(deviceView.timer);deviceView=null;}
+      const p=document.getElementById('settings-panel-devices');if(p)p.replaceChildren();
+    }
+    function deviceViewValid(v){
+      return deviceView===v && currentRole==='Daisy' && activeTab==='einstellungen' && activeSettingsSubTab==='devices' && testAuthUser===v.user && activeAuthApp===v.app;
+    }
+    function syncDevicePanel(){
+      if(currentRole!=='Daisy'||activeTab!=='einstellungen'||activeSettingsSubTab!=='devices'){clearDevicePanel();return;}
+      if(deviceView && deviceViewValid(deviceView))return;
+      clearDevicePanel();
+      const v={user:testAuthUser,app:activeAuthApp,status:'loading',busy:false,qr:null,expiresAt:0,lastPoll:0};
+      deviceView=v;drawDevicePanel(v);
+      v.timer=setInterval(()=>{
+        if(!deviceViewValid(v)){clearDevicePanel();return;}
+        if(v.qr && Date.now()>=v.expiresAt){v.qr=null;v.status='expired';drawDevicePanel(v);}
+        const clock=document.getElementById('device-countdown');
+        if(clock)clock.textContent=Math.max(0,Math.ceil((v.expiresAt-Date.now())/1000))+' Sekunden';
+        if(v.status==='pending'&&!v.busy&&Date.now()-v.lastPoll>=3000)deviceCall(v,'GetStatus');
+      },1000);
+      deviceCall(v,'GetStatus');
+    }
+    async function deviceCall(v,action,data={}){
+      if(!deviceViewValid(v)||v.busy)return;
+      v.busy=true;v.error=false;v.lastPoll=Date.now();drawDevicePanel(v);
+      try{
+        const app=roleFirebaseApp();
+        const functions=await prepareRoleCallable(app);
+        if(!deviceViewValid(v))return;
+        const result=(await functions.httpsCallable('lovenseTest'+action)(data)).data;
+        if(!deviceViewValid(v))return;
+        if(action==='CreatePairing'){
+          const url=new URL(result.qr);
+          if(url.protocol!=='https:'||url.username||url.password||!(url.hostname==='lovense.com'||url.hostname.endsWith('.lovense.com'))||!Number.isFinite(result.expiresAt))throw Error('QR');
+          v.qr=url.href;v.expiresAt=result.expiresAt;v.status='pending';
+        }else{
+          v.status=result.status;v.devices=result.devices||[];v.reportedAt=result.reportedAt;
+          if(v.status!=='pending')v.qr=null;
+        }
+      }catch{if(deviceViewValid(v))v.error=true;}
+      finally{if(deviceViewValid(v)){v.busy=false;drawDevicePanel(v);}}
+    }
+    function drawDevicePanel(v){
+      if(!deviceViewValid(v))return;
+      const p=document.getElementById('settings-panel-devices');p.replaceChildren();
+      function add(tag,content,cls=''){const e=document.createElement(tag);e.textContent=content;e.className=cls;p.appendChild(e);return e;}
+      function button(label,fn){const b=add('button',label,'px-4 py-2 rounded-xl bg-white/10 text-sm');b.disabled=v.busy;b.onclick=fn;return b;}
+      add('h3','Geräteverbindungen · Lovense','font-semibold text-lg');
+      add('p','TEST – Keine Gerätesteuerung. Deine Freigabe ist freiwillig und widerrufbar.','text-sm text-slate-300');
+      add('p',v.error?'Kommunikationsfehler – Status nicht bestätigt.':({loading:'Status wird geladen',unpaired:'Nicht gekoppelt',pending:'Kopplung ausstehend',paired:'Gekoppelt',expired:'Kopplung abgelaufen'}[v.status]||'Status unbekannt'));
+      if(v.qr&&v.expiresAt>Date.now()){
+        const img=add('img','','w-48 max-w-full rounded-xl bg-white');img.alt='Lovense Kopplungs-QR';img.referrerPolicy='no-referrer';img.src=v.qr;
+        add('p','QR-Code mit der Lovense-App scannen.');
+        add('p',Math.ceil((v.expiresAt-Date.now())/1000)+' Sekunden').id='device-countdown';
+      }
+      if(v.status==='paired'){
+        for(const d of v.devices||[])add('p',String(d.model)+' – zuletzt gemeldet: '+(d.reportedConnected?'verbunden':'nicht verbunden'));
+        if(v.reportedAt)add('p','Momentaufnahme: '+new Date(v.reportedAt).toLocaleString('de-DE'));
+      }
+      if(!v.error&&['unpaired','expired'].includes(v.status)){
+        button('Gerät koppeln',()=>{if(confirm('Möchtest du dein Gerät freiwillig mit Dominion TEST koppeln?'))deviceCall(v,'CreatePairing',{consent:true});});
+      }
+      if(['pending','paired'].includes(v.status)||v.error)button('Dominion-Kopplung widerrufen',()=>{if(confirm('Dominion-Kopplung widerrufen?'))deviceCall(v,'Disconnect');});
+      button('Status aktualisieren',()=>deviceCall(v,'GetStatus'));
+    }
     function renderEinstellungen() {
       const isMaster = currentRole === 'Master';
       const subTabsEl = document.getElementById('settings-subtabs');
@@ -7999,7 +8144,7 @@
           </button>
         `;
       } else {
-        if (!['basics', 'ansicht', 'benachrichtigungen', 'daisy-security'].includes(activeSettingsSubTab)) activeSettingsSubTab = 'basics';
+        if (!['basics', 'ansicht', 'benachrichtigungen', 'daisy-security', 'devices'].includes(activeSettingsSubTab)) activeSettingsSubTab = 'basics';
         subTabsEl.innerHTML = `
           <button onclick="selectSettingsSubTab('basics')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${activeSettingsSubTab === 'basics' ? 'gold-gradient shadow' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
             🎛️ Basics
@@ -8011,6 +8156,7 @@
           <button onclick="selectSettingsSubTab('benachrichtigungen')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${activeSettingsSubTab === 'benachrichtigungen' ? 'gold-gradient shadow' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
             🔔 Benachrichtigungen
           </button>
+          <button onclick="selectSettingsSubTab('devices')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap ${activeSettingsSubTab === 'devices' ? 'gold-gradient shadow' : 'bg-white/5 text-slate-300'}">🔗 Geräteverbindungen</button>
         `;
       }
 
@@ -8027,6 +8173,8 @@
       document.getElementById('settings-panel-entwicklung').classList.toggle('hidden', !isMaster || activeSettingsSubTab !== 'entwicklung');
       if (isMaster && activeSettingsSubTab === 'entwicklung') renderDevelopmentPanel();
       document.getElementById('settings-panel-benachrichtigungen').classList.toggle('hidden', isMaster || activeSettingsSubTab !== 'benachrichtigungen');
+      document.getElementById('settings-panel-devices').classList.toggle('hidden', isMaster || activeSettingsSubTab !== 'devices');
+      syncDevicePanel();
       renderPushPrefs();
       const authParent = document.getElementById(isMaster ? 'settings-panel-sicherheit' : 'settings-panel-benachrichtigungen');
       let authPanel = document.getElementById('test-firebase-auth-panel');
@@ -8101,6 +8249,8 @@
         ? 'Vorschau: 4 Belohnungen, 4 Strafen, 2 Aufgaben und 3 Termine. Vorhandene Einträge bleiben bestehen; gleiche Test-IDs werden übersprungen. Keine Punktegutschrift beim Import.'
         : 'Import gesperrt. Erforderlich: Dominion-Test, isolierter Testraum und Firebase-Anmeldung als Master.';
       button.disabled = !allowed || developmentImportPending;
+      const ruleButton=document.getElementById('development-rule-import');
+      if(ruleButton)ruleButton.disabled=!allowed||developmentImportPending||ruleMovePending;
       const balanceLabel = document.getElementById('development-balance-current');
       if (balanceLabel) balanceLabel.textContent = allowed
         ? 'Aktueller Punktestand: ' + rewardBalance() + ' Punkte'
@@ -8110,6 +8260,43 @@
           pendingCollectionWrites.has('rewardLedger') ||
           !lastRemoteState || !sameRemoteValue(appState.rewardLedger,lastRemoteState.rewardLedger);
       });
+    }
+    async function importDevelopmentRuleCatalog(){
+      if(!developmentToolsAllowed()||ruleWriteBlocked()||developmentImportPending||developmentBalancePending||ruleMovePending||pendingCollectionWrites.size||isApplyingRemoteUpdate)return;
+      if(!confirm('12 Testregeln ergänzen? Bestehende Regeln und Punkte bleiben unverändert.'))return;
+      if(!developmentToolsAllowed())return;
+      const ref=firebaseDbRef;
+      const fixtures=[
+        ['a',null,'Allgemeine Regeln'],['a1','a','Kommunikation'],['a11','a1','Rückmeldungen'],['a12','a1','Erreichbarkeit'],['a2','a','Verbindlichkeit','Master',true],
+        ['b',null,'Tagesablauf','Master',false,true],['b1','b','Morgenroutine','Daisy'],['b2','b','Abendroutine'],
+        ['c',null,'Ordnung und Organisation'],['c1','c','Aufgabenplanung','Daisy'],['c2','c','Persönliche Organisation'],['d',null,'Testregel ohne Unterregeln','Daisy']
+      ];
+      const key=x=>'development-rule-v1-'+x;
+      ruleMovePending=true;renderDevelopmentPanel();
+      try{
+        await ref.once('value');
+        const result=await ref.transaction(current=>{
+          if(!current||ref!==firebaseDbRef||!developmentToolsAllowed())return;
+          const rows=DominionRuleTree.normalize(current.mgmt?.regeln);
+          const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
+          const ids=new Set(rows.map(x=>x.id));
+          const reserved=new Set(requests.map(x=>x.item?.id));
+          let n=Math.max(Number(current.mgmtCounters?.regeln)||0,...[...rows,...requests.filter(x=>x.category==='regeln').map(x=>x.item||{})].map(x=>Number(String(x.itemNumber||'').match(/-(\d+)$/)?.[1])||0));
+          const added=[];
+          for(const [id,parent,title,createdBy='Master',masterLocked=false,branchLocked=false] of fixtures){
+            if(ids.has(key(id)))continue;
+            if(reserved.has(key(id))||parent&&!ids.has(key(parent)))return;
+            added.push({id:key(id),parentId:parent?key(parent):null,itemNumber:'R-'+String(++n).padStart(4,'0'),title:'[TEST] '+title,desc:'Testregel für Hierarchie und Berechtigungen.',createdBy,masterLocked,branchLocked,done:false});
+            ids.add(key(id));
+          }
+          if(!added.length)return;
+          current.mgmt ||= {};current.mgmtCounters ||= {};
+          current.mgmt.regeln=DominionRuleTree.normalize([...rows,...added]);current.mgmtCounters.regeln=n;
+          return current;
+        },undefined,false);
+        showToast(result.committed?'Testregelkatalog ergänzt.':'Keine Änderung: Katalog bereits vorhanden oder Import gesperrt.',result.committed?'success':'info');
+      }catch(e){showToast('Testregelkatalog: '+e.message,'error');}
+      finally{ruleMovePending=false;renderDevelopmentPanel();renderVerwaltung();}
     }
     let developmentBalancePending = false;
     async function setDevelopmentBalance(target) {
@@ -8205,7 +8392,7 @@
       if (box) box.scrollIntoView({behavior:'smooth',block:'start'});
     }
     function selectSettingsSubTab(subTab) {
-      if (currentRole !== 'Master' && !['basics', 'ansicht', 'benachrichtigungen', 'daisy-security'].includes(subTab)) return;
+      if (currentRole !== 'Master' && !['basics', 'ansicht', 'benachrichtigungen', 'daisy-security', 'devices'].includes(subTab)) return;
       activeSettingsSubTab = subTab;
       renderEinstellungen();
     }
