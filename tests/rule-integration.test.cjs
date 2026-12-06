@@ -29,6 +29,8 @@ function receiptHarness(a){
     productionRoomLoaded:true,productionSyncConflict:false,testAuthUser:{},testAuthRole:'Daisy',isApplyingRemoteUpdate:false,
     showToast:m=>messages.push(m),renderDashboard(){},renderMgmtApplications(){},
     firebaseDbRef:{child(key){assert.equal(key,'mgmtApplications');return {transaction(update,done){const next=update(structuredClone(server));if(next!==undefined){server=next;writes++;}done(null,next!==undefined,{val:()=>structuredClone(server)});}}}}});
+  vm.runInContext(html.match(/function isProductionClient\(\)\{[^\n]+\}/)[0],sandbox);
+  sandbox.window={};
   vm.runInContext(extract('applicationAuthor','    function ruleUnreadEvents')+extract('mgmtDecisionReadKey','    function renderDashboard()'),sandbox);
   return {sandbox,messages,get server(){return server;},get writes(){return writes;}};
 }
