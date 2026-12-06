@@ -1,0 +1,26 @@
+name: Android regression
+on:
+  push:
+    branches: [release/android-2.22.3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: |
+          node --check functions/index.js
+          node --check mobile/native-push.js
+          node --check mobile/native-version.js
+          node --check rule-tree.js
+      - name: Reminder and native push regression
+        run: node --test functions/test/reminders.test.js mobile/test/native-push.test.js
+      - name: Existing rule regression
+        run: node --test tests/*.test.cjs
