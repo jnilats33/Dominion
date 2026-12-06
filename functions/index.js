@@ -126,7 +126,7 @@ exports.notifyProductionChatV2 = onValueCreated({
         const code = result.error?.code || 'unknown';
         errorCounts[code] = (errorCounts[code] || 0) + 1;
         if (['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'].includes(code)) {
-          invalid.push(selected[i][0]);
+          invalid.push(selected[i]);
         }
       }
     });
@@ -136,7 +136,7 @@ exports.notifyProductionChatV2 = onValueCreated({
       failureCount: response.failureCount,
       errorCounts,
     });
-    await Promise.all(invalid.map(id => getDatabase().ref(`pushDevices/${ROOM}/${recipient}/${id}`).remove()));
+    await Promise.all(invalid.map(([id, device]) => removeInvalidPushToken(recipient, id, device.token)));
   } catch (error) {
     logger.error('production_push_send_exception', { recipient, code: error.code || 'unknown' });
     throw error;
@@ -180,6 +180,10 @@ async function notifyOtherRole(sender, recipient, title, body, kind, preferenceK
   if (!ROLES.has(sender) || !ROLES.has(recipient) || sender === recipient) return;
   return notifyRole(recipient,title,body,kind,preferenceKey);
 }
+async function removeInvalidPushToken(recipient, id, token) {
+  return getDatabase().ref(`pushDevices/${ROOM}/${recipient}/${id}`).transaction(current =>
+    current?.token === token ? null : undefined);
+}
 async function notifyRole(recipient,title,body,kind,preferenceKey=kind) {
   if (!ROLES.has(recipient)) return {status:'invalid_recipient'};
   if (!PUSH_EVENTS.has(preferenceKey)) return {status:'invalid_preference'};
@@ -206,10 +210,10 @@ async function notifyRole(recipient,title,body,kind,preferenceKey=kind) {
   response.responses.forEach((result, index) => {
     if (!result.success && ['messaging/registration-token-not-registered',
       'messaging/invalid-registration-token'].includes(result.error?.code)) {
-      invalid.push(selected[index][0]);
+      invalid.push(selected[index]);
     }
   });
-  await Promise.all(invalid.map(id => getDatabase().ref(`pushDevices/${ROOM}/${recipient}/${id}`).remove()));
+  await Promise.all(invalid.map(([id, device]) => removeInvalidPushToken(recipient, id, device.token)));
   logger.info('production_push_domain_result', {kind, recipient, successCount: response.successCount,
     failureCount: response.failureCount});
   return {status:response.failureCount===0?'accepted':response.successCount>0?'partial':'failed',successCount:response.successCount,failureCount:response.failureCount};
