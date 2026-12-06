@@ -10,7 +10,7 @@ assert.ok(start>=0&&end>start,'Reminder source boundaries');
 const {reminderCandidates,reminderTime}=vm.runInNewContext(source.slice(start,end)+'\n;({reminderCandidates,reminderTime})',{createHash,ROLES:new Set(['Master','Daisy'])});
 const at=Date.parse('2026-12-06T20:00:00Z');
 function candidates(status,offset,now=at,extra={}){
- return reminderCandidates({mgmt:{aufgaben:[{id:'test',status,deadline:'2026-12-06T21:00',assignee:'Daisy',reminders:{enabled:true,recipient:'assignee',offsets:[offset],...extra}}]}},now);
+ return reminderCandidates({mgmt:{aufgaben:[{id:'test',status,deadline:'2026-12-06T21:00',assignee:'Daisy',reminders:{enabled:true,recipient:'assignee',offsets:[offset],configuredAt:at-86400000,...extra}}]}},now);
 }
 test('open task at deadline',()=>assert.equal(candidates('open',0).length,1));
 test('overdue task at deadline',()=>assert.equal(candidates('overdue',0).length,1));
@@ -26,3 +26,6 @@ test('both recipients have distinct keys',()=>{const r=candidates('open',0,at,{r
 test('Berlin winter time',()=>assert.equal(reminderTime('2026-12-06T21:00'),at));
 test('nonexistent spring time rejected',()=>assert.ok(Number.isNaN(reminderTime('2026-03-29T02:30'))));
 test('autumn overlap chooses earlier occurrence',()=>assert.equal(reminderTime('2026-10-25T02:30'),Date.parse('2026-10-25T00:30:00Z')));
+
+test('missing configuration timestamp excluded',()=>assert.equal(candidates('open',0,at,{configuredAt:undefined}).length,0));
+test('invalid configuration timestamp excluded',()=>{for(const configuredAt of [null,0,-1,'123',NaN,at+1])assert.equal(candidates('open',0,at,{configuredAt}).length,0);});
