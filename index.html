@@ -1027,11 +1027,7 @@
               <div id="development-import-preview" class="text-xs text-slate-300"></div>
               <button type="button" onclick="importDevelopmentFixtures()" id="development-import-button"
                 class="px-4 py-2 rounded-xl gold-gradient text-xs font-semibold disabled:opacity-40">Testdaten laden</button>
-              <div class="border-t border-slate-700 pt-4 mt-3 space-y-2">
-                <h4 class="text-sm font-semibold text-white">Testregelkatalog</h4>
-                <p class="text-xs text-slate-400">12 Testregeln mit Hierarchie und Sperren. Bestehende Regeln bleiben erhalten; keine Punktebuchung.</p>
-                <button type="button" id="development-rule-import" onclick="importDevelopmentRuleCatalog()" class="px-4 py-2 rounded-xl gold-gradient text-xs font-semibold disabled:opacity-40">Testregelkatalog laden</button>
-              </div>
+              
               <div class="border-t border-slate-700 pt-4 mt-3 space-y-2">
                 <h4 class="text-sm font-semibold text-white">🎯 Test-Punktestand</h4>
                 <p class="text-xs text-slate-400">Setzt den Gesamtpunktestand über eine zusätzliche Testbuchung auf einen definierten Wert. Bestehende Buchungen bleiben erhalten.</p>
@@ -7607,7 +7603,7 @@
         let row=map.get(start);
         while(row){branch.add(row.id);row=map.get(row.parentId);}
       }
-      return {locks:rows.filter(x=>branch.has(x.id)).map(x=>[x.id,!!x.masterLocked,!!x.branchLocked,x.createdBy||'']),permissions:['visible','reviewRequired','editOwn','editOthers','edit'].map(k=>permissions?.[k]??null)};
+      return {locks:rows.filter(x=>branch.has(x.id)).map(x=>[x.id,!!x.masterLocked,!!x.branchLocked,x.createdBy||'']),permissions:['visible','reviewRequired','editOwn','editOthers','edit'].map(k=>permissions?.[k]??'unset')};
     }
     async function proposeRuleMove(item,direction){
       if(currentRole!=='Daisy'||ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
@@ -8194,43 +8190,7 @@
           !lastRemoteState || !sameRemoteValue(appState.rewardLedger,lastRemoteState.rewardLedger);
       });
     }
-    async function importDevelopmentRuleCatalog(){
-      if(!developmentToolsAllowed()||ruleWriteBlocked()||developmentImportPending||developmentBalancePending||ruleMovePending||pendingCollectionWrites.size||isApplyingRemoteUpdate)return;
-      if(!confirm('12 Testregeln ergänzen? Bestehende Regeln und Punkte bleiben unverändert.'))return;
-      if(!developmentToolsAllowed())return;
-      const ref=firebaseDbRef;
-      const fixtures=[
-        ['a',null,'Allgemeine Regeln'],['a1','a','Kommunikation'],['a11','a1','Rückmeldungen'],['a12','a1','Erreichbarkeit'],['a2','a','Verbindlichkeit','Master',true],
-        ['b',null,'Tagesablauf','Master',false,true],['b1','b','Morgenroutine','Daisy'],['b2','b','Abendroutine'],
-        ['c',null,'Ordnung und Organisation'],['c1','c','Aufgabenplanung','Daisy'],['c2','c','Persönliche Organisation'],['d',null,'Testregel ohne Unterregeln','Daisy']
-      ];
-      const key=x=>'development-rule-v1-'+x;
-      ruleMovePending=true;renderDevelopmentPanel();
-      try{
-        await ref.once('value');
-        const result=await ref.transaction(current=>{
-          if(!current||ref!==firebaseDbRef||!developmentToolsAllowed())return;
-          const rows=DominionRuleTree.normalize(current.mgmt?.regeln);
-          const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
-          const ids=new Set(rows.map(x=>x.id));
-          const reserved=new Set(requests.map(x=>x.item?.id));
-          let n=Math.max(Number(current.mgmtCounters?.regeln)||0,...[...rows,...requests.filter(x=>x.category==='regeln').map(x=>x.item||{})].map(x=>Number(String(x.itemNumber||'').match(/-(\d+)$/)?.[1])||0));
-          const added=[];
-          for(const [id,parent,title,createdBy='Master',masterLocked=false,branchLocked=false] of fixtures){
-            if(ids.has(key(id)))continue;
-            if(reserved.has(key(id))||parent&&!ids.has(key(parent)))return;
-            added.push({id:key(id),parentId:parent?key(parent):null,itemNumber:'R-'+String(++n).padStart(4,'0'),title:'[TEST] '+title,desc:'Testregel für Hierarchie und Berechtigungen.',createdBy,masterLocked,branchLocked,done:false});
-            ids.add(key(id));
-          }
-          if(!added.length)return;
-          current.mgmt ||= {};current.mgmtCounters ||= {};
-          current.mgmt.regeln=DominionRuleTree.normalize([...rows,...added]);current.mgmtCounters.regeln=n;
-          return current;
-        },undefined,false);
-        showToast(result.committed?'Testregelkatalog ergänzt.':'Keine Änderung: Katalog bereits vorhanden oder Import gesperrt.',result.committed?'success':'info');
-      }catch(e){showToast('Testregelkatalog: '+e.message,'error');}
-      finally{ruleMovePending=false;renderDevelopmentPanel();renderVerwaltung();}
-    }
+
     let developmentBalancePending = false;
     async function setDevelopmentBalance(target) {
       if (!Number.isSafeInteger(target) || ![100,-80,0].includes(target) ||
