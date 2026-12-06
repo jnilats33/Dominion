@@ -12,7 +12,7 @@ import com.google.firebase.messaging.RemoteMessage;
 
 public class DominionMessagingService extends FirebaseMessagingService {
     static final String PREFS = "dominion_native_push";
-    static final String CHANNEL = "dominion_test_events";
+    static final String CHANNEL = "dominion_production_events";
 
     @Override public void onNewToken(String token) {
         // Require fresh authenticated registration before displaying messages.
