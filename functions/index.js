@@ -58,8 +58,24 @@ exports.registerProductionPushDevice = onCall({
   return { registered: true };
 });
 
+exports.unregisterProductionPushDevice = onCall({
+  region: REGION, maxInstances: 2, enforceAppCheck: true,
+}, async request => {
+  const role = verifiedRole(request);
+  const { token, deviceId } = request.data || {};
+  if (typeof token !== 'string' || token.length < 50 || token.length > 4096 ||
+      typeof deviceId !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(deviceId))
+    throw new HttpsError('invalid-argument', 'Invalid device registration.');
+  const result = await getDatabase().ref(`pushDevices/${ROOM}/${role}/${deviceId}`).transaction(entry =>
+    entry?.token === token ? null : undefined);
+  const removed = result.committed;
+  const absent = !result.snapshot.exists();
+  logger.info('production_push_device_unregistered', {role, removed, absent});
+  return { unregistered: removed || absent };
+});
+
 // New function name deliberately leaves the deployed legacy trigger untouched.
-// Deploy only notifyTestChatV2 after checking the Firebase project and region.
+// Deploy only notifyProductionChatV2 after checking the Firebase project and region.
 exports.notifyProductionChatV2 = onValueCreated({
   ref: `/rooms/${ROOM}/chatV2/{messageId}`,
   instance: 'dominionapp-45bfa-default-rtdb',
@@ -95,10 +111,12 @@ exports.notifyProductionChatV2 = onValueCreated({
     const response = await getMessaging().sendEachForMulticast({
       tokens,
       data: {
+        recipient,
         title: 'Dominion',
         body: message.audio ? 'Neue Sprachnachricht' : message.image ? 'Neue Bildnachricht' : 'Neue Chatnachricht',
         url: 'https://jnilats33.github.io/Dominion/',
       },
+      android: { priority: 'high' },
       webpush: { fcmOptions: { link: 'https://jnilats33.github.io/Dominion/' } },
     });
     const invalid = [];
@@ -127,13 +145,13 @@ exports.notifyProductionChatV2 = onValueCreated({
 
 
 
-const PUSH_EVENTS = new Set(['chat','task','taskReview','taskDone','taskRejected','taskWithdrawn','taskCorrected','calendar','shopping','rewards','penalty']);
+const PUSH_EVENTS = new Set(['chat','task','taskReview','taskDone','taskRejected','taskWithdrawn','taskCorrected','calendar','shopping','rewards','penalty','taskReminder','calendarReminder','rules']);
 const PUSH_PREF_PATH = 'pushPreferences/' + ROOM;
 exports.getProductionPushPreferences = onCall({region:REGION,maxInstances:2,enforceAppCheck:true},async request => {
   const role=verifiedRole(request);
   const snapshot=await getDatabase().ref(PUSH_PREF_PATH+'/'+role).get();
   const saved=snapshot.val() || {};
-  return {preferences:Object.fromEntries([...PUSH_EVENTS].map(key=>[key,saved[key]!==false]))};
+  return {preferences:Object.fromEntries([...PUSH_EVENTS].map(key=>[key,saved[key]!==false])),reminderDefaults:saved.reminderDefaults||null};
 });
 exports.setProductionPushPreference = onCall({region:REGION,maxInstances:2,enforceAppCheck:true},async request => {
   const role=verifiedRole(request);
@@ -144,26 +162,45 @@ exports.setProductionPushPreference = onCall({region:REGION,maxInstances:2,enfor
   return {saved:true};
 });
 
-// Reuse the production FCM device registry and delivery mechanism.
+const REMINDER_OFFSETS = new Set([0,5,15,30,60,120,240,1440,2880,4320,10080,20160]);
+exports.setProductionReminderDefaults = onCall({region:REGION,maxInstances:2,enforceAppCheck:true},async request=>{
+  const role=verifiedRole(request), data=request.data||{}, result={};
+  for(const kind of ['task','cal']){
+    const d=data[kind];
+    if(!d||typeof d.enabled!=='boolean'||!Array.isArray(d.offsets)||d.offsets.length>12||!d.offsets.every(n=>REMINDER_OFFSETS.has(n)))throw new HttpsError('invalid-argument','Invalid reminder defaults.');
+    result[kind]={enabled:d.enabled,offsets:[...new Set(d.offsets)],recipient:'assignee'};
+  }
+  await getDatabase().ref(PUSH_PREF_PATH+'/'+role+'/reminderDefaults').set(result);
+  return {saved:true,defaults:result};
+});
+
+// Reuse the existing production FCM device registry and delivery mechanism.
 // These listeners do not modify app data and are scoped to the production room.
 async function notifyOtherRole(sender, recipient, title, body, kind, preferenceKey = kind) {
   if (!ROLES.has(sender) || !ROLES.has(recipient) || sender === recipient) return;
-  if (!PUSH_EVENTS.has(preferenceKey)) return;
+  return notifyRole(recipient,title,body,kind,preferenceKey);
+}
+async function notifyRole(recipient,title,body,kind,preferenceKey=kind) {
+  if (!ROLES.has(recipient)) return {status:'invalid_recipient'};
+  if (!PUSH_EVENTS.has(preferenceKey)) return {status:'invalid_preference'};
   const preference=await getDatabase().ref(PUSH_PREF_PATH+'/'+recipient+'/'+preferenceKey).get();
-  if (preference.val() === false) { logger.info('production_push_preference_disabled',{recipient,preferenceKey}); return; }
+  if (preference.val() === false) { logger.info('production_push_preference_disabled',{recipient,preferenceKey}); return {status:'disabled'}; }
   const snapshot = await getDatabase().ref(`pushDevices/${ROOM}/${recipient}`).get();
   const devices = Object.entries(snapshot.val() || {}).filter(([, value]) => typeof value?.token === 'string');
-  if (!devices.length) return;
+  logger.info('production_push_device_count',{kind,recipient,count:devices.length});
+  if (!devices.length) { logger.info('production_push_no_devices',{kind,recipient}); return {status:'no_devices'}; }
   const selected = devices.slice(0, 500);
   const response = await getMessaging().sendEachForMulticast({
     tokens: selected.map(([, value]) => value.token),
     data: {
+      recipient,
       title: String(title).slice(0, 100),
       body: String(body).slice(0, 220),
       kind,
       url: 'https://jnilats33.github.io/Dominion/',
     },
-    webpush: { fcmOptions: { link: 'https://jnilats33.github.io/Dominion/' } },
+    android: { priority: 'high' },
+      webpush: { fcmOptions: { link: 'https://jnilats33.github.io/Dominion/' } },
   });
   const invalid = [];
   response.responses.forEach((result, index) => {
@@ -175,6 +212,7 @@ async function notifyOtherRole(sender, recipient, title, body, kind, preferenceK
   await Promise.all(invalid.map(id => getDatabase().ref(`pushDevices/${ROOM}/${recipient}/${id}`).remove()));
   logger.info('production_push_domain_result', {kind, recipient, successCount: response.successCount,
     failureCount: response.failureCount});
+  return {status:response.failureCount===0?'accepted':response.successCount>0?'partial':'failed',successCount:response.successCount,failureCount:response.failureCount};
 }
 
 function otherRole(sender) {
@@ -192,10 +230,13 @@ exports.notifyProductionTaskCreated = onValueWritten({
   instance: 'dominionapp-45bfa-default-rtdb',
   region: REGION, maxInstances: 2, retry: false,
 }, async (event) => {
-  const created = newEntries(event.data.before.val(), event.data.after.val());
+  const before=event.data.before.val(), after=event.data.after.val();
+  const created = newEntries(before, after);
+  logger.info('production_task_created_scan',{beforeArray:Array.isArray(before),afterArray:Array.isArray(after),beforeCount:Object.keys(before||{}).length,afterCount:Object.keys(after||{}).length,createdCount:created.length});
   for (const task of created.slice(0, 20)) {
     const sender = task.createdBy;
-    if (!ROLES.has(sender) || task.assignee !== otherRole(sender)) continue;
+    logger.info('production_task_created_candidate',{id:task.id,sender:ROLES.has(sender)?sender:'invalid',recipient:ROLES.has(task.assignee)?task.assignee:'invalid'});
+    if (!ROLES.has(sender) || task.assignee !== otherRole(sender)) { logger.info('production_task_created_skipped',{id:task.id,reason:'role_mismatch'}); continue; }
     await notifyOtherRole(sender, task.assignee, 'Neue Aufgabe für dich',
       `${sender} hat dir eine Aufgabe zugewiesen: ${task.title || 'Ohne Titel'}`, 'task', 'task');
   }
@@ -314,3 +355,121 @@ exports.notifyProductionRewards = onValueWritten({
       old?'Einlösung abgeschlossen':'Neue Einlösung','rewards');
   }
 });
+
+ 
+// Production. Local calendar and datetime-local fields use Europe/Berlin.
+const { onSchedule } = require('firebase-functions/v2/scheduler');
+const { createHash } = require('node:crypto');
+const reminderZone = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function reminderTime(value) {
+  if(typeof value!=='string')return NaN;
+  if(/(?:Z|[+-]\d\d:\d\d)$/.test(value))return Date.parse(value);
+  const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
+  if(!m)return NaN;
+  const target=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  // Validate both possible offsets, reject nonexistent spring-forward times,
+  // choose the earlier occurrence in the autumn overlap.
+  for(const offset of [120,60]){
+    const candidate=target-offset*60000;
+    const p=Object.fromEntries(reminderZone.formatToParts(candidate).map(x=>[x.type,x.value]));
+    if(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second)===target)return candidate;
+  }
+  return NaN;
+}
+function reminderCandidates(room,now,diagnose=false){
+  const result=new Map();
+  for(const [kind,items] of [['taskReminder',room.mgmt?.aufgaben],['calendarReminder',room.kalender]]){
+    for(const item of Object.values(items||{})){
+      if(!item||typeof item.id!=='string')continue;
+      const task=kind==='taskReminder';
+      if(task&&!['open','overdue'].includes(item.status))continue;
+      // Old single-value reminders were never active server-side: only explicit new configurations.
+      const d=item.reminders;if(!d?.enabled)continue;
+      const at=reminderTime(task?item.deadline:item.date+'T'+(item.time||'00:00'));
+      if(!Number.isFinite(at))continue;
+      const recipients=d.recipient==='both'?[...ROLES]:d.recipient==='assignee'?[task?item.assignee:item.owner]:[d.recipient];
+      for(const offset of new Set(Object.values(d.offsets||{}))){
+        if(![0,5,15,30,60,120,240,1440,2880,4320,10080,20160].includes(offset))continue;
+        // An overdue task may still receive its deadline reminder, never a late advance reminder.
+        if(task&&item.status==='overdue'&&offset!==0)continue;
+        const due=at-offset*60000;
+        if(diagnose && Math.abs(due-now)<=180000) logger.info('production_reminder_evaluation',{id:item.id,kind,offset,due,now,configuredAt:d.configuredAt||null,eligible:!(due>now||due<=now-120000||(Number.isFinite(d.configuredAt)&&due<d.configuredAt))});
+        if(due>now||due<=now-120000||(Number.isFinite(d.configuredAt)&&due<d.configuredAt))continue;
+        for(const recipient of recipients.filter(r=>ROLES.has(r))){
+          const identity=task?item.id:(item.groupId||item.id);
+          const key=createHash('sha256').update(JSON.stringify([kind,identity,at,offset,recipient])).digest('hex');
+          result.set(key,{key,kind,recipient,at,due,title:String(item.title||''),id:item.id});
+        }
+      }
+    }
+  }
+  return [...result.values()];
+}
+exports.sendProductionReminders = onSchedule({schedule:'every 1 minutes',timeZone:'Europe/Berlin',region:REGION,maxInstances:1,retryCount:0},async()=>{
+  const db=getDatabase(),now=Date.now();
+  const roomRef=db.ref('rooms/'+ROOM), ledger=db.ref('reminderDispatch/'+ROOM);
+  const room=(await roomRef.get()).val()||{};
+  for(const candidate of reminderCandidates(room,now,true)){
+    logger.info('production_reminder_candidate',{id:candidate.id,kind:candidate.kind,recipient:candidate.recipient,due:candidate.due});
+    // Recheck current item and recipient before claiming a delivery.
+    const current=(await roomRef.get()).val()||{};
+    if(!reminderCandidates(current,Date.now()).some(x=>x.key===candidate.key)){logger.info('production_reminder_skipped',{id:candidate.id,reason:'recheck',due:candidate.due});continue;}
+    const claim=await ledger.child(candidate.key).transaction(v=>v==null?{claimedAt:now}:undefined);
+    if(!claim.committed){logger.info('production_reminder_skipped',{id:candidate.id,reason:'already_claimed',due:candidate.due});continue;}
+    try{
+      const outcome=await notifyRole(candidate.recipient,candidate.kind==='taskReminder'?'Aufgabenerinnerung':'Terminerinnerung',candidate.title,candidate.kind);
+      await ledger.child(candidate.key).update({outcome,finishedAt:Date.now()});
+      logger.info('production_reminder_outcome',{key:candidate.key,...outcome});
+    }catch(error){
+      logger.error('production_reminder_delivery_failed',{key:candidate.key,error:String(error)});
+      await ledger.child(candidate.key).update({outcome:{status:'uncertain'},finishedAt:Date.now()});
+    }
+  }
+  const old=await ledger.orderByChild('claimedAt').endAt(now-30*86400000).limitToFirst(100).get();
+  if(old.exists()){const updates={};old.forEach(x=>{updates[x.key]=null;});await ledger.update(updates);}
+});
+
+exports.notifyProductionRuleApplications = onValueWritten({ref:`/rooms/${ROOM}/mgmtApplications`,instance:'dominionapp-45bfa-default-rtdb',region:REGION,maxInstances:2,retry:false},async event=>{
+  const before=new Map(Object.values(event.data.before.val()||{}).filter(Boolean).map(a=>[a.id,a]));
+  for(const a of Object.values(event.data.after.val()||{}).filter(Boolean)){
+    if(a.category!=='regeln'||typeof a.id!=='string')continue;
+    const author=a.submittedBy||a.history?.[0]?.role||a.item?.createdBy;
+    if(author!=='Daisy')continue;
+    const old=before.get(a.id);
+    if(old?.status===a.status)continue;
+    const title=String(a.item?.title||'Regel');
+    if(a.status==='pending')await notifyRole('Master','Regelvorschlag zur Prüfung',title,'rules');
+    else if(['approved','rejected','revision'].includes(a.status)&&old?.status==='pending')
+      await notifyRole('Daisy',({approved:'Regelvorschlag freigegeben',rejected:'Regelvorschlag abgelehnt',revision:'Regelvorschlag: Nachbesserung'})[a.status],title,'rules');
+  }
+});
+
+// Catalog applications are distinct from penalty ledger and reward redemption events.
+exports.notifyProductionCatalogApplications = onValueWritten({ref:`/rooms/${ROOM}/mgmtApplications`,instance:'dominionapp-45bfa-default-rtdb',region:REGION,maxInstances:2,retry:false},async event=>{
+  const before=new Map(Object.values(event.data.before.val()||{}).filter(Boolean).map(a=>[a.id,a]));
+  for(const a of Object.values(event.data.after.val()||{}).filter(Boolean)){
+    const kind=a.category==='strafen'?'penalty':a.category==='belohnungen'?'rewards':null;
+    if(!kind||typeof a.id!=='string')continue;
+    const author=a.submittedBy||a.history?.[0]?.role||a.item?.createdBy;
+    if(author!=='Daisy')continue;
+    const old=before.get(a.id);
+    if(old?.status===a.status)continue;
+    const label=kind==='penalty'?'Strafantrag':'Belohnungsantrag';
+    if(a.status==='pending')await notifyRole('Master',label,'Neuer Antrag zur Prüfung',kind);
+    else if(['approved','rejected','revision'].includes(a.status)&&old?.status==='pending')
+      await notifyRole('Daisy',label,({approved:'Antrag freigegeben',rejected:'Antrag abgelehnt',revision:'Nachbesserung erforderlich'})[a.status],kind);
+  }
+});
+
+exports.notifyProductionRuleChanges = onValueWritten({ref:`/rooms/${ROOM}/ruleHistory`,instance:'dominionapp-45bfa-default-rtdb',region:REGION,maxInstances:2,retry:false},async event=>{
+  const before=new Set(Object.values(event.data.before.val()||{}).filter(Boolean).map(a=>a.id));
+  for(const entry of Object.values(event.data.after.val()||{}).filter(Boolean)){
+    if(!entry.id||before.has(entry.id)||entry.action==='Antrag freigegeben')continue;
+    if(!['Master','Daisy'].includes(entry.role))continue;
+    const recipient=entry.role==='Master'?'Daisy':'Master';
+    const changes=Object.values(entry.changes||{}).filter(Boolean);
+    const title=changes.find(x=>entry.id.startsWith('rule-history-'+x.id+'-'))?.title||'Regelwerk';
+    await notifyRole(recipient,'Regelwerk: '+String(entry.action||'Geändert'),String(title),'rules');
+  }
+});
+
