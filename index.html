@@ -834,7 +834,7 @@
             <p id="settings-role-subtitle" class="text-xs text-slate-400">Persönliche Optionen & Systemkonfiguration</p>
           </div>
 
-          <details class="mb-4 rounded-xl border border-slate-800 p-3"><summary class="cursor-pointer text-xs text-slate-400">TEST – Diagnosewerkzeuge</summary><div class="flex flex-wrap gap-2 mt-2">              <button type="button" id="presence-security-test" onclick="runPresenceSecurityTest()" class="px-3 py-2 rounded-lg border border-amber-500 text-amber-200 text-xs">Anwesenheit – Sicherheitstest</button><pre id="presence-security-result" class="w-full whitespace-pre-wrap break-words text-xs text-slate-300" aria-live="polite"></pre><button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
+          <details class="mb-4 rounded-xl border border-slate-800 p-3"><summary class="cursor-pointer text-xs text-slate-400">TEST – Diagnosewerkzeuge</summary><div class="flex flex-wrap gap-2 mt-2">              <button id="sync-recovery-test-button" type="button" onclick="recoverOverdueTaskTest()" hidden
                 class="px-2 py-0.5 rounded-lg border border-amber-500/50 text-amber-200 bg-amber-950/50 text-[10px] font-semibold"
                 title="TEST: geprüften Verspätungsvorgang atomar wiederherstellen">Verspätung reparieren</button>
               <button id="sync-counter-seven-button" type="button" onclick="repairSeventhCounterTest()" hidden
@@ -4258,36 +4258,7 @@
       if(c.session)c.session.remove().catch(e=>console.warn('Presence cleanup',e));
       renderHeaderAvatars();
     }
-    async function runPresenceSecurityTest(){
-      const out=document.getElementById('presence-security-result'),btn=document.getElementById('presence-security-test');
-      const role=currentRole,user=testAuthUser;
-      if(!user||testAuthRole!==role||!['Master','Daisy'].includes(role)||location.hostname!=='jnilats33.github.io'||!location.pathname.startsWith('/Dominion-Test/')||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||DEFAULT_ROOM_CODE!=='dominion-test-20261114-isolated'||!presenceContext?.connected){out.textContent='TEST-Anmeldung und Verbindung erforderlich.';return;}
-      const db=roleFirebaseApp().database(),root=db.ref('presence/'+DEFAULT_ROOM_CODE),other=role==='Master'?'Daisy':'Master',own=root.child(role).push(),foreign=root.child(other).push(),lines=['Rolle: '+role];
-      const valid=()=>currentRole===role&&testAuthUser===user&&testAuthRole===role&&presenceContext?.connected;
-      const payload={state:'background',updatedAt:firebase.database.ServerValue.TIMESTAMP};
-      btn.disabled=true;
-      const check=async(label,allowed,fn)=>{
-        if(!valid())throw Error('Sitzung oder Verbindung geändert');
-        try{await fn();lines.push((allowed?'OK':'FEHLER – unerwartet erlaubt')+' | '+label);}
-        catch(e){const denied=/permission.denied/i.test(String(e.code||'')+' '+String(e.message||''));lines.push((!allowed&&denied?'OK – verweigert':'FEHLER – '+(e.code||e.message))+' | '+label);}
-        out.textContent=lines.join('\n');
-      };
-      try{
-        await check('TEST lesen',true,()=>root.once('value'));
-        await own.onDisconnect().remove();
-        await check('Eigene Sitzung schreiben',true,()=>own.set(payload));
-        await check('Partner-Sitzung schreiben',false,()=>foreign.set(payload));
-        await check('Partner-Sitzung löschen',false,()=>foreign.remove());
-        await check('Ungültiger Status',false,()=>own.set({...payload,state:'invalid'}));
-        await check('Zusatzfeld',false,()=>own.set({...payload,extra:true}));
-        await check('Alter Zeitstempel',false,()=>own.set({...payload,updatedAt:1}));
-        await check('Zukünftiger Zeitstempel',false,()=>own.set({...payload,updatedAt:4102444800000}));
-        await check('Fehlendes Pflichtfeld',false,()=>own.set({state:'background'}));
-        await check('PROD-Anwesenheit lesen',false,()=>db.ref('presence/D+W Connection').once('value'));
-        await check('Eigene Sitzung löschen',true,()=>own.remove());
-      }catch(e){lines.push('ABBRUCH: '+e.message);}
-      finally{if(valid()){try{await own.remove();await own.onDisconnect().cancel();}catch(e){lines.push('Aufräumen fehlgeschlagen: '+e.message);}}else lines.push('Aufräumen über onDisconnect vorgesehen.');out.textContent=lines.join('\n');btn.disabled=false;}
-    }
+
     function startPresence(){
       if(!currentRole||!testAuthUser||testAuthRole!==currentRole||!firebaseDbRef||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
       if(presenceContext?.role===currentRole)return;
