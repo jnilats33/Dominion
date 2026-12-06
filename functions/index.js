@@ -384,7 +384,7 @@ function reminderCandidates(room,now,diagnose=false){
       const task=kind==='taskReminder';
       if(task&&!['open','overdue'].includes(item.status))continue;
       // Old single-value reminders were never active server-side: only explicit new configurations.
-      const d=item.reminders;if(!d?.enabled)continue;
+      const d=item.reminders;if(!d?.enabled||!Number.isSafeInteger(d.configuredAt)||d.configuredAt<=0||d.configuredAt>now)continue;
       const at=reminderTime(task?item.deadline:item.date+'T'+(item.time||'00:00'));
       if(!Number.isFinite(at))continue;
       const recipients=d.recipient==='both'?[...ROLES]:d.recipient==='assignee'?[task?item.assignee:item.owner]:[d.recipient];
