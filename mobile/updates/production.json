@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "channel": "production",
+  "packageName": "app.dominion.mobile",
+  "versionName": "2.22.3",
+  "versionCode": 22203,
+  "available": false,
+  "releaseNotes": []
+}
