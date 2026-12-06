@@ -8055,72 +8055,8 @@
       refreshAllUI();
     }
 
-    let deviceView = null;
-    function clearDevicePanel(){
-      if(deviceView){clearInterval(deviceView.timer);deviceView=null;}
-      const p=document.getElementById('settings-panel-devices');if(p)p.replaceChildren();
-    }
-    function deviceViewValid(v){
-      return deviceView===v && currentRole==='Daisy' && activeTab==='einstellungen' && activeSettingsSubTab==='devices' && testAuthUser===v.user && activeAuthApp===v.app;
-    }
-    function syncDevicePanel(){
-      if(currentRole!=='Daisy'||activeTab!=='einstellungen'||activeSettingsSubTab!=='devices'){clearDevicePanel();return;}
-      if(deviceView && deviceViewValid(deviceView))return;
-      clearDevicePanel();
-      const v={user:testAuthUser,app:activeAuthApp,status:'loading',busy:false,qr:null,expiresAt:0,lastPoll:0};
-      deviceView=v;drawDevicePanel(v);
-      v.timer=setInterval(()=>{
-        if(!deviceViewValid(v)){clearDevicePanel();return;}
-        if(v.qr && Date.now()>=v.expiresAt){v.qr=null;v.status='expired';drawDevicePanel(v);}
-        const clock=document.getElementById('device-countdown');
-        if(clock)clock.textContent=Math.max(0,Math.ceil((v.expiresAt-Date.now())/1000))+' Sekunden';
-        if(v.status==='pending'&&!v.busy&&Date.now()-v.lastPoll>=3000)deviceCall(v,'GetStatus');
-      },1000);
-      deviceCall(v,'GetStatus');
-    }
-    async function deviceCall(v,action,data={}){
-      if(!deviceViewValid(v)||v.busy)return;
-      v.busy=true;v.error=false;v.lastPoll=Date.now();drawDevicePanel(v);
-      try{
-        const app=roleFirebaseApp();
-        const functions=await prepareRoleCallable(app);
-        if(!deviceViewValid(v))return;
-        const result=(await functions.httpsCallable('lovenseTest'+action)(data)).data;
-        if(!deviceViewValid(v))return;
-        if(action==='CreatePairing'){
-          const url=new URL(result.qr);
-          if(url.protocol!=='https:'||url.username||url.password||!(url.hostname==='lovense.com'||url.hostname.endsWith('.lovense.com'))||!Number.isFinite(result.expiresAt))throw Error('QR');
-          v.qr=url.href;v.expiresAt=result.expiresAt;v.status='pending';
-        }else{
-          v.status=result.status;v.devices=result.devices||[];v.reportedAt=result.reportedAt;
-          if(v.status!=='pending')v.qr=null;
-        }
-      }catch{if(deviceViewValid(v))v.error=true;}
-      finally{if(deviceViewValid(v)){v.busy=false;drawDevicePanel(v);}}
-    }
-    function drawDevicePanel(v){
-      if(!deviceViewValid(v))return;
-      const p=document.getElementById('settings-panel-devices');p.replaceChildren();
-      function add(tag,content,cls=''){const e=document.createElement(tag);e.textContent=content;e.className=cls;p.appendChild(e);return e;}
-      function button(label,fn){const b=add('button',label,'px-4 py-2 rounded-xl bg-white/10 text-sm');b.disabled=v.busy;b.onclick=fn;return b;}
-      add('h3','Geräteverbindungen · Lovense','font-semibold text-lg');
-      add('p','TEST – Keine Gerätesteuerung. Deine Freigabe ist freiwillig und widerrufbar.','text-sm text-slate-300');
-      add('p',v.error?'Kommunikationsfehler – Status nicht bestätigt.':({loading:'Status wird geladen',unpaired:'Nicht gekoppelt',pending:'Kopplung ausstehend',paired:'Gekoppelt',expired:'Kopplung abgelaufen'}[v.status]||'Status unbekannt'));
-      if(v.qr&&v.expiresAt>Date.now()){
-        const img=add('img','','w-48 max-w-full rounded-xl bg-white');img.alt='Lovense Kopplungs-QR';img.referrerPolicy='no-referrer';img.src=v.qr;
-        add('p','QR-Code mit der Lovense-App scannen.');
-        add('p',Math.ceil((v.expiresAt-Date.now())/1000)+' Sekunden').id='device-countdown';
-      }
-      if(v.status==='paired'){
-        for(const d of v.devices||[])add('p',String(d.model)+' – zuletzt gemeldet: '+(d.reportedConnected?'verbunden':'nicht verbunden'));
-        if(v.reportedAt)add('p','Momentaufnahme: '+new Date(v.reportedAt).toLocaleString('de-DE'));
-      }
-      if(!v.error&&['unpaired','expired'].includes(v.status)){
-        button('Gerät koppeln',()=>{if(confirm('Möchtest du dein Gerät freiwillig mit Dominion TEST koppeln?'))deviceCall(v,'CreatePairing',{consent:true});});
-      }
-      if(['pending','paired'].includes(v.status)||v.error)button('Dominion-Kopplung widerrufen',()=>{if(confirm('Dominion-Kopplung widerrufen?'))deviceCall(v,'Disconnect');});
-      button('Status aktualisieren',()=>deviceCall(v,'GetStatus'));
-    }
+    function clearDevicePanel(){ document.getElementById('settings-panel-devices')?.replaceChildren(); }
+    function syncDevicePanel(){ clearDevicePanel(); }
     function renderEinstellungen() {
       const isMaster = currentRole === 'Master';
       const subTabsEl = document.getElementById('settings-subtabs');
@@ -8156,7 +8092,6 @@
           <button onclick="selectSettingsSubTab('benachrichtigungen')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${activeSettingsSubTab === 'benachrichtigungen' ? 'gold-gradient shadow' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
             🔔 Benachrichtigungen
           </button>
-          <button onclick="selectSettingsSubTab('devices')" class="px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap ${activeSettingsSubTab === 'devices' ? 'gold-gradient shadow' : 'bg-white/5 text-slate-300'}">🔗 Geräteverbindungen</button>
         `;
       }
 
