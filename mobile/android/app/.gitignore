@@ -1,2 +1,8 @@
 /build/*
 !/build/.npmkeep
+
+# Local Firebase configuration and signing material
+/google-services.json
+*.jks
+*.keystore
+/release/
