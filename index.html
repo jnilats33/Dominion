@@ -6196,12 +6196,13 @@
         const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2 rounded-lg bg-slate-800 p-2';
         const label=document.createElement('span');label.className='flex-1 min-w-0 break-all text-sm';label.textContent=meta.name+' · '+Math.ceil(meta.size/1024)+' KB';row.append(label);
         for(const [caption,action] of [[meta.discreet===false?'👁':'◉',()=>{meta.discreet=meta.discreet===false;renderTaskAttachmentDraft();}],['✕',()=>{taskAttachmentDraft=taskAttachmentDraft.filter(x=>x!==meta);renderTaskAttachmentDraft();}]]){
-          const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=action;row.append(b);
+          const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=()=>{if(!taskAttachmentSaving)action();};row.append(b);
         }
         root.append(row);
       }
     }
     function selectTaskAttachments(input){
+      if(taskAttachmentSaving){input.value='';return;}
       for(const file of Array.from(input.files||[])){
         try{const meta=window.DominionFilePolicy.validate(file,'attachment');taskAttachmentDraft.push({...meta,file,discreet:true});}
         catch(error){showToast(error.message,'error');}
@@ -6238,7 +6239,12 @@
     let taskCreationPending = false;
     let taskAttachmentSaving=false;
     async function saveTask(){
-      if(taskAttachmentSaving)return;
+      if(taskAttachmentSaving||taskCreationPending||ruleMovePending)return;
+      const title=document.getElementById('task-title').value.trim(),deadline=Date.parse(document.getElementById('task-deadline').value);
+      if(!title||!Number.isFinite(deadline)||deadline<=Date.now())return showToast('Titel und zukünftige Frist erforderlich.','error');
+      const existing=editingTaskId&&appState.mgmt.aufgaben.find(t=>t.id===editingTaskId);
+      if(editingTaskId&&(!existing||existing.status!=='open'||!canChangeEntry('aufgaben','edit',existing)||(currentRole!=='Master'&&existing.masterLocked)))return showToast('Aufgabe nicht mehr bearbeitbar.','error');
+      if(!editingTaskId&&currentRole!=='Master'&&(!hasPermission('aufgaben','add')||document.getElementById('task-kind').value!=='personal'))return;
       const generation=taskAttachmentGeneration,role=currentRole,editing=editingTaskId;
       const button=document.getElementById('task-save-btn');
       taskAttachmentSaving=true;
