@@ -4518,7 +4518,7 @@
       const role=currentRole;
       if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
         storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
-        onChange:()=>{if(currentRole===role)refreshAllUI();}
+        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();refreshAllUI();}}
       }));
       return discretionControllers.get(role);
     }
@@ -6301,9 +6301,11 @@
     function updateTaskForm() {
       const assignee = document.getElementById('task-assignee').value;
       const kind = document.getElementById('task-kind');
-      if (currentRole === 'Daisy') { kind.value = 'personal'; kind.disabled = true; } else kind.disabled = assignee !== 'Daisy';
-      document.getElementById('task-kind-wrap').classList.toggle('hidden', assignee !== 'Daisy');
-      document.getElementById('task-points-fields').classList.toggle('hidden', assignee !== 'Daisy' || kind.value !== 'reward');
+      const discreetMode = discretionEnabled();
+      if (currentRole === 'Daisy' || discreetMode) { kind.value = 'personal'; kind.disabled = true; } else kind.disabled = assignee !== 'Daisy';
+      document.getElementById('task-assignee').disabled = discreetMode && !!editingTaskId;
+      document.getElementById('task-kind-wrap').classList.toggle('hidden', discreetMode || assignee !== 'Daisy');
+      document.getElementById('task-points-fields').classList.toggle('hidden', discreetMode || assignee !== 'Daisy' || kind.value !== 'reward');
     }
     function taskAttachmentCards(task){
       if(!window.createDominionPrivateFiles)return '';
@@ -6390,7 +6392,8 @@
       const existing=editingTaskId&&appState.mgmt.aufgaben.find(t=>t.id===editingTaskId);
       if(editingTaskId&&(!existing||existing.status!=='open'||!canChangeEntry('aufgaben','edit',existing)||(currentRole!=='Master'&&existing.masterLocked)))return showToast('Aufgabe nicht mehr bearbeitbar.','error');
       if(!editingTaskId&&currentRole!=='Master'&&(!hasPermission('aufgaben','add')||document.getElementById('task-kind').value!=='personal'))return;
-      const generation=taskAttachmentGeneration,role=currentRole,editing=editingTaskId;
+      if(discretionEnabled()&&existing&&existing.discreet!==false)return;
+      const generation=taskAttachmentGeneration,role=currentRole,editing=editingTaskId,mode=discretionEnabled();
       const button=document.getElementById('task-save-btn');
       taskAttachmentSaving=true;
       if(button)button.disabled=true;
@@ -6399,10 +6402,10 @@
           if(!meta.file)continue;
           const adapter=await privateFileSession();
           const uploaded=await adapter.upload(meta.file,'attachment',meta.discreet);
-          if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId)throw Error('Aufgabendialog oder Anmeldung geändert.');
+          if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId||mode!==discretionEnabled())throw Error('Aufgabendialog oder Anmeldung geändert.');
           Object.assign(meta,uploaded);delete meta.file;
         }
-        if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId)throw Error('Aufgabendialog oder Anmeldung geändert.');
+        if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId||mode!==discretionEnabled())throw Error('Aufgabendialog oder Anmeldung geändert.');
         await saveTaskWithAttachments();
       }catch(error){showToast('Anhänge nicht gespeichert: '+error.message,'error');}
       finally{taskAttachmentSaving=false;if(button)button.disabled=false;}
@@ -6413,7 +6416,7 @@
       const title = document.getElementById('task-title').value.trim();
       const desc = document.getElementById('task-desc').value.trim();
       const assignee = document.getElementById('task-assignee').value;
-      const kind = currentRole === 'Daisy' || assignee === 'Master' ? 'personal' : document.getElementById('task-kind').value;
+      const kind = discretionEnabled() || currentRole === 'Daisy' || assignee === 'Master' ? 'personal' : document.getElementById('task-kind').value;
       const deadline = document.getElementById('task-deadline').value;
       const reminders = readReminderEditor('task'); const reminderMinutes = reminders.enabled ? reminders.offsets[0] : null;
       if (!title || !deadline || !Number.isFinite(new Date(deadline).getTime())) return showToast('Titel und gültige Deadline erforderlich.', 'error');
@@ -6541,7 +6544,7 @@
     }
     function reportTask(id) {
       const task = appState.mgmt.aufgaben.find(t => t.id === id);
-      if (!task || task.assignee !== 'Daisy' || task.taskKind === 'personal' || currentRole !== 'Daisy' || !hasPermission('aufgaben', 'visible') || !['open','overdue'].includes(task.status)) return;
+      if (!task || (discretionEnabled()&&task.discreet!==false) || task.assignee !== 'Daisy' || task.taskKind === 'personal' || currentRole !== 'Daisy' || !hasPermission('aufgaben', 'visible') || !['open','overdue'].includes(task.status)) return;
       processTaskDeadlines();
       const timestamp = Date.now();
       task.reportedAt = timestamp;
@@ -6551,7 +6554,7 @@
     }
     function completeMasterTask(id) {
       const task = appState.mgmt.aufgaben.find(t => t.id === id);
-      if (!task || (task.taskKind !== 'personal' && task.assignee !== 'Master') || task.status === 'done' || (currentRole !== 'Master' && (currentRole !== 'Daisy' || task.assignee !== 'Daisy' || !hasPermission('aufgaben', 'visible')))) return;
+      if (!task || (discretionEnabled()&&task.discreet!==false) || (task.taskKind !== 'personal' && task.assignee !== 'Master') || task.status === 'done' || (currentRole !== 'Master' && (currentRole !== 'Daisy' || task.assignee !== 'Daisy' || !hasPermission('aufgaben', 'visible')))) return;
       task.status = 'done'; task.done = true; task.lastEditedBy = currentRole;
       (task.history ||= []).push({ event: 'Erledigt', at: Date.now() });
       persistState(); refreshAllUI();
@@ -6559,7 +6562,7 @@
 
     let taskClosurePending = false;
     function openTaskClosure(id) {
-      if (currentRole !== 'Master' || taskClosurePending) return;
+      if (discretionEnabled() || currentRole !== 'Master' || taskClosurePending) return;
       const task = appState.mgmt.aufgaben.find(t => t.id === id);
       if (!task) return;
       document.getElementById('task-closure-dialog')?.remove();
@@ -6601,6 +6604,7 @@
       document.body.appendChild(dialog);
     }
     async function closeTaskAtomically(id, decision, comment, deadline) {
+      if(discretionEnabled())return false;
       if (decision === 'extend' && (!Number.isFinite(Date.parse(deadline)) || Date.parse(deadline) <= Date.now())) { showToast('Neue Frist muss in der Zukunft liegen.','error'); return false; }
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser ||
           !['done','rejected','withdraw','extend'].includes(decision) || taskClosurePending ||
@@ -6662,6 +6666,7 @@
       finally { taskClosurePending = false; }
     }
     async function restoreWithdrawnTask(id) {
+      if(discretionEnabled())return;
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser || taskClosurePending ||
           !isProductionClient() ||
           firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !firebaseDbRef || !productionRoomLoaded ||
@@ -6700,7 +6705,7 @@
     function toggleTaskMasterLock(id) {
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser || !productionRoomLoaded || productionSyncConflict || isApplyingRemoteUpdate || recoveryPending || pendingCollectionWrites.size || taskClosurePending || taskCreationPending || deadlineTransactionPending || calendarWritePending) return showToast('Sperre derzeit nicht änderbar. Synchronisation prüfen.','error');
       const task = appState.mgmt.aufgaben.find(t => t.id === id);
-      if (!task) return;
+      if (!task || (discretionEnabled()&&task.discreet!==false)) return;
       task.masterLocked = !task.masterLocked;
       logActivity('hat Aufgabe '+(task.masterLocked?'gesperrt':'entsperrt')+': „'+task.title+'“','aufgaben','aufgaben',id);
       persistState(); refreshAllUI();
