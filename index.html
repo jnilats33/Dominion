@@ -6401,14 +6401,23 @@
       const task=appState.mgmt.aufgaben.find(t=>t.id===button.dataset.taskOwner);
       const meta=Object.values(task?.attachments||{}).find(m=>m.id===button.dataset.taskFile);
       if(!meta||!hasPermission('aufgaben','visible')||(discretionEnabled()&&(task.discreet!==false||meta.discreet!==false)))return;
+      const epoch=discretionSessionEpoch,role=currentRole,mode=discretionEnabled();
+      const stillAllowed=()=>{
+        if(epoch!==discretionSessionEpoch||role!==currentRole||mode!==discretionEnabled()||!hasPermission('aufgaben','visible'))return false;
+        const latest=appState.mgmt.aufgaben.find(t=>t.id===task.id);
+        const file=Object.values(latest?.attachments||{}).find(m=>m&&m.id===meta.id);
+        return !!file&&JSON.stringify(file)===JSON.stringify(meta)&&(!mode||(latest.discreet===false&&file.discreet===false));
+      };
       button.disabled=true;
       try{
-        const adapter=await privateFileSession(),blob=await adapter.download(meta);
-        if(discretionEnabled()&&(task.discreet!==false||meta.discreet!==false))return;
+        const adapter=await privateFileSession();
+        if(!stillAllowed())return;
+        const blob=await adapter.download(meta);
+        if(!stillAllowed())return;
         const url=URL.createObjectURL(blob),link=document.createElement('a');
         link.href=url;link.download=meta.name;document.body.append(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
-      }catch(error){showToast('Datei konnte nicht geöffnet werden: '+error.message,'error');}
+      }catch(error){if(stillAllowed())showToast('Datei konnte nicht geöffnet werden.','error');}
       finally{button.disabled=false;}
     });
     let taskAttachmentDraft=[], taskAttachmentGeneration=0;
@@ -6427,7 +6436,7 @@
         const label=document.createElement('span');label.className='flex-1 min-w-0 break-all text-sm';label.textContent=meta.name+' · '+Math.ceil(meta.size/1024)+' KB';row.append(label);
         for(const [caption,action] of [[meta.discreet===false?'👁':'◉',()=>{meta.discreet=meta.discreet===false;renderTaskAttachmentDraft();}],['✕',()=>{taskAttachmentDraft=taskAttachmentDraft.filter(x=>x!==meta);renderTaskAttachmentDraft();}]]){
           if(discretionEnabled()&&caption!=='✕')continue;
-          const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=()=>{if(!taskAttachmentSaving)action();};row.append(b);
+          const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=()=>{if(!taskAttachmentSaving&&taskAttachmentDraft.includes(meta)&&(!discretionEnabled()||(caption==='✕'&&meta.discreet===false)))action();};row.append(b);
         }
         root.append(row);
       }
