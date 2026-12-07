@@ -28,7 +28,7 @@ public class DominionMessagingService extends FirebaseMessagingService {
         String kind = message.getData().get("kind");
         boolean neutralKind = "task".equals(kind) || "task-review".equals(kind)
             || "calendar-created".equals(kind) || "calendar-updated".equals(kind)
-            || "shopping".equals(kind);
+            || "shopping".equals(kind) || "taskReminder".equals(kind) || "calendarReminder".equals(kind);
         if (discretion && !(neutralKind && "true".equals(message.getData().get("neutral")))) return;
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return;
         NotificationManager manager = getSystemService(NotificationManager.class);
