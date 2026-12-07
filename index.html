@@ -4518,7 +4518,7 @@
       const role=currentRole;
       if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
         storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
-        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;refreshAllUI();}}
+        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;for(const id of ['shop-name','shop-note']){const field=document.getElementById(id);if(field)field.value='';}refreshAllUI();}}
       }));
       return discretionControllers.get(role);
     }
@@ -6040,6 +6040,8 @@
       persistState(); refreshAllUI();
     }
 
+    function shoppingItemVisible(item){return !!item&&(!discretionEnabled()||item.discreet===false);}
+    document.addEventListener('click',event=>{const b=event.target.closest?.('[data-shopping-discretion]');if(!b||discretionEnabled())return;const item=appState.einkauf.find(i=>i.id===b.dataset.shoppingDiscretion);if(!item||!canChangeEntry('einkauf','edit',item))return;item.discreet=item.discreet===false;persistState();refreshAllUI();});
     function renderEinkauf() {
       const canAdd = hasPermission('einkauf', 'add');
       const canEdit = hasPermission('einkauf', 'edit');
@@ -6047,12 +6049,13 @@
       document.getElementById('einkauf-add-box').classList.toggle('hidden', !canAdd);
 
       const list = document.getElementById('einkauf-list');
-      if (appState.einkauf.length === 0) {
+      const visibleItems=appState.einkauf.filter(shoppingItemVisible);
+      if (visibleItems.length === 0) {
         list.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Die Einkaufsliste ist leer.</p>`;
         return;
       }
 
-      list.innerHTML = appState.einkauf.map(item => `
+      list.innerHTML = visibleItems.map(item => `
         <div id="item-${item.id}" class="p-3 rounded-xl bg-white/[0.03] border border-slate-800 flex items-center justify-between gap-3">
           <div onclick="${canChangeEntry('einkauf','edit',item) ? `toggleShoppingItem('${item.id}')` : ''}" class="flex items-center gap-3 flex-1 ${canChangeEntry('einkauf','edit',item) ? 'cursor-pointer' : ''}">
             <div class="w-5 h-5 rounded-md border flex items-center justify-center text-xs ${
@@ -6065,6 +6068,7 @@
               ${item.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(item.note)}</div>` : ''}
             </div>
           </div>
+          ${!discretionEnabled()&&window.DominionDiscretion&&canChangeEntry('einkauf','edit',item)?`<button type="button" class="p-2 rounded-lg bg-white/10" data-shopping-discretion="${escapeHtml(item.id)}" title="Diskretionskennzeichnung ändern">${item.discreet===false?'👁':'◉'}</button>`:''}
           ${canChangeEntry('einkauf','delete',item) ? `<button onclick="deleteShoppingItem('${item.id}')" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 text-xs">🗑️</button>` : ''}
         </div>
       `).join('');
@@ -6076,7 +6080,7 @@
       const note = document.getElementById('shop-note').value.trim();
       if (!name) return;
 
-      const item = { id: 'shop-' + Date.now(), name, note, done: false, createdBy: currentRole };
+      const item = { id: 'shop-' + Date.now(), name, note, done: false, createdBy: currentRole, discreet: !discretionEnabled() };
       appState.einkauf.unshift(item);
       logActivity(`hat Einkaufsartikel hinzugefügt: „${name}“`, 'einkauf', null, item.id);
 
@@ -6088,7 +6092,7 @@
 
     function toggleShoppingItem(id) {
       const item = appState.einkauf.find(i => i.id === id);
-      if (!item || !canChangeEntry('einkauf', 'edit', item)) return;
+      if (!shoppingItemVisible(item) || !canChangeEntry('einkauf', 'edit', item)) return;
       item.done = !item.done;
       item.lastEditedBy = currentRole;
       logActivity(`hat Einkaufsartikel ${item.done ? 'abgehakt' : 'wieder geöffnet'}: „${item.name}“`, 'einkauf', null, item.id);
@@ -6098,7 +6102,7 @@
 
     function deleteShoppingItem(id) {
       const item = appState.einkauf.find(i => i.id === id);
-      if (!canChangeEntry('einkauf', 'delete', item)) return;
+      if (!shoppingItemVisible(item) || !canChangeEntry('einkauf', 'delete', item)) return;
       appState.einkauf = appState.einkauf.filter(i => i.id !== id);
       if (item) logActivity(`hat Einkaufsartikel gelöscht: „${item.name}“`, 'einkauf');
       persistState();
@@ -6110,9 +6114,11 @@
         showToast('Keine Löschberechtigung.', 'error');
         return;
       }
-      const completed = appState.einkauf.filter(i => i.done);
+      const completed = appState.einkauf.filter(i => i.done && shoppingItemVisible(i));
+      if(!completed.length)return;
       if (!completed.every(i => canChangeEntry('einkauf','delete',i))) { showToast('Keine Löschberechtigung für alle erledigten Artikel.', 'error'); return; }
-      appState.einkauf = appState.einkauf.filter(i => !i.done);
+      const completedIds=new Set(completed.map(i=>i.id));
+      appState.einkauf = appState.einkauf.filter(i => !completedIds.has(i.id));
       logActivity('hat erledigte Einkaufsartikel bereinigt', 'einkauf');
       persistState();
       refreshAllUI();
