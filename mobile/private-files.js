@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-function createPrivateFiles({storage,policy,channel,session}){
+function createPrivateFiles({storage,policy,channel,session,readBlob}){
  if(!['test','production'].includes(channel))throw Error('Ungültiger Kanal.');
  function current(){
   const s=session();
@@ -17,7 +17,9 @@ function createPrivateFiles({storage,policy,channel,session}){
  }
  async function download(meta){
   const s=current(),path=policy.path(channel,meta.kind,meta.id);
-  const blob=await storage.ref(path).getBlob(policy.MAX_BYTES);
+  if(typeof readBlob!=='function')throw Error('Authentifizierter Download nicht verfügbar.');
+  const blob=await readBlob(path,policy.MAX_BYTES);
+  if(!blob||blob.size>policy.MAX_BYTES)throw Error('Dateigröße unzulässig.');
   check(s);
   return blob;
  }
