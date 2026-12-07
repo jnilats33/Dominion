@@ -4123,10 +4123,11 @@
     const MENU_BADGE_KEY = 'dominion_prod_menu_badges_v1';
     let menuNewHighlights = {chat:new Set(), kalender:new Set(), aufgaben:new Set()};
     let menuLastRole = null;
-    function badgeItems(tab) {
-      if (tab === 'chat') return (appState.chat || []).filter(x => x && x.id && x.sender !== currentRole);
-      if (tab === 'kalender') return (appState.kalender || []).filter(x => x && x.id && getEventOwnerRole(x) === currentRole && x.createdBy && x.createdBy !== currentRole);
-      if (tab === 'aufgaben') return ((appState.mgmt || {}).aufgaben || []).filter(x => x && x.id && x.assignee === currentRole && x.createdBy && x.createdBy !== currentRole);
+    function badgeItems(tab, all=false) {
+      const visible=x=>all||!discretionEnabled()||(['kalender','aufgaben'].includes(tab)&&x.discreet===false);
+      if (tab === 'chat') return (appState.chat || []).filter(x => x && x.id && visible(x) && x.sender !== currentRole);
+      if (tab === 'kalender') return (appState.kalender || []).filter(x => x && x.id && visible(x) && getEventOwnerRole(x) === currentRole && x.createdBy && x.createdBy !== currentRole);
+      if (tab === 'aufgaben') return ((appState.mgmt || {}).aufgaben || []).filter(x => x && x.id && visible(x) && x.assignee === currentRole && x.createdBy && x.createdBy !== currentRole);
       return [];
     }
     function badgeStore() {
@@ -4149,6 +4150,7 @@
       const items = badgeItems(tab), saved = badgeSeen(tab);
       if (saved === null) {
         // Existing content is the baseline; only subsequent additions count as new.
+        if(discretionEnabled())return items.map(x=>String(x.id));
         badgeSave(tab, items.map(x => String(x.id)));
         return [];
       }
@@ -4158,21 +4160,24 @@
     function badgeEnter(tab) {
       const ids = badgeNewIds(tab);
       menuNewHighlights[tab] = new Set(ids);
-      badgeSave(tab, badgeItems(tab).map(x => String(x.id)));
+      badgeSave(tab, [...(badgeSeen(tab)||[]),...badgeItems(tab).map(x => String(x.id))]);
     }
     function applicationAuthor(a){return a?.submittedBy||a?.history?.[0]?.role||a?.item?.createdBy;}
     function canReviseApplication(a){if(!a?.ruleOperation)return hasPermission(a.category,'add');const p=appState.permissions?.regeln||{},action=a.ruleOperation==='delete'?'delete':'edit';return !!(p[action+(a.item?.createdBy===currentRole?'Own':'Others')]??p[action]);}
     function ruleUnreadEvents(){
+      if(discretionEnabled())return [];
       const entries=Object.values(lastRemoteRawState?.ruleHistory||{}).filter(x=>x&&x.id&&x.role!==currentRole&&x.action!=='Antrag freigegeben');
       const seen=badgeSeen('ruleHistory');
       if(seen===null){if(lastRemoteRawState)badgeSave('ruleHistory',entries.map(x=>x.id));return [];}
       return entries.filter(x=>!seen.includes(x.id));
     }
     function acknowledgeRuleHistory(ids){
+      if(discretionEnabled())return;
       badgeSave('ruleHistory',[...(badgeSeen('ruleHistory')||[]),...ids]);
       updateMgmtNavigationBadges();
     }
     function mgmtAttentionCount(cat) {
+      if(discretionEnabled())return 0;
       return (cat==='regeln'?ruleUnreadEvents().length:0)+ (appState.mgmtApplications || []).filter(a =>
         a.category === cat && a.item &&
         ((currentRole === 'Master' && a.status === 'pending') ||
@@ -4218,7 +4223,7 @@
         let ids = badgeNewIds(tab);
         if (activeTab === tab && ids.length) {
           for (const id of ids) menuNewHighlights[tab].add(id);
-          badgeSave(tab, badgeItems(tab).map(x => String(x.id)));
+          badgeSave(tab, [...(badgeSeen(tab)||[]),...badgeItems(tab).map(x => String(x.id))]);
           ids = [];
         }
         const button = tab==='aufgaben'?document.querySelector('[data-plan="tasks"]'):document.querySelector('.nav-btn[data-tab="' + tab + '"]');
@@ -4234,7 +4239,7 @@
       }
     }
     function badgeMark(tab, id) {
-      return menuNewHighlights[tab] && menuNewHighlights[tab].has(String(id))
+      return (!discretionEnabled()||badgeItems(tab).some(x=>String(x.id)===String(id))) && menuNewHighlights[tab] && menuNewHighlights[tab].has(String(id))
         ? '<span class="inline-flex items-center rounded bg-sky-500/20 text-sky-200 border border-sky-500/40 px-1.5 py-0.5 text-[9px] font-bold ml-2">NEU</span>' : '';
     }
     let planningView = 'overview';
@@ -4962,6 +4967,7 @@
       return 'dominion-prod-decision-read:Daisy:' + a.id + ':' + String(a.decidedAt || 0);
     }
     function isMgmtDecisionUnread(a) {
+      if(discretionEnabled())return false;
       if (currentRole !== 'Daisy' || applicationAuthor(a) !== 'Daisy' ||
           !['approved','rejected'].includes(a.status)) return false;
       if (a.readByDaisyAt && Number(a.readByDaisyAt) >= Number(a.decidedAt || 0)) return false;
@@ -4970,7 +4976,7 @@
     }
     let mgmtReadReceiptPending = false;
     async function acknowledgeMgmtDecision(id) {
-      if (currentRole !== 'Daisy' || mgmtReadReceiptPending) return;
+      if (discretionEnabled() || currentRole !== 'Daisy' || mgmtReadReceiptPending) return;
       const a = (appState.mgmtApplications || []).find(x => x.id === id);
       if (!a || !isMgmtDecisionUnread(a)) return;
       if (!isProductionClient() ||
