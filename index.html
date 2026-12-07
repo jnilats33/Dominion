@@ -8519,5 +8519,35 @@
       updateSyncConflictReviewButton();
     });
   </script>
+<script>
+(function(){
+  const counters=new WeakMap();
+  function attach(field){
+    if(!field.matches('textarea[maxlength],input[maxlength]')||!['textarea','text','search','email','tel','url'].includes(field.tagName==='TEXTAREA'?'textarea':field.type)||field.maxLength<0)return;
+    let counter=counters.get(field);
+    if(!counter){
+      counter=document.createElement('span');
+      counter.className='block text-right text-[10px] text-slate-400';
+      counter.setAttribute('aria-hidden','true');
+      field.insertAdjacentElement('afterend',counter);
+      counters.set(field,counter);
+    }
+    const length=field.value.length,limit=field.maxLength;
+    counter.textContent=length.toLocaleString('de-DE')+' / '+limit.toLocaleString('de-DE');
+    counter.classList.toggle('text-rose-300',length>=limit);
+    counter.classList.toggle('text-amber-300',length<limit&&length>=limit*0.9);
+    counter.classList.toggle('text-slate-400',length<limit*0.9);
+  }
+  function scan(root){
+    if(root.nodeType!==1)return;
+    attach(root);
+    root.querySelectorAll('textarea[maxlength],input[maxlength]').forEach(attach);
+  }
+  document.addEventListener('input',event=>{if(event.target instanceof Element)attach(event.target);});
+  new MutationObserver(records=>{for(const record of records){if(record.type==='attributes')attach(record.target);else for(const node of record.addedNodes)scan(node);}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['maxlength']});
+  scan(document.body);
+  document.addEventListener('focusin',event=>{if(event.target instanceof Element)attach(event.target);});
+})();
+</script>
 </body>
 </html>
