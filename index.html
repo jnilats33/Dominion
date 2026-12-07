@@ -1279,6 +1279,7 @@
         },
         basics: {
           masterName: 'Master',
+          neutralMasterName: 'Person 1', neutralDaisyName: 'Person 2',
           daisyName: 'Daisy',
           appTitle: 'DOMINION',
           appSubtitle: 'D+W Connection',
@@ -3696,6 +3697,11 @@
     }
 
     function getDisplayName(roleKey) {
+      if(discretionEnabled()&&['Master','Daisy'].includes(roleKey))return neutralRoleName(roleKey);
+      return storedRoleName(roleKey);
+    }
+    function neutralRoleName(roleKey){return roleKey==='Master'?(appState.basics.neutralMasterName||'Person 1'):(appState.basics.neutralDaisyName||'Person 2');}
+    function storedRoleName(roleKey) {
       if (roleKey === 'Master') return appState.basics.masterName || 'Master';
       if (roleKey === 'Daisy') return appState.basics.daisyName || 'Daisy';
       return roleKey;
@@ -3833,7 +3839,7 @@
     }
 
     function logActivity(actionText, targetTab, targetSubCategory = null, targetItemId = null) {
-      const actorName = getDisplayName(currentRole);
+      const actorName = storedRoleName(currentRole);
       let permissionKey = targetTab;
       if (targetTab === 'verwaltung' && targetSubCategory) {
         permissionKey = targetSubCategory;
@@ -4606,7 +4612,7 @@
 
       document.getElementById('header-title').textContent = appState.basics.appTitle || 'DOMINION';
       document.getElementById('header-subtitle').textContent = appState.basics.appSubtitle || 'D+W Connection';
-      document.getElementById('active-role-icon').textContent = currentRole === 'Master' ? '♛' : '🌸';
+      document.getElementById('active-role-icon').textContent = discretionEnabled()?'●':currentRole === 'Master' ? '♛' : '🌸';
       document.getElementById('active-role-name').textContent = getDisplayName(currentRole);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -5591,9 +5597,9 @@
 
       const ownerSelect = document.getElementById('cal-owner');
       if (ownerSelect && ownerSelect.options.length >= 2) {
-        ownerSelect.options[0].text = `♛ ${mName}`;
-        ownerSelect.options[1].text = `🌸 ${dName}`;
-        if (ownerSelect.options[2]) ownerSelect.options[2].text = `♛🌸 Beide`;
+        ownerSelect.options[0].text = `${discretionEnabled()?'●':'♛'} ${mName}`;
+        ownerSelect.options[1].text = `${discretionEnabled()?'●':'🌸'} ${dName}`;
+        if (ownerSelect.options[2]) ownerSelect.options[2].text = discretionEnabled()?'Beide':`♛🌸 Beide`;
       }
 
       // Dialog initializes time when opened.
@@ -5885,7 +5891,7 @@
         calendarConflictMessage('Speichern derzeit nicht möglich. Bitte Live-Synchronisation prüfen.'); return false;
       }
       const neutral=discretionEnabled();
-      const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=getDisplayName(role);
+      const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=storedRoleName(role);
       const groupId='calgroup-'+timestamp+'-'+Math.random().toString(36).slice(2,9);
       const owners=data.owner==='both'?['Master','Daisy']:[data.owner];
       const localTargets=original?(pair?appState.kalender.filter(x=>x.groupId===original.groupId):[original]):[];
@@ -6474,7 +6480,7 @@
       const taskId = 'task-' + stamp + '-' + Math.random().toString(36).slice(2,7);
       const activityId = 'act-' + stamp + '-' + Math.random().toString(36).slice(2,6);
       const actorRole = currentRole;
-      const actorName = getDisplayName(actorRole);
+      const actorName = storedRoleName(actorRole);
       try {
         const baseline = (await roomRef.once('value')).val();
         if (!baseline || roomRef !== firebaseDbRef || productionSyncConflict ||
@@ -8285,8 +8291,15 @@
       const daisyLockBadge = document.getElementById('daisy-username-perm-badge');
       const clearFeedBtn = document.getElementById('btn-clear-feed');
 
-      masterNameInput.value = appState.basics.masterName || 'Master';
-      daisyNameInput.value = appState.basics.daisyName || 'Daisy';
+      const neutralMode=discretionEnabled();
+      for(const [role,input] of [['Master',masterNameInput],['Daisy',daisyNameInput]]){
+        input.parentElement.classList.toggle('hidden',neutralMode);
+        input.value=neutralMode?'':storedRoleName(role);
+        const id='basic-neutral-'+role;
+        let field=document.getElementById(id);
+        if(!field){const wrap=document.createElement('div'),label=document.createElement('label');label.className='block text-xs text-slate-400 mb-1.5';label.textContent='Neutraler Name – Person '+(role==='Master'?'1':'2');field=document.createElement('input');field.id=id;field.type='text';field.maxLength=60;field.className=input.className;wrap.append(label,field);input.parentElement.parentElement.append(wrap);}
+        field.value=neutralRoleName(role);field.disabled=!isMaster&&(role==='Master'||!hasPermission('username','edit'));
+      }
       appTitleInput.value = appState.basics.appTitle || 'DOMINION';
       appSubInput.value = appState.basics.appSubtitle || 'D+W Connection';
       defaultTimeInput.value = appState.basics.defaultEventTime || '18:00';
@@ -8456,7 +8469,9 @@
       const oldDaisyName = appState.basics.daisyName;
       const oldMasterName = appState.basics.masterName;
 
-      if (isMaster) {
+      if(!currentRole)return;
+      for(const role of ['Master','Daisy']){const field=document.getElementById('basic-neutral-'+role);if(field&&(isMaster||(role==='Daisy'&&hasPermission('username','edit'))))appState.basics[role==='Master'?'neutralMasterName':'neutralDaisyName']=field.value.trim().slice(0,60)||(role==='Master'?'Person 1':'Person 2');}
+      if (isMaster && !discretionEnabled()) {
         const newMaster = document.getElementById('basic-master-name').value.trim() || 'Master';
         const newDaisy = document.getElementById('basic-daisy-name').value.trim() || 'Daisy';
         const newTitle = document.getElementById('basic-app-title').value.trim() || 'DOMINION';
@@ -8470,7 +8485,7 @@
         if (oldMasterName !== newMaster || oldDaisyName !== newDaisy) {
           logActivity(`hat Rollennamen aktualisiert (${newMaster} / ${newDaisy})`, 'einstellungen', 'basics');
         }
-      } else if (hasPermission('username', 'edit')) {
+      } else if (!discretionEnabled() && hasPermission('username', 'edit')) {
         const newDaisy = document.getElementById('basic-daisy-name').value.trim() || 'Daisy';
         if (oldDaisyName !== newDaisy) {
           appState.basics.daisyName = newDaisy;
