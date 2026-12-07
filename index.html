@@ -6307,17 +6307,18 @@
     }
     function taskAttachmentCards(task){
       if(!window.createDominionPrivateFiles)return '';
-      return Object.values(task.attachments||{}).filter(m=>m&&/^[a-zA-Z0-9_-]{16,100}$/.test(m.id)).map(m=>'<button type="button" class="block max-w-full break-all text-left text-xs rounded-lg bg-white/10 p-2" data-task-file="'+escapeHtml(m.id)+'" data-task-owner="'+escapeHtml(task.id)+'">📎 '+escapeHtml(m.name)+' · '+Math.ceil(m.size/1024)+' KB</button>').join('');
+      return (discretionEnabled()?window.DominionDiscretion.visibleAttachments(task,true):Object.values(task.attachments||{})).filter(m=>m&&/^[a-zA-Z0-9_-]{16,100}$/.test(m.id)).map(m=>'<button type="button" class="block max-w-full break-all text-left text-xs rounded-lg bg-white/10 p-2" data-task-file="'+escapeHtml(m.id)+'" data-task-owner="'+escapeHtml(task.id)+'">📎 '+escapeHtml(m.name)+' · '+Math.ceil(m.size/1024)+' KB</button>').join('');
     }
     document.addEventListener('click',async event=>{
       const button=event.target.closest?.('[data-task-file]');
       if(!button||button.disabled)return;
       const task=appState.mgmt.aufgaben.find(t=>t.id===button.dataset.taskOwner);
       const meta=Object.values(task?.attachments||{}).find(m=>m.id===button.dataset.taskFile);
-      if(!meta||!hasPermission('aufgaben','visible'))return;
+      if(!meta||!hasPermission('aufgaben','visible')||(discretionEnabled()&&(task.discreet!==false||meta.discreet!==false)))return;
       button.disabled=true;
       try{
         const adapter=await privateFileSession(),blob=await adapter.download(meta);
+        if(discretionEnabled()&&(task.discreet!==false||meta.discreet!==false))return;
         const url=URL.createObjectURL(blob),link=document.createElement('a');
         link.href=url;link.download=meta.name;document.body.append(link);link.click();link.remove();
         setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -6335,9 +6336,11 @@
     function renderTaskAttachmentDraft(){
       const root=document.getElementById('task-attachments-list');root.replaceChildren();
       for(const meta of taskAttachmentDraft){
+        if(discretionEnabled()&&meta.discreet!==false)continue;
         const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2 rounded-lg bg-slate-800 p-2';
         const label=document.createElement('span');label.className='flex-1 min-w-0 break-all text-sm';label.textContent=meta.name+' · '+Math.ceil(meta.size/1024)+' KB';row.append(label);
         for(const [caption,action] of [[meta.discreet===false?'👁':'◉',()=>{meta.discreet=meta.discreet===false;renderTaskAttachmentDraft();}],['✕',()=>{taskAttachmentDraft=taskAttachmentDraft.filter(x=>x!==meta);renderTaskAttachmentDraft();}]]){
+          if(discretionEnabled()&&caption!=='✕')continue;
           const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=()=>{if(!taskAttachmentSaving)action();};row.append(b);
         }
         root.append(row);
@@ -6346,7 +6349,7 @@
     function selectTaskAttachments(input){
       if(taskAttachmentSaving){input.value='';return;}
       for(const file of Array.from(input.files||[])){
-        try{const meta=window.DominionFilePolicy.validate(file,'attachment');taskAttachmentDraft.push({...meta,file,discreet:true});}
+        try{const meta=window.DominionFilePolicy.validate(file,'attachment');taskAttachmentDraft.push({...meta,file,discreet:!discretionEnabled()});}
         catch(error){showToast(error.message,'error');}
       }
       input.value='';renderTaskAttachmentDraft();
