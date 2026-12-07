@@ -5013,7 +5013,7 @@
       const box = document.getElementById('dashboard-metric-visibility-options');
       if (!box) return;
       const prefs = getDashboardMetricVisibility();
-      box.innerHTML = DASHBOARD_METRIC_OPTIONS.filter(x => currentRole === 'Master' || hasPermission(x.id,'visible')).map(x =>
+      box.innerHTML = DASHBOARD_METRIC_OPTIONS.filter(x => (!discretionEnabled()||['kalender','einkauf','aufgaben'].includes(x.id))&&(currentRole === 'Master' || hasPermission(x.id,'visible'))).map(x =>
         `<label class="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-slate-800 px-3 py-2 text-xs text-slate-200"><span>${x.label}</span><input type="checkbox" class="w-4 h-4 accent-amber-500" onchange="setDashboardMetricVisible('${x.id}',this.checked)" ${prefs[x.id] !== false ? 'checked' : ''}></label>`
       ).join('');
     }
@@ -5099,16 +5099,16 @@
 
       document.getElementById('stat-kalender').textContent = appState.kalender.filter(dashboardEntryVisible).length;
       document.getElementById('stat-einkauf').textContent = appState.einkauf.filter(i => !i.done && dashboardEntryVisible(i)).length;
-      document.getElementById('stat-strafbuch').textContent = appState.strafbuch.filter(i => !i.resolved).length;
+      document.getElementById('stat-strafbuch').textContent = discretionEnabled() ? '' : appState.strafbuch.filter(i => !i.resolved).length;
       document.getElementById('stat-aufgaben').textContent = (appState.mgmt.aufgaben || []).filter(i => dashboardEntryVisible(i)&&!['done','rejected'].includes(i.status)).length;
-      document.getElementById('stat-toys').textContent = (appState.mgmt.toys || []).length;
-      document.getElementById('stat-kleidung').textContent = (appState.mgmt.kleidung || []).length;
-      document.getElementById('stat-regeln').textContent = (appState.mgmt.regeln || []).length;
-      document.getElementById('stat-belohnungen').textContent = (appState.mgmt.belohnungen || []).length;
-      document.getElementById('stat-strafen').textContent = (appState.mgmt.strafen || []).length;
+      document.getElementById('stat-toys').textContent = discretionEnabled() ? '' : (appState.mgmt.toys || []).length;
+      document.getElementById('stat-kleidung').textContent = discretionEnabled() ? '' : (appState.mgmt.kleidung || []).length;
+      document.getElementById('stat-regeln').textContent = discretionEnabled() ? '' : (appState.mgmt.regeln || []).length;
+      document.getElementById('stat-belohnungen').textContent = discretionEnabled() ? '' : (appState.mgmt.belohnungen || []).length;
+      document.getElementById('stat-strafen').textContent = discretionEnabled() ? '' : (appState.mgmt.strafen || []).length;
       // Role-specific action counts: requests awaiting the current role, not catalog totals.
       for (const cat of ['kleidung','toys','strafen','belohnungen','regeln']) {
-        const count = (appState.mgmtApplications || []).filter(a =>
+        const count = discretionEnabled() ? 0 : (appState.mgmtApplications || []).filter(a =>
           a.category === cat && a.item &&
           ((currentRole === 'Master' && a.status === 'pending') ||
            (currentRole === 'Daisy' && a.status === 'revision' && applicationAuthor(a) === 'Daisy'))
@@ -5130,8 +5130,8 @@
       }
       updateMgmtNavigationBadges();
       const redemptions = (appState.rewardLedger || []).filter(row => row && row.redemption);
-      document.getElementById('stat-eingeloeste-belohnungen').textContent = redemptions.filter(row => row.redemption.mode === 'belohnungen' && row.redemption.status === 'completed').length;
-      document.getElementById('stat-erwartete-bestrafungen').textContent = redemptions.filter(row => row.redemption.mode === 'strafen' && row.redemption.status !== 'completed').length;
+      document.getElementById('stat-eingeloeste-belohnungen').textContent = discretionEnabled() ? '' : redemptions.filter(row => row.redemption.mode === 'belohnungen' && row.redemption.status === 'completed').length;
+      document.getElementById('stat-erwartete-bestrafungen').textContent = discretionEnabled() ? '' : redemptions.filter(row => row.redemption.mode === 'strafen' && row.redemption.status !== 'completed').length;
 
       const limit = parseInt(appState.basics.feedLimit || 20, 10);
       // Derive request lifecycle events from authoritative application history.
@@ -5177,7 +5177,7 @@
       } else {
         feedContainer.innerHTML = feedItems.map(item => {
           const isMasterActor = item.actorRole === 'Master';
-          const badgeColor = isMasterActor
+          const badgeColor = discretionEnabled() ? 'bg-slate-500/15 text-slate-300 border-slate-500/30' : isMasterActor
             ? 'bg-[#c9973e]/15 text-[#e5b55c] border-[#c9973e]/30'
             : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
           const liveActorName = discretionEnabled() ? (['Master','Daisy'].includes(item.actorRole)?neutralRoleName(item.actorRole):'Person') : (getDisplayName(item.actorRole) || item.actorName);
