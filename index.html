@@ -4356,7 +4356,18 @@
     function openAvatarPicker(){if(!profileDraft||profilePerson!==currentRole)return;document.getElementById('profile-avatar-group').value=avatarGroup(profileDraft);document.getElementById('profile-avatar-picker').classList.remove('hidden');renderAvatarChoices();}
     function renderAvatarChoices(){const root=document.getElementById('profile-avatar-choices'),g=document.getElementById('profile-avatar-group').value;root.replaceChildren();for(let i=0;i<6;i++){const b=document.createElement('button'),im=document.createElement('img');b.type='button';b.className='rounded-lg border border-slate-600 p-1';im.src=avatarGraphic(g+i);im.alt='Avatar '+(i+1);im.className='w-full rounded';b.append(im);b.onclick=()=>chooseProfileAvatar(g+i);root.append(b);}}
     function chooseProfileAvatar(v){if(!profileDraft||profilePerson!==currentRole)return;if(v)profileDraft.avatar={value:v};else delete profileDraft.avatar;refreshProfileAvatar();document.getElementById('profile-avatar-picker').classList.add('hidden');}
-    async function uploadProfileAvatar(input){const file=input.files?.[0],draft=profileDraft,role=currentRole;input.value='';if(!file||!draft||profilePerson!==role)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)return showToast('Bitte JPG, PNG oder WebP bis 10 MB wählen.','error');let url;try{url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw Error('Leeres Bild');const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#252932';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);chooseProfileAvatar(c.toDataURL('image/jpeg',0.85));}catch(e){showToast('Bild konnte nicht verarbeitet werden.','error');}finally{if(url)URL.revokeObjectURL(url);}}
+    async function uploadProfileAvatar(input){const file=input.files?.[0],draft=profileDraft,role=currentRole;input.value='';if(!file||!draft||profilePerson!==role)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)return showToast('Bitte JPG, PNG oder WebP bis 10 MB wählen.','error');let url;try{url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw Error('Leeres Bild');const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#252932';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);if(window.createDominionProfileImageStore){
+ const blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',0.85));
+ if(!blob)throw Error('Bildverarbeitung fehlgeschlagen.');
+ if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;
+ const adapter=await privateFileSession(),store=await profileImageStore();
+ const meta=await adapter.upload(new File([blob],'profil.jpg',{type:'image/jpeg'}),'profile',true);
+ if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;
+ await store.add(meta);
+ if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;
+ chooseProfileAvatar(c.toDataURL('image/jpeg',0.85));
+ showToast('Profilbild gespeichert.');
+ }else chooseProfileAvatar(c.toDataURL('image/jpeg',0.85));}catch(e){showToast('Bild konnte nicht verarbeitet werden.','error');}finally{if(url)URL.revokeObjectURL(url);}}
     function profileCanLeave() {
       if (!profileDraft) return true;
       if (JSON.stringify(profileDraft)!==JSON.stringify(profilePreview) && !confirm('Ungespeicherte Profiländerungen verwerfen?')) return false;
