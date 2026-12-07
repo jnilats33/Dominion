@@ -3838,6 +3838,16 @@
       }).join('');
     }
 
+    function neutralActivityTarget(item){
+      if(!item||!item.targetItemId)return null;
+      const rows=({kalender:appState.kalender,einkauf:appState.einkauf,aufgaben:appState.mgmt?.aufgaben})[item.targetTab];
+      return Array.isArray(rows)?rows.find(x=>x&&x.id===item.targetItemId&&x.discreet===false)||null:null;
+    }
+    function neutralActivityText(item){
+      const target=neutralActivityTarget(item);if(!target)return '';
+      const label=({kalender:'Termin',einkauf:'Einkaufsartikel',aufgaben:'Aufgabe'})[item.targetTab];
+      return label+' · '+(target.title||target.name||'Eintrag');
+    }
     function logActivity(actionText, targetTab, targetSubCategory = null, targetItemId = null) {
       const actorName = storedRoleName(currentRole);
       let permissionKey = targetTab;
@@ -3911,6 +3921,7 @@
     }
 
     function jumpToTarget(tabId, subCategory = null, itemId = null) {
+      if(discretionEnabled()&&!neutralActivityTarget({targetTab:tabId,targetItemId:itemId}))return;
       if (currentRole === 'Daisy') {
         if (tabId === 'verwaltung' && subCategory) {
           const perm = appState.permissions[subCategory];
@@ -5097,7 +5108,7 @@
       const selectedActors = getActivityStreamRoleFilter();
       updateActivityStreamRoleButtons(selectedActors);
       const visibleFeed = rawFeed.filter(item =>
-        !discretionEnabled() &&
+        (!discretionEnabled() || !!neutralActivityTarget(item)) &&
         (currentRole !== 'Daisy' || isActivityVisibleForDaisy(item)) &&
         isActivityStreamEventEnabled(item) &&
         (item.actorRole !== 'Master' && item.actorRole !== 'Daisy' || selectedActors[item.actorRole]));
@@ -5127,10 +5138,10 @@
                   </span>
                   <span class="text-[11px] text-slate-500">${formatRelativeTime(item.timestamp)}</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-200 mt-1 break-words">${escapeHtml(item.action)}</p>
+                <p class="text-xs sm:text-sm text-slate-200 mt-1 break-words">${escapeHtml(discretionEnabled()?neutralActivityText(item):item.action)}</p>
               </div>
               <div class="flex flex-wrap justify-end gap-2 min-w-0">
-              ${currentRole === 'Master' && item.eventType === 'taskWithdrawn' && appState.taskTrash?.[item.withdrawnTaskId]?.withdrawnAt === item.timestamp ? `<button class="shrink-0 px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-200 text-xs" title="Aufgabe wiederherstellen" onclick="restoreWithdrawnTask('${escapeHtml(item.withdrawnTaskId)}')">↶ Rückgängig</button>` : ''}
+              ${!discretionEnabled() && currentRole === 'Master' && item.eventType === 'taskWithdrawn' && appState.taskTrash?.[item.withdrawnTaskId]?.withdrawnAt === item.timestamp ? `<button class="shrink-0 px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-200 text-xs" title="Aufgabe wiederherstellen" onclick="restoreWithdrawnTask('${escapeHtml(item.withdrawnTaskId)}')">↶ Rückgängig</button>` : ''}
               <button onclick="jumpToTarget('${item.targetTab}', ${item.targetSubCategory ? `'${item.targetSubCategory}'` : 'null'}, ${item.targetItemId ? `'${item.targetItemId}'` : 'null'})"
                       class="shrink-0 px-3 py-1.5 rounded-lg bg-[#c9973e]/15 hover:bg-[#c9973e] text-[#e5b55c] hover:text-[#0f1117] border border-[#c9973e]/40 text-xs font-semibold transition">
                 Ansehen →
