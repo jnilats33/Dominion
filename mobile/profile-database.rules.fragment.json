@@ -1,0 +1,10 @@
+{
+  "privateProfileImages": {
+    "$channel": {
+      "$role": {
+        ".read": "auth != null && (($channel === 'test' || $channel === 'production') && ($role === 'Master' || $role === 'Daisy')) && ((auth.uid === 'ctgxl53FnFfeG75Z3tCiDnijbG43' && auth.token.dominionTestRole === 'Master') || (auth.uid === 'WH2QtbiWtdcIPgo2VuXu1xPyhD13' && auth.token.dominionTestRole === 'Daisy'))",
+        ".write": "auth != null && ($channel === 'test' || $channel === 'production') && ((auth.uid === 'ctgxl53FnFfeG75Z3tCiDnijbG43' && auth.token.dominionTestRole === 'Master' && $role === 'Master') || (auth.uid === 'WH2QtbiWtdcIPgo2VuXu1xPyhD13' && auth.token.dominionTestRole === 'Daisy' && $role === 'Daisy'))"
+      }
+    }
+  }
+}
