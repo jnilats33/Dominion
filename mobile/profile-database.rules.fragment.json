@@ -3,7 +3,46 @@
     "$channel": {
       "$role": {
         ".read": "auth != null && (($channel === 'test' || $channel === 'production') && ($role === 'Master' || $role === 'Daisy')) && ((auth.uid === 'ctgxl53FnFfeG75Z3tCiDnijbG43' && auth.token.dominionTestRole === 'Master') || (auth.uid === 'WH2QtbiWtdcIPgo2VuXu1xPyhD13' && auth.token.dominionTestRole === 'Daisy'))",
-        ".write": "auth != null && ($channel === 'test' || $channel === 'production') && ((auth.uid === 'ctgxl53FnFfeG75Z3tCiDnijbG43' && auth.token.dominionTestRole === 'Master' && $role === 'Master') || (auth.uid === 'WH2QtbiWtdcIPgo2VuXu1xPyhD13' && auth.token.dominionTestRole === 'Daisy' && $role === 'Daisy'))"
+        ".write": "auth != null && ($channel === 'test' || $channel === 'production') && ((auth.uid === 'ctgxl53FnFfeG75Z3tCiDnijbG43' && auth.token.dominionTestRole === 'Master' && $role === 'Master') || (auth.uid === 'WH2QtbiWtdcIPgo2VuXu1xPyhD13' && auth.token.dominionTestRole === 'Daisy' && $role === 'Daisy'))",
+        ".validate": "newData.hasChildren(['images']) || !newData.hasChild('activeId')",
+        "activeId": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{16,100}$/)"
+        },
+        "images": {
+          "$index": {
+            ".validate": "newData.hasChildren(['id','kind','type','name','size','createdBy','createdAt','discreet'])",
+            "id": {
+              ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_-]{16,100}$/)"
+            },
+            "kind": {
+              ".validate": "newData.val() === 'profile'"
+            },
+            "type": {
+              ".validate": "newData.val() === 'image/jpeg' || newData.val() === 'image/png' || newData.val() === 'image/webp'"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 255"
+            },
+            "size": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 20971520"
+            },
+            "createdBy": {
+              ".validate": "newData.val() === $role"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "discreet": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }
