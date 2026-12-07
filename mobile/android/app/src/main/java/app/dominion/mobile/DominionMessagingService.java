@@ -24,7 +24,12 @@ public class DominionMessagingService extends FirebaseMessagingService {
         String role = getSharedPreferences(PREFS, MODE_PRIVATE).getString("role", "");
         if (!("Master".equals(role) || "Daisy".equals(role)) || !role.equals(message.getData().get("recipient"))) return;
         if (MainActivity.foreground) return;
-        if (getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("discretion", true)) return;
+        boolean discretion = getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("discretion", true);
+        String kind = message.getData().get("kind");
+        boolean neutralKind = "task".equals(kind) || "task-review".equals(kind)
+            || "calendar-created".equals(kind) || "calendar-updated".equals(kind)
+            || "shopping".equals(kind);
+        if (discretion && !(neutralKind && "true".equals(message.getData().get("neutral")))) return;
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return;
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Dominion", NotificationManager.IMPORTANCE_HIGH));
