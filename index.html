@@ -7641,21 +7641,25 @@
       finally{ruleMovePending=false;renderVerwaltung();}
     }
     async function addRuleChild(parent,draft,intendedProposal){
-      if(!hasPermission('regeln','add'))return;
+      if(!hasPermission('regeln','add'))throw Error('Keine Berechtigung zum Anlegen von Regeln.');
       if(!draft){const proposal=currentRole!=='Master'&&(!!appState.permissions?.regeln?.reviewRequired||!!(parent&&DominionRuleTree.branchLocked(DominionRuleTree.normalize(appState.mgmt.regeln),parent.id)));return openRuleDialog({heading:(parent?'Unterregel':'Hauptregel')+(proposal?' beantragen':' anlegen'),submit:d=>addRuleChild(parent,d,proposal)});}
       const {title,desc}=draft;
-      if(ruleWriteBlocked()||!firebaseDbRef||!productionRoomLoaded||productionSyncConflict||isApplyingRemoteUpdate||pendingCollectionWrites.size||firebaseRoomPathPending!==DEFAULT_ROOM_CODE||!isProductionClient())return;
+      if(!isProductionClient()||firebaseRoomPathPending!==DEFAULT_ROOM_CODE)throw Error('Regelerstellung: falsche Umgebung oder falscher Datenraum.');
+      if(!firebaseDbRef||!productionRoomLoaded)throw Error('Regelerstellung: Serververbindung noch nicht bereit.');
+      if(productionSyncConflict)throw Error('Regelerstellung: Synchronisationskonflikt zuerst auflösen.');
+      if(ruleWriteBlocked()||isApplyingRemoteUpdate||pendingCollectionWrites.size)throw Error('Regelerstellung: laufende Synchronisation oder fehlende Rollenbestätigung. Bitte erneut versuchen.');
       const ref=firebaseDbRef,role=currentRole,at=Date.now(),id='mgmt-'+crypto.randomUUID();
+      let abortReason='Servertransaktion nicht bestätigt.';
       ruleMovePending=true;
       try{
         await ref.once('value');
         const result=await ref.transaction(current=>{
-          if(!current||ref!==firebaseDbRef||currentRole!==role)return;
+          if(!current||ref!==firebaseDbRef||currentRole!==role){abortReason='Datenraum oder Rolle geändert.';return;}
           current.mgmt ||= {};
           const rows=DominionRuleTree.normalize(current.mgmt?.regeln),target=rows.find(x=>x.id===parent?.id);
-          if(parent&&!target)return;
+          if(parent&&!target){abortReason='Übergeordnete Regel existiert nicht mehr.';return;}
           const p=current.permissions?.regeln||{};
-          if(role!=='Master'&&(!p.visible||!p.add))return;
+          if(role!=='Master'&&(!p.visible||!p.add)){abortReason='Serverberechtigung für Regelerstellung fehlt.';return;}
           const requests=Object.values(current.mgmtApplications||{}).filter(Boolean);
           if(rows.some(x=>x.id===id)||requests.some(x=>x.item?.id===id))return;
           current.mgmtCounters ||= {};
@@ -7664,15 +7668,15 @@
           current.mgmtCounters.regeln=n;
           const item={id,parentId:parent?.id||null,itemNumber:'R-'+String(n).padStart(4,'0'),title:title.trim(),desc,done:false,createdBy:role};
           const requiresProposal=role!=='Master'&&(!!p.reviewRequired||!!(parent&&DominionRuleTree.branchLocked(rows,parent.id)));
-          if(requiresProposal!==intendedProposal)return;
+          if(requiresProposal!==intendedProposal){abortReason='Prüfungspflicht oder Zweigsperre geändert. Dialog neu öffnen.';return;}
           if(requiresProposal){
             current.mgmtApplications=[{id:'application-'+id,category:'regeln',item,status:'pending',createdAt:at,history:[{action:'submitted',role,at}]},...requests];
           }else {current.mgmt.regeln=[...rows,item];if(role==='Daisy'){const key='item:'+id,amount=rewardAmount(current.rewardRules?.regeln);const ledger=Object.values(current.rewardLedger||{}).filter(Boolean);if(amount>0&&!ledger.some(x=>x.id===key)&&!Object.values(current.deletedRewardKeys||{}).includes(key))current.rewardLedger=[...ledger,{id:key,amount,description:'Neuer Eintrag: '+title,timestamp:at,actorRole:role}];}recordRuleChange(current,rows,current.mgmt.regeln,role,parent?'Unterregel angelegt':'Hauptregel angelegt',at,id);}
           return current;
         },undefined,false);
-        if(!result.committed)throw Error('Unterregel konnte nicht gespeichert werden.');
+        if(!result.committed)throw Error(abortReason);
         if(parent)collapsedRuleIds.delete(parent.id);ruleUndo=null;showToast('Regel gespeichert oder zur Prüfung eingereicht.');return true;
-      }catch(e){showToast(e.message,'error');}
+      }catch(e){showToast(e.message,'error');throw e;}
       finally{ruleMovePending=false;renderVerwaltung();}
     }
     function attachRuleDrag(grip,item,rows,listEl){
