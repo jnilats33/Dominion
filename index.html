@@ -4551,6 +4551,7 @@
       button.setAttribute('aria-label',controller.enabled()?'Ansicht wechseln':'Diskretionsmodus aktivieren');
     }
     function switchTab(tabId) {
+      if(discretionEnabled()&&!window.DominionDiscretion.visibleArea(tabId,true))tabId='dashboard';
       if(tabId !== 'einstellungen') clearDevicePanel();
       if (activeTab === 'profil' && tabId !== 'profil' && !profileCanLeave()) return;
       if(tabId==='aufgaben'&&!hasPermission('aufgaben','visible')) tabId='dashboard';
@@ -4618,6 +4619,17 @@
       });
 
       refreshDiscretionButton();
+      if(discretionEnabled()){
+        if(!window.DominionDiscretion.visibleArea(activeTab,true)){
+          activeTab='dashboard';
+          document.querySelectorAll('[id^="tab-"]').forEach(el=>{
+            if(['dashboard','chat','kalender','einkauf','strafbuch','aufgaben','rewards','verwaltung','profil','einstellungen'].includes(el.id.slice(4)))el.classList.toggle('hidden',el.id!=='tab-dashboard');
+          });
+        }
+        document.querySelectorAll('.nav-btn').forEach(btn=>{
+          if(!window.DominionDiscretion.visibleArea(btn.getAttribute('data-tab'),true))btn.classList.add('hidden');
+        });
+      }
       processTaskDeadlines();
       badgeRefresh();
       renderDashboard();
