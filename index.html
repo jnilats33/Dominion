@@ -4562,9 +4562,11 @@
       const revision=++serverDiscretionRevision;
       const role=currentRole,prefs=getDevicePrefs(),epoch=discretionSessionEpoch;
       const valid=()=>revision===serverDiscretionRevision&&epoch===discretionSessionEpoch&&currentRole===role&&testAuthRole===role&&!!testAuthUser&&discretionEnabled()===enabled&&getDevicePrefs().fcmToken===prefs.fcmToken&&getDevicePrefs().pushDeviceId===prefs.pushDeviceId;
-      if(!role||!testAuthUser||testAuthRole!==role||!prefs.fcmToken||!prefs.pushDeviceId)return Promise.resolve();
+      const native=window.DominionNativePush;
+      if(!role||!testAuthUser||testAuthRole!==role||(!native?.syncDiscretion&&(!prefs.fcmToken||!prefs.pushDeviceId)))return Promise.resolve();
       serverDiscretionQueue=serverDiscretionQueue.catch(()=>{}).then(async()=>{
         if(!valid())return;
+        if(native?.syncDiscretion){await native.syncDiscretion(enabled);return;}
         const callable=await prepareRoleCallable(roleFirebaseApp());
         if(!valid())return;
         const result=await callable.httpsCallable('setProductionPushDeviceDiscretion')({token:prefs.fcmToken,deviceId:prefs.pushDeviceId,enabled});
