@@ -6217,7 +6217,27 @@
     // New tasks must be committed together with their number, counter and activity.
     // Existing task edits retain their previous path until separately reviewed.
     let taskCreationPending = false;
-    async function saveTask() {
+    let taskAttachmentSaving=false;
+    async function saveTask(){
+      if(taskAttachmentSaving)return;
+      const generation=taskAttachmentGeneration,role=currentRole,editing=editingTaskId;
+      const button=document.getElementById('task-save-btn');
+      taskAttachmentSaving=true;
+      if(button)button.disabled=true;
+      try{
+        for(const meta of taskAttachmentDraft){
+          if(!meta.file)continue;
+          const adapter=await privateFileSession();
+          const uploaded=await adapter.upload(meta.file,'attachment',meta.discreet);
+          if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId)throw Error('Aufgabendialog oder Anmeldung geändert.');
+          Object.assign(meta,uploaded);delete meta.file;
+        }
+        if(generation!==taskAttachmentGeneration||role!==currentRole||editing!==editingTaskId)throw Error('Aufgabendialog oder Anmeldung geändert.');
+        await saveTaskWithAttachments();
+      }catch(error){showToast('Anhänge nicht gespeichert: '+error.message,'error');}
+      finally{taskAttachmentSaving=false;if(button)button.disabled=false;}
+    }
+    async function saveTaskWithAttachments() {
       if (!editingTaskId && currentRole !== 'Master' && (!hasPermission('aufgaben', 'add') || document.getElementById('task-kind').value !== 'personal')) return;
       if (ruleMovePending || taskCreationPending) return;
       const title = document.getElementById('task-title').value.trim();
@@ -6237,6 +6257,7 @@
         if (!canChangeEntry('aufgaben','edit',task)) return showToast('Du hast keine Bearbeitungsberechtigung mehr. Deine Änderungen wurden nicht gespeichert.','error');
       }
       const values = { title, desc, assignee, deadline, reminderMinutes, reminders, taskKind: kind, plusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-plus').value) : 0, minusPoints: kind === 'reward' ? rewardAmount(document.getElementById('task-minus').value) : 0 };
+      if(window.createDominionPrivateFiles)values.attachments=taskAttachmentDraft.map(({file,...meta})=>meta);
       if (task) {
         Object.assign(task, values);
         logActivity('hat Aufgabe angelegt/bearbeitet: „' + title + '“', 'aufgaben');
