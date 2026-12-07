@@ -11,15 +11,23 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 public class DominionMessagingService extends FirebaseMessagingService {
+    static final Object PUSH_LOCK = new Object();
     static final String PREFS = "dominion_native_push";
     static final String CHANNEL = "dominion_production_events";
 
     @Override public void onNewToken(String token) {
         // Require fresh authenticated registration before displaying messages.
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("registered", false).commit();
+        synchronized (PUSH_LOCK) {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean("registered", false).putBoolean("discretion", true).commit();
+            getSystemService(NotificationManager.class).cancelAll();
+        }
     }
 
     @Override public void onMessageReceived(RemoteMessage message) {
+        synchronized (PUSH_LOCK) { displayMessage(message); }
+    }
+
+    private void displayMessage(RemoteMessage message) {
         if (!getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("registered", false)) return;
         String role = getSharedPreferences(PREFS, MODE_PRIVATE).getString("role", "");
         if (!("Master".equals(role) || "Daisy".equals(role)) || !role.equals(message.getData().get("recipient"))) return;
