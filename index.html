@@ -4332,12 +4332,35 @@
       const sessions=Object.values(c.data[role]||{}).filter(v=>v&&typeof v.updatedAt==='number'&&v.updatedAt<=now+5000&&now-v.updatedAt<=90000);
       return sessions.some(v=>v.state==='active')?'active':sessions.some(v=>v.state==='background')?'background':'offline';
     }
+    const profileImageRequests=new WeakMap();
+    async function renderStoredProfileImage(img,role,fallback){
+      if(!window.createDominionProfileImageStore||!currentRole)return;
+      const actor=currentRole,previous=profileImageRequests.get(img);
+      if(previous?.pending&&previous.actor===actor&&previous.role===role)return;
+      const request={actor,role,pending:true,url:previous?.actor===actor&&previous?.role===role?previous.url:null};
+      if(previous?.url&&!request.url)URL.revokeObjectURL(previous.url);
+      profileImageRequests.set(img,request);
+      const valid=()=>profileImageRequests.get(img)===request&&currentRole===actor&&img.isConnected;
+      try{
+        const store=await profileImageStore(),state=await store.read(role);
+        const meta=window.DominionProfileImages.select(state,true);
+        if(!valid())return;
+        if(!meta){if(request.url)URL.revokeObjectURL(request.url);request.url=null;img.src=fallback;return;}
+        const adapter=await privateFileSession(),blob=await adapter.download(meta);
+        if(!valid())return;
+        const url=URL.createObjectURL(blob);
+        if(request.url)URL.revokeObjectURL(request.url);
+        request.url=url;img.src=url;
+      }catch(error){if(valid()){if(request.url)URL.revokeObjectURL(request.url);request.url=null;img.src=fallback;}}
+      finally{request.pending=false;}
+    }
     function renderHeaderAvatars(){
       if(!currentRole)return;
       for(const role of ['Master','Daisy']){
         const own=role===currentRole, name=getDisplayName(role), img=document.getElementById('header-avatar-'+role), btn=document.getElementById('header-person-'+role);
         const src=profileAvatarSrc(own?profilePreview:{});
         if(img.getAttribute('src')!==src)img.src=src;
+        if(window.createDominionProfileImageStore)renderStoredProfileImage(img,role,src);
         const status=presenceStatus(role);
         img.style.borderColor=({active:'#4ade80',background:'#c9973e',offline:'#64748b',unknown:'#64748b'})[status];
         img.style.filter=status==='offline'?'grayscale(1)':status==='unknown'?'grayscale(.6)':'none';
