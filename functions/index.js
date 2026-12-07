@@ -420,7 +420,7 @@ function applyExpiredTaskPenalties(room,now,activeSince){
   let changed=false;
   for(const task of tasks){
     if(task.assignee!=='Daisy'||task.taskKind==='personal'||task.status!=='open'||!task.id||!task.deadline)continue;
-    const deadline=new Date(task.deadline).getTime();
+    const deadline=reminderTime(task.deadline);
     if(!Number.isFinite(deadline)||deadline<activeSince||deadline>=now)continue;
     const key='task:'+task.id+':late:'+(task.cycle||0);
     if(deleted.has(key))continue;
