@@ -16,19 +16,25 @@ function createPin(storage,role,cryptoApi=globalThis.crypto){
   if(configured())throw Error('PIN bereits eingerichtet.');
   storage.setItem(key,JSON.stringify({salt:hex(salt),hash}));
  }
+ const attemptKey=key+'.attempts';
+ function attempts(){try{return JSON.parse(storage.getItem(attemptKey)||'{}')||{};}catch{return {};}}
+ function remaining(){return Math.max(0,(Number(attempts().until)||0)-Date.now());}
  let busy=false;
  async function verify(pin){
-  if(busy||!/^\d{6,12}$/.test(pin))return false;
+  if(busy||remaining()>0||!/^\d{6,12}$/.test(pin))return false;
   busy=true;
   try{
    const record=JSON.parse(storage.getItem(key)||'null');
    if(!record||! /^[0-9a-f]{32}$/.test(record.salt)||! /^[0-9a-f]{64}$/.test(record.hash))return false;
    const hash=await derive(pin,Uint8Array.from(record.salt.match(/../g),x=>parseInt(x,16)));
    let diff=0;for(let i=0;i<64;i++)diff|=hash.charCodeAt(i)^record.hash.charCodeAt(i);
-   return diff===0;
+   if(diff===0){storage.setItem(attemptKey,'{}');return true;}
+   const count=(Number(attempts().count)||0)+1;
+   storage.setItem(attemptKey,JSON.stringify({count,until:count>=5?Date.now()+Math.min(300000,30000*Math.pow(2,Math.min(count-5,4))):0}));
+   return false;
   }catch{return false;}finally{busy=false;}
  }
- return Object.freeze({configured,setup,verify});
+ return Object.freeze({configured,setup,verify,remaining});
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=createPin;else root.createDominionDiscretionPin=createPin;
 })(typeof globalThis!=='undefined'?globalThis:this);
