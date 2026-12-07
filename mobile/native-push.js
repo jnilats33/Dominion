@@ -3,7 +3,7 @@
   if (!cap?.isNativePlatform() || cap.getPlatform() !== 'android') return;
   const plugin = cap.Plugins.DominionPush;
   async function nativeCallable(app, name, data, check = null, valid = null) {
-    if (!['registerProductionPushDevice','unregisterProductionPushDevice','getProductionPushPreferences','setProductionPushPreference','setProductionReminderDefaults'].includes(name)) throw new Error('Unsupported callable');
+    if (!['registerProductionPushDevice','unregisterProductionPushDevice','getProductionPushPreferences','setProductionPushPreference','setProductionReminderDefaults','setProductionPushDeviceDiscretion'].includes(name)) throw new Error('Unsupported callable');
     const user = app.auth().currentUser;
     if (!user) throw new Error('No session');
     const auth = await user.getIdToken();
@@ -123,8 +123,12 @@
         }
         binding = {app,role,token:result.token,deviceId:prefs.nativePushDeviceId};
         step = 'N4: Native Freigabe';
+        const mode = typeof discretionEnabled === 'function' ? discretionEnabled() : true;
+        await plugin.setDiscretion({enabled:mode});
+        if (!valid()) { await plugin.deactivate(); return; }
         await plugin.confirmRegistration({token: result.token, role});
         if (!valid()) { await plugin.deactivate(); return; }
+        syncDiscretion(typeof discretionEnabled === 'function' ? discretionEnabled() : true).catch(()=>{});
         optedIn = true;
         localStorage.setItem('dominion-native-push-enabled','yes');
         setPushPermissionStatus('Nativer PROD-Push registriert',true);
@@ -138,7 +142,17 @@
       }
     });
   }
-  window.DominionNativePush = {invalidate, register, prepareCallable(app) {
+  function syncDiscretion(enabled) {
+    const epoch=generation, expected=binding;
+    return enqueue(async()=>{
+      if(!expected||epoch!==generation||binding!==expected||currentRole!==expected.role)return;
+      const valid=()=>epoch===generation&&binding===expected&&currentRole===expected.role&&typeof discretionEnabled==='function'&&discretionEnabled()===enabled;
+      if(!valid())return;
+      const reply=await nativeCallable(expected.app,'setProductionPushDeviceDiscretion',{token:expected.token,deviceId:expected.deviceId,enabled},null,valid);
+      if(reply.data?.saved!==true)throw new Error('Device preference not confirmed');
+    });
+  }
+  window.DominionNativePush = {invalidate, register, syncDiscretion, prepareCallable(app) {
     const user = app.auth().currentUser;
     const role = currentRole;
     const valid = () => { try { return role === currentRole && app === roleFirebaseApp() && user === app.auth().currentUser; } catch (_) { return false; } };
