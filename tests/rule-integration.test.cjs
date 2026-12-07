@@ -20,10 +20,10 @@ test('no-op does not create history',()=>{const r=rows(),room={};ctx.recordRuleC
 
 test('missing permission values survive Firebase null removal',()=>{const b=JSON.parse(baseline(rows()));assert.deepEqual(b.permissions,[true,'unset',true,'unset','unset']);assert.ok(b.permissions.every(x=>x!==null));});
 
-function receiptHarness(a){
+function receiptHarness(a,mode=false){
   const storage=new Map(), messages=[];
   let server=[structuredClone(a)], writes=0;
-  const sandbox=vm.createContext({currentRole:'Daisy',appState:{mgmtApplications:[structuredClone(a)]},
+  const sandbox=vm.createContext({discretionEnabled:()=>mode,currentRole:'Daisy',appState:{mgmtApplications:[structuredClone(a)]},
     localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
     location:{hostname:'jnilats33.github.io',pathname:'/Dominion/'},firebaseRoomPathPending:'room',DEFAULT_ROOM_CODE:'room',
     productionRoomLoaded:true,productionSyncConflict:false,testAuthUser:{},testAuthRole:'Daisy',isApplyingRemoteUpdate:false,
@@ -59,3 +59,5 @@ test('already acknowledged decisions do not create another unread badge or write
   await h.sandbox.acknowledgeMgmtDecision('p');
   assert.equal(h.writes,0);
 });
+
+test('protected mode does not acknowledge sensitive rule decisions',async()=>{const a={id:'p',submittedBy:'Daisy',category:'regeln',status:'approved',decidedAt:1};const h=receiptHarness(a,true);assert.equal(h.sandbox.isMgmtDecisionUnread(a),false);await h.sandbox.acknowledgeMgmtDecision('p');assert.equal(h.writes,0);});
