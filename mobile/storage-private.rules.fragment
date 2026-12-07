@@ -1,0 +1,26 @@
+// Insert inside match /b/{bucket}/o alongside existing update rules.
+// isTestUser() is the existing verified UID/custom-claim predicate.
+// Both channels currently share the same two authenticated identities.
+match /private/{channel}/{kind}/{fileId} {
+  function validPath() {
+    return channel in ['test', 'production']
+      && kind in ['attachment', 'profile']
+      && fileId.matches('^[a-zA-Z0-9_-]{16,100}$');
+  }
+  function validType() {
+    return request.resource.contentType in ['image/jpeg','image/png','image/webp']
+      || (kind == 'attachment' && request.resource.contentType in [
+        'application/pdf','application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'text/plain','text/csv']);
+  }
+  allow get: if isTestUser() && validPath();
+  allow create: if isTestUser() && validPath()
+    && request.resource.size > 0
+    && request.resource.size <= 20 * 1024 * 1024
+    && request.resource.metadata.ownerUid == request.auth.uid
+    && validType();
+  allow list, update, delete: if false;
+}
