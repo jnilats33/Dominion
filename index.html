@@ -3469,6 +3469,7 @@
         token:prefs.fcmToken,deviceId:prefs.pushDeviceId
       });
       if (result.data?.registered !== true) throw new Error('Test-Geräteregistrierung nicht bestätigt.');
+      if(currentRole===registrationRole&&testAuthRole===registrationRole)syncServerDiscretion(discretionEnabled()).catch(e=>console.warn('Geräteschutz serverseitig ausstehend',e));
       if (currentRole === registrationRole && testAuthRole === registrationRole && testAuthUser) {
         setPushPermissionStatus('TEST Push registriert',true);
       }
@@ -4535,6 +4536,20 @@
       });
     }
     const discretionControllers=new Map();
+    let serverDiscretionQueue=Promise.resolve();
+    function syncServerDiscretion(enabled){
+      const role=currentRole,prefs=getDevicePrefs();
+      if(!role||!testAuthUser||testAuthRole!==role||!prefs.fcmToken||!prefs.pushDeviceId)return Promise.resolve();
+      serverDiscretionQueue=serverDiscretionQueue.catch(()=>{}).then(async()=>{
+        if(currentRole!==role||testAuthRole!==role||!testAuthUser)return;
+        const latest=getDevicePrefs();
+        if(latest.fcmToken!==prefs.fcmToken||latest.pushDeviceId!==prefs.pushDeviceId)return;
+        const callable=await prepareRoleCallable(roleFirebaseApp());
+        if(currentRole!==role||testAuthRole!==role)return;
+        await callable.httpsCallable('setProductionPushDeviceDiscretion')({token:prefs.fcmToken,deviceId:prefs.pushDeviceId,enabled});
+      });
+      return serverDiscretionQueue;
+    }
     let nativeDiscretionQueue=Promise.resolve(), nativeDiscretionRequested=null;
     function syncNativeDiscretion(enabled){
       const plugin=window.Capacitor?.Plugins?.DominionPush;
@@ -4549,7 +4564,7 @@
       const role=currentRole;
       if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
         storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
-        onChange:()=>{if(currentRole===role){syncNativeDiscretion(discretionEnabled()).catch(()=>showToast('Benachrichtigungsschutz konnte nicht aktualisiert werden.','error'));if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;for(const id of ['shop-name','shop-note']){const field=document.getElementById(id);if(field)field.value='';}refreshAllUI();}}
+        onChange:()=>{if(currentRole===role){syncServerDiscretion(discretionEnabled()).catch(e=>console.warn('Geräteschutz serverseitig ausstehend',e));syncNativeDiscretion(discretionEnabled()).catch(()=>showToast('Benachrichtigungsschutz konnte nicht aktualisiert werden.','error'));if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;for(const id of ['shop-name','shop-note']){const field=document.getElementById(id);if(field)field.value='';}refreshAllUI();}}
       }));
       return discretionControllers.get(role);
     }
