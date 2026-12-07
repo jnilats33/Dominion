@@ -4512,6 +4512,44 @@
         document.getElementById('profile-panel-' + btn.dataset.profileTab).classList.toggle('hidden', !selected);
       });
     }
+    const discretionControllers=new Map();
+    function discretionController(){
+      if(!currentRole||!window.createDominionDiscretionController)return null;
+      const role=currentRole;
+      if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
+        storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
+        onChange:()=>{if(currentRole===role)refreshAllUI();}
+      }));
+      return discretionControllers.get(role);
+    }
+    function discretionEnabled(){return discretionController()?.enabled()??false;}
+    async function toggleDiscretion(){
+      const controller=discretionController(),role=currentRole;
+      if(!controller)return;
+      try{
+        if(!controller.enabled()){await controller.enter();return;}
+        if(!controller.configured()){
+          const pin=prompt('Neue Diskretions-PIN (6–12 Ziffern)');if(pin===null)return;
+          const confirmation=prompt('PIN wiederholen');if(confirmation===null||currentRole!==role)return;
+          await controller.setup(pin,confirmation);
+        }
+        if(controller.remaining()>0){showToast('Bitte warte '+Math.ceil(controller.remaining()/1000)+' Sekunden.','error');return;}
+        const pin=prompt('Diskretions-PIN');if(pin===null||currentRole!==role)return;
+        if(!await controller.exit(pin))showToast('PIN nicht akzeptiert.','error');
+      }catch(e){showToast(e.message,'error');}
+    }
+    function refreshDiscretionButton(){
+      const controller=discretionController();if(!controller)return;
+      let button=document.getElementById('discretion-toggle');
+      if(!button){
+        button=document.createElement('button');button.id='discretion-toggle';button.type='button';
+        button.className='rounded-lg px-3 py-2 text-sm bg-white/10';
+        button.onclick=toggleDiscretion;
+        document.getElementById('header-person-Master')?.parentElement?.append(button);
+      }
+      button.textContent=controller.enabled()?'Ansicht':'◉';
+      button.setAttribute('aria-label',controller.enabled()?'Ansicht wechseln':'Diskretionsmodus aktivieren');
+    }
     function switchTab(tabId) {
       if(tabId !== 'einstellungen') clearDevicePanel();
       if (activeTab === 'profil' && tabId !== 'profil' && !profileCanLeave()) return;
@@ -4579,6 +4617,7 @@
         }
       });
 
+      refreshDiscretionButton();
       processTaskDeadlines();
       badgeRefresh();
       renderDashboard();
