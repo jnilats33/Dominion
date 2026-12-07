@@ -4045,6 +4045,7 @@
 
     function logoutRole() {
       clearDevicePanel();
+      if(discretionToggleBusy){showToast('Bitte Ansichtswechsel abwarten.','error');return;}
       if (roleWriteBusy()) { showToast('Bitte laufende Speicherung abwarten.','error'); return; }
       if (!profileCanLeave()) return;
       stopPresence();
@@ -4576,20 +4577,27 @@
       return discretionControllers.get(role);
     }
     function discretionEnabled(){return discretionController()?.enabled()??false;}
+    let discretionToggleBusy=false;
     async function toggleDiscretion(){
-      const controller=discretionController(),role=currentRole;
-      if(!controller)return;
+      const controller=discretionController(),role=currentRole,epoch=discretionSessionEpoch;
+      if(!controller||discretionToggleBusy)return;
+      const valid=()=>currentRole===role&&discretionSessionEpoch===epoch;
+      discretionToggleBusy=true;
       try{
-        if(!controller.enabled()){await syncNativeDiscretion(true);await controller.enter();return;}
+        if(!controller.enabled()){await syncNativeDiscretion(true);if(valid())await controller.enter();return;}
         if(!controller.configured()){
-          const pin=prompt('Neue Diskretions-PIN (6–12 Ziffern)');if(pin===null)return;
-          const confirmation=prompt('PIN wiederholen');if(confirmation===null||currentRole!==role)return;
+          const pin=prompt('Neue Diskretions-PIN (6–12 Ziffern)');if(pin===null||!valid())return;
+          const confirmation=prompt('PIN wiederholen');if(confirmation===null||!valid())return;
           await controller.setup(pin,confirmation);
+          if(!valid())return;
         }
         if(controller.remaining()>0){showToast('Bitte warte '+Math.ceil(controller.remaining()/1000)+' Sekunden.','error');return;}
-        const pin=prompt('Diskretions-PIN');if(pin===null||currentRole!==role)return;
-        if(!await controller.exit(pin))showToast('PIN nicht akzeptiert.','error');
-      }catch(e){showToast(e.message,'error');}
+        const pin=prompt('Diskretions-PIN');if(pin===null||!valid())return;
+        const accepted=await controller.exit(pin);
+        if(!valid()){await controller.enter();return;}
+        if(!accepted)showToast('PIN nicht akzeptiert.','error');
+      }catch(e){if(valid())showToast(e.message,'error');}
+      finally{discretionToggleBusy=false;if(currentRole)refreshDiscretionButton();}
     }
     function refreshDiscretionButton(){
       const controller=discretionController();if(!controller)return;
