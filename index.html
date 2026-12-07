@@ -4535,12 +4535,21 @@
       });
     }
     const discretionControllers=new Map();
+    let nativeDiscretionQueue=Promise.resolve(), nativeDiscretionRequested=null;
+    function syncNativeDiscretion(enabled){
+      const plugin=window.Capacitor?.Plugins?.DominionPush;
+      if(!plugin?.setDiscretion)return Promise.resolve();
+      if(nativeDiscretionRequested===enabled)return nativeDiscretionQueue;
+      nativeDiscretionRequested=enabled;
+      nativeDiscretionQueue=nativeDiscretionQueue.catch(()=>{}).then(()=>plugin.setDiscretion({enabled})).catch(error=>{nativeDiscretionRequested=null;console.warn('Native Ansicht nicht gespeichert',error);throw error;});
+      return nativeDiscretionQueue;
+    }
     function discretionController(){
       if(!currentRole||!window.createDominionDiscretionController)return null;
       const role=currentRole;
       if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
         storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
-        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;for(const id of ['shop-name','shop-note']){const field=document.getElementById(id);if(field)field.value='';}refreshAllUI();}}
+        onChange:()=>{if(currentRole===role){syncNativeDiscretion(discretionEnabled()).catch(()=>showToast('Benachrichtigungsschutz konnte nicht aktualisiert werden.','error'));if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;for(const id of ['shop-name','shop-note']){const field=document.getElementById(id);if(field)field.value='';}refreshAllUI();}}
       }));
       return discretionControllers.get(role);
     }
@@ -4549,7 +4558,7 @@
       const controller=discretionController(),role=currentRole;
       if(!controller)return;
       try{
-        if(!controller.enabled()){await controller.enter();return;}
+        if(!controller.enabled()){await syncNativeDiscretion(true);await controller.enter();return;}
         if(!controller.configured()){
           const pin=prompt('Neue Diskretions-PIN (6–12 Ziffern)');if(pin===null)return;
           const confirmation=prompt('PIN wiederholen');if(confirmation===null||currentRole!==role)return;
@@ -4562,6 +4571,7 @@
     }
     function refreshDiscretionButton(){
       const controller=discretionController();if(!controller)return;
+      syncNativeDiscretion(controller.enabled()).catch(()=>{});
       let button=document.getElementById('discretion-toggle');
       if(!button){
         button=document.createElement('button');button.id='discretion-toggle';button.type='button';
