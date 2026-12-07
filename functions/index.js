@@ -442,6 +442,10 @@ function applyExpiredTaskPenalties(room,now,activeSince){
 exports.sendProductionReminders = onSchedule({schedule:'every 1 minutes',timeZone:'Europe/Berlin',region:REGION,maxInstances:1,retryCount:0},async()=>{
   const db=getDatabase(),now=Date.now();
   const roomRef=db.ref('rooms/'+ROOM), ledger=db.ref('reminderDispatch/'+ROOM);
+  const activation=(await db.ref('deadlineProcessing/'+ROOM+'/activeSince').get()).val();
+  if(Number.isSafeInteger(activation)&&activation>0&&activation<=now){
+    await roomRef.transaction(current=>applyExpiredTaskPenalties(current,now,activation));
+  }
   const room=(await roomRef.get()).val()||{};
   for(const candidate of reminderCandidates(room,now,true)){
     logger.info('production_reminder_candidate',{id:candidate.id,kind:candidate.kind,recipient:candidate.recipient,due:candidate.due});
