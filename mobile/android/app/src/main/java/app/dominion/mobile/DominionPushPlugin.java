@@ -28,6 +28,15 @@ public class DominionPushPlugin extends Plugin {
             call.resolve(result);
         });
     }
+    @PluginMethod public synchronized void setDiscretion(PluginCall call) {
+        Boolean enabled = call.getBoolean("enabled");
+        if (enabled == null) { call.reject("Missing discretion mode"); return; }
+        boolean saved = getContext().getSharedPreferences(DominionMessagingService.PREFS, 0)
+            .edit().putBoolean("discretion", enabled).commit();
+        if (enabled) getContext().getSystemService(android.app.NotificationManager.class).cancelAll();
+        if (!saved) { call.reject("Discretion mode not saved"); return; }
+        call.resolve();
+    }
     @PluginMethod public synchronized void deactivate(PluginCall call) {
         generation.incrementAndGet();
         getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putBoolean("registered", false).commit();
