@@ -4392,6 +4392,15 @@
         for(const meta of state.images){
           const row=document.createElement('div');row.className='flex flex-wrap gap-2 items-center rounded-lg bg-slate-800 p-2';
           const label=document.createElement('span');label.className='flex-1 text-xs break-all';label.textContent=new Date(meta.createdAt).toLocaleString('de-DE')+(state.activeId===meta.id?' · Aktiv':'');row.append(label);
+          const preview=document.createElement('img');preview.alt='Profilbild';preview.className='w-14 h-14 rounded-lg object-cover bg-slate-700';row.prepend(preview);
+          preview.src=avatarGraphic('n0');
+          (async()=>{try{
+            const adapter=await privateFileSession(),blob=await adapter.download(meta);
+            if(!valid()||!preview.isConnected)return;
+            const reader=new FileReader();
+            reader.onload=()=>{if(valid()&&preview.isConnected)preview.src=String(reader.result);};
+            reader.readAsDataURL(blob);
+          }catch(error){console.warn('Profilbildvorschau nicht verfügbar',error);}})();
           for(const [caption,action] of [['Auswählen',()=>store.select(meta.id)],[meta.discreet===false?'Neutral':'Sensibel',()=>store.classify(meta.id,meta.discreet===false)],['Entfernen',()=>confirm('Bild aus Sammlung entfernen?')?store.remove(meta.id):Promise.resolve()]]){
             const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='text-xs rounded bg-white/10 p-2';
             b.onclick=async()=>{if(!valid()||root.dataset.busy==='1')return;root.dataset.busy='1';try{await action();if(valid()){renderHeaderAvatars();await renderProfileImageCollection();}}catch(e){if(valid())showToast(e.message,'error');}finally{delete root.dataset.busy;}};
