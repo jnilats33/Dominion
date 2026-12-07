@@ -4826,7 +4826,7 @@
       const prefs = getDashboardVisibility();
       for (const entry of DASHBOARD_VISIBLE_SECTIONS) {
         const el = document.getElementById('dashboard-section-' + entry.id);
-        if (el) el.classList.toggle('hidden', prefs[entry.id] === false || (entry.id === 'rewards' && currentRole === 'Daisy' && !hasPermission('rewards', 'visible')));
+        if (el) el.classList.toggle('hidden', prefs[entry.id] === false || (discretionEnabled()&&['rewards','activity'].includes(entry.id)) || (entry.id === 'rewards' && currentRole === 'Daisy' && !hasPermission('rewards', 'visible')));
       }
     }
     const DASHBOARD_ORDER_KEY = 'dominion_prod_dashboard_order_v1';
@@ -4953,7 +4953,7 @@
         const category = tile.getAttribute('data-dashboard-permission');
         const permitted = currentRole === 'Master' || hasPermission(category, 'visible');
         const metric = tile.getAttribute('data-dashboard-metric') || category;
-        tile.classList.toggle('hidden', !permitted || getDashboardMetricVisibility()[metric] === false);
+        tile.classList.toggle('hidden', !permitted || (discretionEnabled()&&!['kalender','einkauf','aufgaben'].includes(category)) || getDashboardMetricVisibility()[metric] === false);
       });
     }
 
@@ -5012,6 +5012,7 @@
       }
     }
 
+    function dashboardEntryVisible(item){return !!item&&(!discretionEnabled()||item.discreet===false);}
     function renderDashboard() {
       updateDashboardMetricPermissions();
       updateDashboardVisibilityUI();
@@ -5026,10 +5027,10 @@
         weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
       });
 
-      document.getElementById('stat-kalender').textContent = appState.kalender.length;
-      document.getElementById('stat-einkauf').textContent = appState.einkauf.filter(i => !i.done).length;
+      document.getElementById('stat-kalender').textContent = appState.kalender.filter(dashboardEntryVisible).length;
+      document.getElementById('stat-einkauf').textContent = appState.einkauf.filter(i => !i.done && dashboardEntryVisible(i)).length;
       document.getElementById('stat-strafbuch').textContent = appState.strafbuch.filter(i => !i.resolved).length;
-      document.getElementById('stat-aufgaben').textContent = (appState.mgmt.aufgaben || []).filter(i => !['done','rejected'].includes(i.status)).length;
+      document.getElementById('stat-aufgaben').textContent = (appState.mgmt.aufgaben || []).filter(i => dashboardEntryVisible(i)&&!['done','rejected'].includes(i.status)).length;
       document.getElementById('stat-toys').textContent = (appState.mgmt.toys || []).length;
       document.getElementById('stat-kleidung').textContent = (appState.mgmt.kleidung || []).length;
       document.getElementById('stat-regeln').textContent = (appState.mgmt.regeln || []).length;
@@ -5090,6 +5091,7 @@
       const selectedActors = getActivityStreamRoleFilter();
       updateActivityStreamRoleButtons(selectedActors);
       const visibleFeed = rawFeed.filter(item =>
+        !discretionEnabled() &&
         (currentRole !== 'Daisy' || isActivityVisibleForDaisy(item)) &&
         isActivityStreamEventEnabled(item) &&
         (item.actorRole !== 'Master' && item.actorRole !== 'Daisy' || selectedActors[item.actorRole]));
@@ -5153,11 +5155,13 @@
       select.value = filter;
       const now = Date.now(), entries = [];
       if (currentRole === 'Master' || hasPermission('kalender','visible')) for (const ev of appState.kalender || []) {
+        if(!dashboardEntryVisible(ev))continue;
         const role = getEventOwnerRole(ev);
         const when = new Date(ev.date + 'T' + (ev.time || '00:00')).getTime();
         if (Number.isFinite(when) && (when >= now || !calendarHasEnded(ev)) && (filter === 'both' || filter === role)) entries.push({type:'kalender', title:ev.title, role, when:Math.max(when,now)});
       }
       if (currentRole === 'Master' || hasPermission('aufgaben','visible')) for (const task of appState.mgmt.aufgaben || []) {
+        if(!dashboardEntryVisible(task))continue;
         const role = task.assignee || 'Master';
         const when = new Date(task.deadline || '').getTime();
         if (Number.isFinite(when) && when >= now && !['done','rejected','review'].includes(taskStatus(task)) && (filter === 'both' || filter === role)) entries.push({type:'aufgaben', title:task.title, role, when});
@@ -5175,10 +5179,10 @@
       const tasksAllowed = currentRole === 'Master' || hasPermission('aufgaben', 'visible');
       const entries = [];
       if (eventsAllowed) for (const ev of appState.kalender || []) {
-        if (calendarCoversDate(ev, localDate)) entries.push({ type: 'event', title: ev.title, time: ev.time || '00:00', role: getEventOwnerRole(ev), status: '' });
+        if (dashboardEntryVisible(ev)&&calendarCoversDate(ev, localDate)) entries.push({ type: 'event', title: ev.title, time: ev.time || '00:00', role: getEventOwnerRole(ev), status: '' });
       }
       if (tasksAllowed) for (const task of (appState.mgmt?.aufgaben || [])) {
-        if (task.deadline && task.deadline.slice(0, 10) === localDate) entries.push({ type: 'task', title: task.title, time: task.deadline.slice(11, 16) || '00:00', role: task.assignee || 'Master', status: taskStatus(task) });
+        if (dashboardEntryVisible(task)&&task.deadline && task.deadline.slice(0, 10) === localDate) entries.push({ type: 'task', title: task.title, time: task.deadline.slice(11, 16) || '00:00', role: task.assignee || 'Master', status: taskStatus(task) });
       }
       entries.sort((a,b) => a.time.localeCompare(b.time) || (a.type === 'event' ? -1 : 1));
       document.getElementById('dash-today-count').textContent = entries.length + (entries.length === 1 ? ' Eintrag' : ' Einträge');
@@ -7082,6 +7086,7 @@
       showToast('Punktevergabe aktualisiert.');
     }
     function renderDashboardRewards() {
+      if(discretionEnabled()){document.getElementById('dashboard-reward-balance').textContent='';document.getElementById('dashboard-reward-hint').textContent='';return;}
       const bal = rewardBalance();
       document.getElementById('dashboard-reward-balance').textContent = (bal > 0 ? '+' : '') + bal;
       const candidates = (appState.mgmt[bal >= 0 ? 'belohnungen' : 'strafen'] || []).filter(x => rewardAmount(x.rewardPoints) > 0 && rewardAmount(x.rewardPoints) <= Math.abs(bal)).sort((a,b) => rewardAmount(b.rewardPoints) - rewardAmount(a.rewardPoints));
