@@ -761,6 +761,14 @@
             <button type="button" onclick="openDominionIdeas('aufgaben')" class="w-full text-left text-xs px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 hover:bg-amber-500/20">💡 Ideen für Aufgaben ansehen</button>
             <input id="task-title" placeholder="Neue Aufgabe" class="w-full px-3 py-2.5"/>
             <textarea id="task-desc" placeholder="Beschreibung (optional)" class="w-full px-3 py-2.5"></textarea>
+            <section id="task-attachments-panel" class="hidden space-y-2">
+              <h4 class="text-sm font-semibold">📎 Anhänge</h4>
+              <div id="task-attachments-list" class="space-y-2"></div>
+              <label class="block border border-dashed border-slate-600 rounded-lg p-3 text-center cursor-pointer">＋ Dateien hinzufügen
+                <input id="task-attachment-input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.xls,.xlsx,.txt,.csv" class="hidden" onchange="selectTaskAttachments(this)">
+                <span class="block text-xs text-slate-400">Maximal 20 MB je Datei</span>
+              </label>
+            </section>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-xs text-slate-300">Für wen?
                 <select id="task-assignee" onchange="updateTaskForm()" class="w-full mt-1 px-2 py-2"><option value="Daisy">Daisy</option><option value="Master">Master</option></select>
@@ -6155,6 +6163,32 @@
       document.getElementById('task-kind-wrap').classList.toggle('hidden', assignee !== 'Daisy');
       document.getElementById('task-points-fields').classList.toggle('hidden', assignee !== 'Daisy' || kind.value !== 'reward');
     }
+    let taskAttachmentDraft=[], taskAttachmentGeneration=0;
+    function loadTaskAttachments(task){
+      taskAttachmentGeneration++;
+      taskAttachmentDraft=Object.values(task?.attachments||{}).filter(Boolean).map(meta=>({...meta}));
+      document.getElementById('task-attachments-panel').classList.toggle('hidden',!window.createDominionPrivateFiles);
+      document.getElementById('task-attachment-input').value='';
+      renderTaskAttachmentDraft();
+    }
+    function renderTaskAttachmentDraft(){
+      const root=document.getElementById('task-attachments-list');root.replaceChildren();
+      for(const meta of taskAttachmentDraft){
+        const row=document.createElement('div');row.className='flex flex-wrap items-center gap-2 rounded-lg bg-slate-800 p-2';
+        const label=document.createElement('span');label.className='flex-1 min-w-0 break-all text-sm';label.textContent=meta.name+' · '+Math.ceil(meta.size/1024)+' KB';row.append(label);
+        for(const [caption,action] of [[meta.discreet===false?'👁':'◉',()=>{meta.discreet=meta.discreet===false;renderTaskAttachmentDraft();}],['✕',()=>{taskAttachmentDraft=taskAttachmentDraft.filter(x=>x!==meta);renderTaskAttachmentDraft();}]]){
+          const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='p-2';b.onclick=action;row.append(b);
+        }
+        root.append(row);
+      }
+    }
+    function selectTaskAttachments(input){
+      for(const file of Array.from(input.files||[])){
+        try{const meta=window.DominionFilePolicy.validate(file,'attachment');taskAttachmentDraft.push({...meta,file,discreet:true});}
+        catch(error){showToast(error.message,'error');}
+      }
+      input.value='';renderTaskAttachmentDraft();
+    }
     function openTaskDialog() {
       if (currentRole !== 'Master' && !hasPermission('aufgaben', 'add')) return;
       resetTaskForm();
@@ -6171,6 +6205,7 @@
     }
     function resetTaskForm() {
       editingTaskId = null;
+      loadTaskAttachments(null);
       ['task-title', 'task-desc', 'task-deadline'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('task-assignee').value = 'Daisy';
       renderReminderEditor('task');
@@ -6293,6 +6328,7 @@
       const t = appState.mgmt.aufgaben.find(t => t.id === id);
       if (!t || t.status !== 'open' || !canChangeEntry('aufgaben','edit',t)) return;
       editingTaskId = id;
+      loadTaskAttachments(t);
       document.getElementById('task-title').value = t.title;
       document.getElementById('task-desc').value = t.desc || '';
       document.getElementById('task-assignee').value = t.assignee;
