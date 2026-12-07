@@ -4184,6 +4184,7 @@
       return items.filter(x => !seen.has(String(x.id))).map(x => String(x.id));
     }
     function badgeEnter(tab) {
+      badgeDeferredTab=null;
       const ids = badgeNewIds(tab);
       menuNewHighlights[tab] = new Set(ids);
       badgeSave(tab, [...(badgeSeen(tab)||[]),...badgeItems(tab).map(x => String(x.id))]);
@@ -4238,16 +4239,21 @@
       badge.textContent = total > 99 ? '99+' : String(total);
       badge.classList.toggle('hidden', total === 0);
     }
+    let badgeLastDiscretion=null, badgeDeferredTab=null;
     function badgeRefresh() {
       if (!currentRole) return;
       updateMgmtNavigationBadges();
+      const mode=discretionEnabled(),modeChanged=badgeLastDiscretion!==mode;
+      badgeLastDiscretion=mode;
+      if (modeChanged) badgeDeferredTab=activeTab;
+      if (modeChanged) menuNewHighlights={chat:new Set(),kalender:new Set(),aufgaben:new Set()};
       if (menuLastRole !== currentRole) {
         menuLastRole = currentRole;
         menuNewHighlights = {chat:new Set(), kalender:new Set(), aufgaben:new Set()};
       }
       for (const tab of ['chat','kalender','aufgaben']) {
         let ids = badgeNewIds(tab);
-        if (activeTab === tab && ids.length) {
+        if (activeTab === tab && ids.length && !modeChanged && badgeDeferredTab!==tab) {
           for (const id of ids) menuNewHighlights[tab].add(id);
           badgeSave(tab, [...(badgeSeen(tab)||[]),...badgeItems(tab).map(x => String(x.id))]);
           ids = [];
@@ -5174,7 +5180,7 @@
           const badgeColor = isMasterActor
             ? 'bg-[#c9973e]/15 text-[#e5b55c] border-[#c9973e]/30'
             : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-          const liveActorName = getDisplayName(item.actorRole) || item.actorName;
+          const liveActorName = discretionEnabled() ? (['Master','Daisy'].includes(item.actorRole)?neutralRoleName(item.actorRole):'Person') : (getDisplayName(item.actorRole) || item.actorName);
 
           return `
             <div class="p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-slate-800 flex flex-col items-stretch lg:flex-row lg:items-center justify-between gap-3 transition">
