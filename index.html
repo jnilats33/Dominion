@@ -4518,7 +4518,7 @@
       const role=currentRole;
       if(!discretionControllers.has(role))discretionControllers.set(role,window.createDominionDiscretionController({
         storage:localStorage,role,policy:window.DominionDiscretion,pinFactory:window.createDominionDiscretionPin,
-        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();refreshAllUI();}}
+        onChange:()=>{if(currentRole===role){if(!document.getElementById('task-dialog')?.classList.contains('hidden'))closeTaskDialog();document.getElementById('task-closure-dialog')?.remove();document.getElementById('cal-dialog')?.classList.add('hidden');calendarEditingId=null;refreshAllUI();}}
       }));
       return discretionControllers.get(role);
     }
@@ -5561,6 +5561,7 @@
       if (target.animate) target.animate([{outline:'2px solid #e5b55c',backgroundColor:'#c9973e33'},{outline:'2px solid transparent',backgroundColor:'transparent'}],{duration:2200});
     }
 
+    document.addEventListener('click',event=>{const b=event.target.closest?.('[data-calendar-discretion]');if(!b||discretionEnabled())return;const ev=appState.kalender.find(e=>e.id===b.dataset.calendarDiscretion);if(!ev||!canChangeEntry('kalender','edit',ev))return;ev.discreet=ev.discreet===false;persistState();refreshAllUI();});
     function renderKalender() {
       const canAdd = hasPermission('kalender', 'add');
       const canDelete = hasPermission('kalender', 'delete');
@@ -5599,13 +5600,14 @@
 
       // Filter events according to role toggle
       const roleFilteredEvents = appState.kalender.filter(ev => {
+        if(discretionEnabled()&&ev.discreet!==false)return false;
         if (calFilterRole === 'all') return true;
         return getEventOwnerRole(ev) === calFilterRole;
       });
 
       const localToday = new Date();
       const today = `${localToday.getFullYear()}-${String(localToday.getMonth()+1).padStart(2,'0')}-${String(localToday.getDate()).padStart(2,'0')}`;
-      const calendarTasks = (currentRole === 'Master' || hasPermission('aufgaben','visible')) ? (appState.mgmt.aufgaben || []).filter(t => t.deadline && Number.isFinite(Date.parse(t.deadline)) && !['done','rejected'].includes(taskStatus(t)) && (calFilterRole === 'all' || t.assignee === calFilterRole)) : [];
+      const calendarTasks = (currentRole === 'Master' || hasPermission('aufgaben','visible')) ? (appState.mgmt.aufgaben || []).filter(t => (!discretionEnabled()||t.discreet===false) && t.deadline && Number.isFinite(Date.parse(t.deadline)) && !['done','rejected'].includes(taskStatus(t)) && (calFilterRole === 'all' || t.assignee === calFilterRole)) : [];
       // Render Visual Month Grid
       const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
       const monthLabelEl = document.getElementById('cal-month-label');
@@ -5694,10 +5696,11 @@
                 </span>
                 <span class="font-semibold text-sm text-white">${escapeHtml(ev.title)}${reminderBadge(ev)}${badgeMark("kalender",ev.id)}</span>${ev.location ? `<div class="text-xs text-slate-300 break-words">📍 ${escapeHtml(ev.location)}</div>` : ""}${ev.notes ? `<div class="text-xs text-slate-400 whitespace-pre-wrap break-words">${escapeHtml(ev.notes)}</div>` : ""}
               </div>
-              <div class="text-xs text-slate-400 mt-1">📅 ${calendarRangeLabel(ev)}</div>${ownerRole === 'Daisy' && ((ev.pointsPlus != null ? Number(ev.pointsPlus) : Math.max(0, Number(ev.points || 0))) || (ev.pointsMinus != null ? Number(ev.pointsMinus) : Math.max(0,-Number(ev.points || 0)))) ? `<div class="text-xs mt-1 ${ev.confirmed ? 'text-emerald-300' : 'text-amber-300'}">${ev.confirmed ? ('✓ ' + (ev.confirmOutcome === 'unfulfilled' ? 'Nicht erfüllt' : 'Erfüllt')) : '⏳ Vorgemerkt'}: +${ev.pointsPlus != null ? ev.pointsPlus : Math.max(0,Number(ev.points || 0))} / −${ev.pointsMinus != null ? ev.pointsMinus : Math.max(0,-Number(ev.points || 0))} Punkte</div>` : ''}
+              <div class="text-xs text-slate-400 mt-1">📅 ${calendarRangeLabel(ev)}</div>${!discretionEnabled() && ownerRole === 'Daisy' && ((ev.pointsPlus != null ? Number(ev.pointsPlus) : Math.max(0, Number(ev.points || 0))) || (ev.pointsMinus != null ? Number(ev.pointsMinus) : Math.max(0,-Number(ev.points || 0)))) ? `<div class="text-xs mt-1 ${ev.confirmed ? 'text-emerald-300' : 'text-amber-300'}">${ev.confirmed ? ('✓ ' + (ev.confirmOutcome === 'unfulfilled' ? 'Nicht erfüllt' : 'Erfüllt')) : '⏳ Vorgemerkt'}: +${ev.pointsPlus != null ? ev.pointsPlus : Math.max(0,Number(ev.points || 0))} / −${ev.pointsMinus != null ? ev.pointsMinus : Math.max(0,-Number(ev.points || 0))} Punkte</div>` : ''}
             </div>
             <div class="flex flex-wrap gap-1.5 w-full sm:w-auto sm:justify-end min-w-0">
               ${currentRole === 'Master' && ownerRole === 'Daisy' && !ev.confirmed && ((ev.pointsPlus != null ? Number(ev.pointsPlus) : Math.max(0,Number(ev.points || 0))) > 0 || (ev.pointsMinus != null ? Number(ev.pointsMinus) : Math.max(0,-Number(ev.points || 0))) > 0) ? `<button onclick="confirmCalendarEvent('${ev.id}','fulfilled')" class="p-2 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs" title="Termin erfüllt">✓ Erfüllt</button><button onclick="confirmCalendarEvent('${ev.id}','unfulfilled')" class="p-2 rounded-lg bg-rose-500/15 text-rose-300 text-xs" title="Termin nicht erfüllt">✕ Nicht erfüllt</button>` : ''}
+              ${!discretionEnabled()&&window.DominionDiscretion&&canChangeEntry('kalender','edit',ev)?`<button type="button" class="p-2 rounded-lg bg-white/10" data-calendar-discretion="${escapeHtml(ev.id)}" title="Diskretionskennzeichnung ändern">${ev.discreet===false?'👁':'◉'}</button>`:''}
               ${canChangeEntry('kalender','edit',ev) ? `<button onclick="editCalendarEvent('${ev.id}')" class="p-2 rounded-lg bg-slate-700/50 text-slate-200 text-xs" title="Termin bearbeiten">✎</button>` : ''}
               ${canChangeEntry('kalender','delete',ev) ? `<button onclick="deleteCalendarEvent('${ev.id}')" class="p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 text-xs transition">🗑️</button>` : ''}
             </div>
@@ -5806,7 +5809,7 @@
         return other && span[0]<other[1] && other[0]<span[1];
       });
       if(!conflicts.length) return true;
-      calendarConflictMessage('Terminkonflikt – dieser Zeitraum ist bereits belegt.\n'+conflicts.map(e=>getDisplayName(getEventOwnerRole(e))+': '+e.title+' · '+formatDateDE(e.date)+' '+(e.time||'')+' – '+formatDateDE(e.endDate||e.date)+' '+(e.endTime||'Tagesende')).join('\n')+'\nBitte Start- oder Endzeit anpassen.');
+      calendarConflictMessage('Terminkonflikt – dieser Zeitraum ist bereits belegt.\n'+conflicts.map(e=>discretionEnabled()&&e.discreet!==false?'Zeitraum belegt':getDisplayName(getEventOwnerRole(e))+': '+e.title+' · '+formatDateDE(e.date)+' '+(e.time||'')+' – '+formatDateDE(e.endDate||e.date)+' '+(e.endTime||'Tagesende')).join('\n')+'\nBitte Start- oder Endzeit anpassen.');
       return false;
     }
     function refreshCalendarConflictWarning() {
@@ -5881,6 +5884,7 @@
       if(ruleMovePending || calendarWritePending || !testAuthUser || testAuthRole!==currentRole || !firebaseDbRef || !productionRoomLoaded || productionSyncConflict || pendingCollectionWrites.size || isApplyingRemoteUpdate || recoveryPending || taskClosurePending || taskCreationPending || deadlineTransactionPending || mgmtDecisionPending || !isProductionClient() || firebaseRoomPathPending!==DEFAULT_ROOM_CODE) {
         calendarConflictMessage('Speichern derzeit nicht möglich. Bitte Live-Synchronisation prüfen.'); return false;
       }
+      const neutral=discretionEnabled();
       const role=currentRole, room=firebaseDbRef, timestamp=Date.now(), actorName=getDisplayName(role);
       const groupId='calgroup-'+timestamp+'-'+Math.random().toString(36).slice(2,9);
       const owners=data.owner==='both'?['Master','Daisy']:[data.owner];
@@ -5894,7 +5898,7 @@
         await room.once('value');
         if(room!==firebaseDbRef || role!==currentRole || productionSyncConflict) throw Error('Synchronisationszustand geändert.');
         const committed=await new Promise((resolve,reject)=>room.transaction(current=>{
-          if(!current || room!==firebaseDbRef || role!==currentRole) return;
+          if(!current || room!==firebaseDbRef || role!==currentRole || neutral!==discretionEnabled()) return;
           const next=sanitizeForFirebase(current), events=next.kalender||[], perm=next.permissions?.kalender;
           if(!Array.isArray(events) || !Array.isArray(next.activityFeed||[])) return;
           const allowed=e=>!e.masterLocked&&(role==='Master'||(perm?.visible&&(typeof perm[e.createdBy===role?'editOwn':'editOthers']==='boolean'?perm[e.createdBy===role?'editOwn':'editOthers']:perm.edit)));
@@ -5902,16 +5906,16 @@
           if(original){
             targets=pair?events.filter(e=>e.groupId===original.groupId):events.filter(e=>e.id===original.id);
             if(!targets.length||!sameRemoteValue(targets,expected)){reason='Termin wurde inzwischen geändert. Bitte Dialog neu öffnen.';return;}
-            if(!targets.every(allowed)){reason='Keine Bearbeitungsberechtigung für alle ausgewählten Termine.';return;}
+            if(!targets.every(e=>allowed(e)&&(!neutral||e.discreet===false))){reason='Keine Bearbeitungsberechtigung für alle ausgewählten Termine.';return;}
           }else if(role!=='Master'&&(!perm?.visible||!perm.add)){reason='Keine Berechtigung zum Anlegen.';return;}
           const roles=original?targets.map(getEventOwnerRole):owners;
           const span=calendarInterval(data);
           const conflicts=span?events.filter(e=>!targets.some(t=>t.id===e.id)&&roles.includes(getEventOwnerRole(e))&&(()=>{const x=calendarInterval(e);return x&&span[0]<x[1]&&x[0]<span[1];})()):[];
-          if(conflicts.length){reason='Terminkonflikt auf dem Server: '+conflicts.map(e=>e.title+' · '+e.date+' '+(e.time||'')+' – '+(e.endTime||'Tagesende')).join('; ');return;}
+          if(conflicts.length){reason='Terminkonflikt auf dem Server: '+conflicts.map(e=>neutral&&e.discreet!==false?'Zeitraum belegt':e.title+' · '+e.date+' '+(e.time||'')+' – '+(e.endTime||'Tagesende')).join('; ');return;}
           if(original){
-            targets.forEach(x=>{Object.assign(x,{title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,lastEditedBy:role});if(x.owner==='Daisy'&&role==='Master'&&!x.confirmed&&x.id===original.id){x.pointsPlus=data.pointsPlus;x.pointsMinus=data.pointsMinus;delete x.points;}});
+            targets.forEach(x=>{Object.assign(x,{title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,lastEditedBy:role});if(!neutral&&x.owner==='Daisy'&&role==='Master'&&!x.confirmed&&x.id===original.id){x.pointsPlus=data.pointsPlus;x.pointsMinus=data.pointsMinus;delete x.points;}});
           }else{
-            targets=owners.map((owner,i)=>({id:ids[i],title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,owner,createdBy:role,groupId:owners.length===2?groupId:null,pointsPlus:owner==='Daisy'&&role==='Master'?data.pointsPlus:0,pointsMinus:owner==='Daisy'&&role==='Master'?data.pointsMinus:0,confirmed:false}));
+            targets=owners.map((owner,i)=>({id:ids[i],title:data.title,date:data.date,time:data.time,endDate:data.endDate,endTime:data.endTime,reminderMinutes:data.reminderMinutes,reminders:data.reminders,location:data.location,notes:data.notes,owner,createdBy:role,discreet:!neutral,groupId:owners.length===2?groupId:null,pointsPlus:!neutral&&owner==='Daisy'&&role==='Master'?data.pointsPlus:0,pointsMinus:!neutral&&owner==='Daisy'&&role==='Master'?data.pointsMinus:0,confirmed:false}));
             events.push(...targets);
           }
           next.kalender=events;
@@ -5932,7 +5936,7 @@
     }
     function editCalendarEvent(id) {
       const ev = appState.kalender.find(x => x.id === id);
-      if (!ev || !canChangeEntry('kalender','edit',ev)) return;
+      if (!ev || (discretionEnabled()&&ev.discreet!==false) || !canChangeEntry('kalender','edit',ev)) return;
       calendarConflictMessage('');
       calendarEditingId = id;
       document.getElementById('cal-title').value = ev.title;
@@ -5960,7 +5964,7 @@
     }
     function updateCalendarPointsVisibility() {
       const owner = document.getElementById('cal-owner').value;
-      const canAward = currentRole === 'Master' && (owner === 'Daisy' || owner === 'both');
+      const canAward = !discretionEnabled() && currentRole === 'Master' && (owner === 'Daisy' || owner === 'both');
       document.getElementById('cal-points-section').classList.toggle('hidden', !canAward);
       const ev = calendarEditingId && appState.kalender.find(x => x.id === calendarEditingId);
       document.getElementById('cal-points-plus').disabled = !canAward || !!(ev && ev.confirmed);
@@ -6010,27 +6014,27 @@
     function confirmCalendarEvent(id, outcome) {
       if (currentRole !== 'Master' || !['fulfilled','unfulfilled'].includes(outcome)) return;
       const ev = appState.kalender.find(x => x.id === id);
-      if (!ev || ev.owner !== 'Daisy' || ev.confirmed) return;
+      if (!ev || (discretionEnabled()&&ev.discreet!==false) || ev.owner !== 'Daisy' || ev.confirmed) return;
       if (!calendarHasEnded(ev)) { showToast('Der Termin ist noch nicht beendet.', 'error'); return; }
       const plus = ev.pointsPlus != null ? Number(ev.pointsPlus) : Math.max(0, Number(ev.points || 0));
       const minus = ev.pointsMinus != null ? Number(ev.pointsMinus) : Math.max(0, -Number(ev.points || 0));
       const amount = outcome === 'fulfilled' ? plus : -minus;
       const label = outcome === 'fulfilled' ? 'Erfüllt' : 'Nicht erfüllt';
-      if (!confirm('Termin als „' + label + '“ bestätigen? ' + (amount ? (amount > 0 ? '+' : '') + amount + ' Punkte für Daisy.' : 'Keine Punktebuchung.'))) return;
+      if (!confirm('Termin als „' + label + '“ bestätigen? ' + (discretionEnabled()?'':amount ? (amount > 0 ? '+' : '') + amount + ' Punkte für Daisy.' : 'Keine Punktebuchung.'))) return;
       const key = 'calendar-confirm-' + ev.id;
       if (amount && !bookReward(key, amount, 'Kalender (' + label + '): ' + ev.title)) { showToast('Buchung bereits vorhanden oder entfernt.', 'error'); return; }
       ev.confirmed = true;
       ev.confirmOutcome = outcome;
-      persistState(); refreshAllUI(); showToast(amount ? 'Termin bestätigt. Punkte gebucht.' : 'Termin ohne Punkte bestätigt.');
+      persistState(); refreshAllUI(); showToast(discretionEnabled()?'Termin bestätigt.':amount ? 'Termin bestätigt. Punkte gebucht.' : 'Termin ohne Punkte bestätigt.');
     }
     function deleteCalendarEvent(id) {
       const ev = appState.kalender.find(e => e.id === id);
       if (!canChangeEntry('kalender','delete',ev)) return;
-      if (!ev) return;
-      const pair = !!ev.groupId && confirm('Auch den verknüpften Termin löschen?\nOK = beide, Abbrechen = nur diesen Termin');
+      if (!ev || (discretionEnabled()&&ev.discreet!==false)) return;
+      const pair = !!ev.groupId && (!discretionEnabled()||appState.kalender.filter(e=>e.groupId===ev.groupId).every(e=>e.discreet===false)) && confirm('Auch den verknüpften Termin löschen?\nOK = beide, Abbrechen = nur diesen Termin');
       const ids = appState.kalender.filter(e => e.id === id || pair && e.groupId === ev.groupId).map(e => e.id);
       if (!appState.kalender.filter(e => ids.includes(e.id)).every(e => canChangeEntry('kalender','delete',e))) { showToast('Keine Löschberechtigung für alle Termine.', 'error'); return; }
-      if (!confirm('Wirklich ' + ids.length + ' Termin(e) löschen? Bereits gebuchte Punkte bleiben in der Historie.')) return;
+      if (!confirm('Wirklich ' + ids.length + ' Termin(e) löschen?'+(discretionEnabled()?'':' Bereits gebuchte Punkte bleiben in der Historie.'))) return;
       appState.kalender = appState.kalender.filter(e => !ids.includes(e.id));
       logActivity('hat Termin gelöscht: „' + ev.title + '“', 'kalender');
       persistState(); refreshAllUI();
