@@ -6562,9 +6562,10 @@
 
     let taskClosurePending = false;
     function openTaskClosure(id) {
-      if (discretionEnabled() || currentRole !== 'Master' || taskClosurePending) return;
+      if (currentRole !== 'Master' || taskClosurePending) return;
       const task = appState.mgmt.aufgaben.find(t => t.id === id);
-      if (!task) return;
+      const neutral = discretionEnabled();
+      if (!task || (neutral && task.discreet!==false)) return;
       document.getElementById('task-closure-dialog')?.remove();
       const dialog = document.createElement('div');
       dialog.id = 'task-closure-dialog';
@@ -6590,13 +6591,13 @@
       dialog.querySelector('input[value="extend"]').disabled = !extendAllowed;
       const dateInput = dialog.querySelector('input[type="datetime-local"]');
       const choice = () => dialog.querySelector('input[name="task-closure"]:checked')?.value;
-      const summary = () => { dialog.querySelector('[data-extend-date]').hidden = choice() !== 'extend'; dialog.querySelector('[data-summary]').textContent = ({done:'Belohnungspunkte werden gebucht. Bisherige Minuspunkte bleiben erhalten.',rejected:'Keine Belohnungspunkte und keine neuen Minuspunkte. Bisherige Minuspunkte bleiben erhalten.',extend:'Aufgabe erneut öffnen; bisherige Minuspunkte bleiben erhalten.',withdraw:'Aufgabe entfernen und sämtliche zugehörigen Punktebuchungen rückgängig machen.'})[choice()] || 'Bitte eine Entscheidung auswählen.'; dialog.querySelector('[data-submit]').disabled = !choice(); };
+      const summary = () => { dialog.querySelector('[data-extend-date]').hidden = choice() !== 'extend'; dialog.querySelector('[data-summary]').textContent = (neutral ? {done:'Aufgabe als erledigt abschließen.',rejected:'Aufgabe als nicht erledigt abschließen.',extend:'Aufgabe mit neuer Frist erneut öffnen.',withdraw:'Aufgabe zurückziehen.'} : {done:'Belohnungspunkte werden gebucht. Bisherige Minuspunkte bleiben erhalten.',rejected:'Keine Belohnungspunkte und keine neuen Minuspunkte. Bisherige Minuspunkte bleiben erhalten.',extend:'Aufgabe erneut öffnen; bisherige Minuspunkte bleiben erhalten.',withdraw:'Aufgabe entfernen und sämtliche zugehörigen Punktebuchungen rückgängig machen.'})[choice()] || 'Bitte eine Entscheidung auswählen.'; dialog.querySelector('[data-submit]').disabled = !choice(); };
       dialog.addEventListener('change',summary); summary();
       dialog.querySelector('[data-cancel]').onclick = () => { if (!taskClosurePending) dialog.remove(); };
       dialog.querySelector('[data-submit]').onclick = async () => {
         const button = dialog.querySelector('[data-submit]');
-        if (!choice()) return;
-        if (choice() === 'withdraw' && !confirm('Aufgabe '+task.itemNumber+' zurückziehen und zugehörige Punktebuchungen rückgängig machen?')) return;
+        if (!choice() || neutral!==discretionEnabled() || !dialog.isConnected) return;
+        if (choice() === 'withdraw' && !confirm('Aufgabe '+task.itemNumber+(neutral?' zurückziehen?':' zurückziehen und zugehörige Punktebuchungen rückgängig machen?'))) return;
         button.disabled = true;
         try { if (await closeTaskAtomically(id,choice(),dialog.querySelector('textarea').value.trim(),dateInput.value)) dialog.remove(); }
         finally { button.disabled = false; }
@@ -6604,7 +6605,8 @@
       document.body.appendChild(dialog);
     }
     async function closeTaskAtomically(id, decision, comment, deadline) {
-      if(discretionEnabled())return false;
+      const neutral=discretionEnabled();
+      if(neutral && !appState.mgmt.aufgaben.some(t=>t.id===id&&t.discreet===false))return false;
       if (decision === 'extend' && (!Number.isFinite(Date.parse(deadline)) || Date.parse(deadline) <= Date.now())) { showToast('Neue Frist muss in der Zukunft liegen.','error'); return false; }
       if (currentRole !== 'Master' || testAuthRole !== 'Master' || !testAuthUser ||
           !['done','rejected','withdraw','extend'].includes(decision) || taskClosurePending ||
@@ -6619,7 +6621,7 @@
       const roomRef = firebaseDbRef, timestamp = Date.now();
       try {
         const baseline = (await roomRef.once('value')).val();
-        if (!baseline || roomRef !== firebaseDbRef || productionSyncConflict || pendingCollectionWrites.size ||
+        if (neutral!==discretionEnabled() || !baseline || roomRef !== firebaseDbRef || productionSyncConflict || pendingCollectionWrites.size ||
             !['mgmt','rewardLedger','deletedRewardKeys','activityFeed'].every(k => sameRemoteValue(baseline[k],lastRemoteRawState?.[k]))) throw new Error('Serverstand geändert.');
         const result = await new Promise((resolve,reject) => roomRef.transaction(current => {
           if (!current || !sameRemoteValue(current,baseline)) return;
@@ -6627,7 +6629,7 @@
           const tasks = next.mgmt?.aufgaben;
           if (!Array.isArray(tasks)) return;
           const task = tasks.find(t => t.id === id);
-          if (!task) return;
+          if (!task || neutral!==discretionEnabled() || (neutral&&task.discreet!==false)) return;
           const prefix = 'task:' + id + ':', key = prefix + 'completed';
           const ledger = next.rewardLedger || [];
           if (!Array.isArray(ledger)) return;
@@ -6773,7 +6775,7 @@
         const reviewButtons = '';
         const lock = currentRole === 'Master' ? '<button class="px-2 py-1 rounded-lg bg-white/10" title="'+(t.masterLocked?'Aufgabe entsperren':'Aufgabe sperren')+'" onclick="toggleTaskMasterLock(\''+t.id+'\')">'+(t.masterLocked?'🔒':'🔓')+'</button>' : (t.masterLocked?'<span title="Durch Master gesperrt">🔒</span>':'');
         const edit = canChangeEntry('aufgaben','edit',t) && status === 'open' ? '<button onclick="editTask(\'' + t.id + '\')" class="px-2 py-1 rounded-lg bg-white/10" title="Aufgabe bearbeiten" aria-label="Aufgabe bearbeiten">✎</button>' : '';
-        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + reminderBadge(t) + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock flex items-center gap-1">' + (!discretionEnabled()&&window.DominionDiscretion&&canChangeEntry('aufgaben','edit',t)?'<button type="button" class="px-2 py-1 rounded-lg bg-white/10" title="Diskretionskennzeichnung ändern" onclick="toggleTaskDiscretion('+escapeHtml(JSON.stringify(t.id)).replace(/"/g,'&quot;')+')">'+(t.discreet===false?'👁':'◉')+'</button>':'') + edit + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p>' + taskAttachmentCards(t) + '<div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (!discretionEnabled() && t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + (!discretionEnabled() && currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
+        return '<div tabindex="-1" id="task-card-' + escapeHtml(t.id) + '" class="focus:ring-2 focus:ring-amber-400 rounded-xl border ' + style[2] + ' bg-white/[0.03] p-3 space-y-2"><div class="task-card-header"><div class="task-card-title"><strong class="text-sm">' + escapeHtml(t.itemNumber ? t.itemNumber+' · '+t.title : t.title) + '</strong>' + reminderBadge(t) + badgeMark("aufgaben",t.id) + '</div><div class="task-card-lock flex items-center gap-1">' + (!discretionEnabled()&&window.DominionDiscretion&&canChangeEntry('aufgaben','edit',t)?'<button type="button" class="px-2 py-1 rounded-lg bg-white/10" title="Diskretionskennzeichnung ändern" onclick="toggleTaskDiscretion('+escapeHtml(JSON.stringify(t.id)).replace(/"/g,'&quot;')+')">'+(t.discreet===false?'👁':'◉')+'</button>':'') + edit + lock + '</div><span class="task-card-status text-xs ' + style[1] + '">' + style[0] + '</span></div><p class="text-xs text-slate-400">' + escapeHtml(t.desc || '') + '</p>' + taskAttachmentCards(t) + '<div class="text-xs text-slate-400">Für: ' + escapeHtml(getDisplayName(t.assignee || 'Master')) + ' · Frist: ' + (t.deadline ? new Date(t.deadline).toLocaleString('de-DE') : 'Keine (Altbestand)') + '</div>' + (!discretionEnabled() && t.assignee === 'Daisy' ? '<div class="text-xs text-slate-400">+' + rewardAmount(t.plusPoints) + ' / −' + rewardAmount(t.minusPoints) + ' Punkte pro Fristversäumnis</div>' : '') + (t.reportedAt ? '<div class="text-xs text-amber-300">Gemeldet: ' + new Date(t.reportedAt).toLocaleString('de-DE') + '</div>' : '') + (t.closureComment ? '<p class="text-xs text-amber-200">Kommentar zum Abschluss: ' + escapeHtml(t.closureComment) + '</p>' : '') + ((t.history||[]).some(h=>h.event==='Frist verlängert') ? '<details class="text-xs text-slate-400"><summary>Fristverlauf</summary>'+t.history.filter(h=>h.event==='Frist verlängert').map(h=>'<p class="mt-1">'+escapeHtml(h.previousDeadline?new Date(h.previousDeadline).toLocaleString('de-DE'):'Keine')+' → '+escapeHtml(new Date(h.deadline).toLocaleString('de-DE'))+(h.comment?' · '+escapeHtml(h.comment):'')+'</p>').join('')+'</details>':'') + '<div class="flex flex-wrap gap-2 text-xs">' + buttons + reviewButtons + (currentRole === 'Master' ? '<button onclick="openTaskClosure(\'' + t.id + '\')" class="px-3 py-1 rounded-lg bg-white/10"' + (['done','rejected'].includes(status) ? ' title="Abschluss korrigieren" aria-label="Abschluss korrigieren">✎' : '>Aufgabe entscheiden') + '</button>' : '') + (creationLabel ? '<span class="ml-auto self-end text-[10px] text-slate-400 text-right">Erstellt: '+escapeHtml(creationLabel)+'</span>' : '') + '</div></div>';
       };
       const groups = groupTasksForDisplay(appState.mgmt.aufgaben.filter(t=>!discretionEnabled()||t.discreet===false));
       const headings = {review:'Zur Prüfung',overdue:'Überfällig',today:'Heute',upcoming:'Bevorstehend',undated:'Ohne Frist',done:'Erfüllte Aufgaben',rejected:'Nicht erfüllte Aufgaben'};
