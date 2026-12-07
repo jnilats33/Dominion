@@ -4376,7 +4376,32 @@
       document.getElementById('profile-avatar-edit').classList.toggle('hidden',!own||!profileDraft);
       if(!own||!profileDraft)document.getElementById('profile-avatar-picker').classList.add('hidden');
     }
-    function openAvatarPicker(){if(!profileDraft||profilePerson!==currentRole)return;document.getElementById('profile-avatar-group').value=avatarGroup(profileDraft);document.getElementById('profile-avatar-picker').classList.remove('hidden');renderAvatarChoices();}
+    async function renderProfileImageCollection(){
+      const picker=document.getElementById('profile-avatar-picker');
+      if(!window.createDominionProfileImageStore||!profileDraft||profilePerson!==currentRole)return;
+      const actor=currentRole,draft=profileDraft;
+      let root=document.getElementById('profile-image-collection');
+      if(!root){root=document.createElement('section');root.id='profile-image-collection';root.className='space-y-2';picker.append(root);}
+      const valid=()=>currentRole===actor&&profileDraft===draft&&profilePerson===actor&&root.isConnected;
+      root.textContent='Gespeicherte Bilder werden geladen …';
+      try{
+        const store=await profileImageStore(),state=await store.read(actor);
+        if(!valid())return;
+        root.replaceChildren();
+        const title=document.createElement('h4');title.textContent='Gespeicherte Profilbilder';root.append(title);
+        for(const meta of state.images){
+          const row=document.createElement('div');row.className='flex flex-wrap gap-2 items-center rounded-lg bg-slate-800 p-2';
+          const label=document.createElement('span');label.className='flex-1 text-xs break-all';label.textContent=new Date(meta.createdAt).toLocaleString('de-DE')+(state.activeId===meta.id?' · Aktiv':'');row.append(label);
+          for(const [caption,action] of [['Auswählen',()=>store.select(meta.id)],[meta.discreet===false?'Neutral':'Sensibel',()=>store.classify(meta.id,meta.discreet===false)],['Entfernen',()=>confirm('Bild aus Sammlung entfernen?')?store.remove(meta.id):Promise.resolve()]]){
+            const b=document.createElement('button');b.type='button';b.textContent=caption;b.className='text-xs rounded bg-white/10 p-2';
+            b.onclick=async()=>{if(!valid()||root.dataset.busy==='1')return;root.dataset.busy='1';try{await action();if(valid()){renderHeaderAvatars();await renderProfileImageCollection();}}catch(e){if(valid())showToast(e.message,'error');}finally{delete root.dataset.busy;}};
+            row.append(b);
+          }
+          root.append(row);
+        }
+      }catch(e){if(valid())root.textContent='Bildsammlung nicht verfügbar: '+e.message;}
+    }
+    function openAvatarPicker(){if(!profileDraft||profilePerson!==currentRole)return;document.getElementById('profile-avatar-group').value=avatarGroup(profileDraft);document.getElementById('profile-avatar-picker').classList.remove('hidden');renderAvatarChoices();renderProfileImageCollection();}
     function renderAvatarChoices(){const root=document.getElementById('profile-avatar-choices'),g=document.getElementById('profile-avatar-group').value;root.replaceChildren();for(let i=0;i<6;i++){const b=document.createElement('button'),im=document.createElement('img');b.type='button';b.className='rounded-lg border border-slate-600 p-1';im.src=avatarGraphic(g+i);im.alt='Avatar '+(i+1);im.className='w-full rounded';b.append(im);b.onclick=()=>chooseProfileAvatar(g+i);root.append(b);}}
     function chooseProfileAvatar(v){if(!profileDraft||profilePerson!==currentRole)return;if(v)profileDraft.avatar={value:v};else delete profileDraft.avatar;refreshProfileAvatar();document.getElementById('profile-avatar-picker').classList.add('hidden');}
     async function uploadProfileAvatar(input){const file=input.files?.[0],draft=profileDraft,role=currentRole;input.value='';if(!file||!draft||profilePerson!==role)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)return showToast('Bitte JPG, PNG oder WebP bis 10 MB wählen.','error');let url;try{url=URL.createObjectURL(file);const img=new Image();img.src=url;await img.decode();if(profileDraft!==draft||currentRole!==role||profilePerson!==role)return;const side=Math.min(img.naturalWidth,img.naturalHeight);if(!side)throw Error('Leeres Bild');const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#252932';ctx.fillRect(0,0,256,256);ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,256,256);if(window.createDominionProfileImageStore){
