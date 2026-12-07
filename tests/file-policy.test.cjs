@@ -1,0 +1,10 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const policy=require('../mobile/file-policy.js');
+const file=(name,type,size=100)=>({name,type,size});
+test('PDF attachment accepted',()=>assert.equal(policy.validate(file('Plan.pdf','application/pdf'),'attachment').type,'application/pdf'));
+test('profile only accepts images',()=>{assert.throws(()=>policy.validate(file('Plan.pdf','application/pdf'),'profile'));assert.equal(policy.validate(file('Foto.jpg','image/jpeg'),'profile').type,'image/jpeg');});
+test('size limits enforced',()=>{for(const n of [0,-1,policy.MAX_BYTES+1])assert.throws(()=>policy.validate(file('a.pdf','application/pdf',n),'attachment'));assert.equal(policy.validate(file('a.pdf','application/pdf',policy.MAX_BYTES),'attachment').size,policy.MAX_BYTES);});
+test('mismatched type and executable rejected',()=>{assert.throws(()=>policy.validate(file('a.pdf','image/png'),'attachment'));assert.throws(()=>policy.validate(file('a.exe','application/octet-stream'),'attachment'));});
+test('unsafe filenames rejected',()=>{for(const name of ['../a.pdf','a/b.pdf','a\\b.pdf'])assert.throws(()=>policy.validate(file(name,'application/pdf'),'attachment'));});
+test('storage channels separated and path traversal rejected',()=>{const id='abcdefghijklmnop';assert.equal(policy.path('test','attachment',id),'private/test/attachment/'+id);assert.equal(policy.path('production','profile',id),'private/production/profile/'+id);assert.throws(()=>policy.path('production','attachment','../'+id));assert.throws(()=>policy.path('other','attachment',id));});
