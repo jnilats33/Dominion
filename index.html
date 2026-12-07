@@ -1168,6 +1168,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-functions-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging-compat.js"></script>
 
   <script src="./rule-tree.js"></script>
@@ -3270,6 +3271,17 @@
     }
     // Callable Functions may request an FCM token from their own Firebase app.
     // Configure that instance with the project-page worker before invoking them.
+    async function privateFileSession() {
+      if(window.Capacitor?.isNativePlatform?.()!==true || window.Capacitor?.getPlatform?.()!=='android')throw Error('Dateiverwaltung ist derzeit nur in der Android-App verfügbar.');
+      const role=currentRole,app=roleApps.get(role),user=app&&verifiedSessions.get(app);
+      if(!user||app.auth().currentUser?.uid!==user.uid)throw Error('Bestätigte Anmeldung erforderlich.');
+      await prepareRoleCallable(app);
+      if(currentRole!==role||verifiedSessions.get(app)?.uid!==user.uid||app.auth().currentUser?.uid!==user.uid)throw Error('Anmeldung geändert.');
+      return window.createDominionPrivateFiles({
+        storage:app.storage(),policy:window.DominionFilePolicy,channel:'production',
+        session:()=>currentRole===role&&verifiedSessions.get(app)?.uid===user.uid&&app.auth().currentUser?.uid===user.uid?{uid:user.uid,role}:null
+      });
+    }
     async function prepareRoleCallable(app) {
       if ('Notification' in window && Notification.permission === 'granted' &&
           'serviceWorker' in navigator && firebase.messaging.isSupported()) {
