@@ -4556,20 +4556,26 @@
       });
     }
     const discretionControllers=new Map();
-    let serverDiscretionQueue=Promise.resolve();
-    function syncServerDiscretion(enabled){
+    let serverDiscretionQueue=Promise.resolve(), serverDiscretionRetry=null, serverDiscretionRevision=0;
+    function syncServerDiscretion(enabled, attempt=0){
+      clearTimeout(serverDiscretionRetry);
+      const revision=++serverDiscretionRevision;
       const role=currentRole,prefs=getDevicePrefs(),epoch=discretionSessionEpoch;
+      const valid=()=>revision===serverDiscretionRevision&&epoch===discretionSessionEpoch&&currentRole===role&&testAuthRole===role&&!!testAuthUser&&discretionEnabled()===enabled&&getDevicePrefs().fcmToken===prefs.fcmToken&&getDevicePrefs().pushDeviceId===prefs.pushDeviceId;
       if(!role||!testAuthUser||testAuthRole!==role||!prefs.fcmToken||!prefs.pushDeviceId)return Promise.resolve();
       serverDiscretionQueue=serverDiscretionQueue.catch(()=>{}).then(async()=>{
-        if(epoch!==discretionSessionEpoch||currentRole!==role||testAuthRole!==role||!testAuthUser)return;
-        const latest=getDevicePrefs();
-        if(latest.fcmToken!==prefs.fcmToken||latest.pushDeviceId!==prefs.pushDeviceId)return;
+        if(!valid())return;
         const callable=await prepareRoleCallable(roleFirebaseApp());
-        if(epoch!==discretionSessionEpoch||currentRole!==role||testAuthRole!==role)return;
-        await callable.httpsCallable('setProductionPushDeviceDiscretion')({token:prefs.fcmToken,deviceId:prefs.pushDeviceId,enabled});
+        if(!valid())return;
+        const result=await callable.httpsCallable('setProductionPushDeviceDiscretion')({token:prefs.fcmToken,deviceId:prefs.pushDeviceId,enabled});
+        if(result.data?.saved!==true)throw new Error('Gerätestatus nicht bestätigt');
+      }).catch(error=>{
+        if(valid()&&attempt<5)serverDiscretionRetry=setTimeout(()=>{if(valid())syncServerDiscretion(enabled,attempt+1).catch(()=>{});},Math.min(60000,2000*2**attempt));
+        throw error;
       });
       return serverDiscretionQueue;
     }
+    window.addEventListener('online',()=>{if(currentRole)syncServerDiscretion(discretionEnabled()).catch(()=>{});});
     let nativeDiscretionQueue=Promise.resolve(), nativeDiscretionRequested=null;
     function syncNativeDiscretion(enabled){
       const plugin=window.Capacitor?.Plugins?.DominionPush;
