@@ -31,17 +31,21 @@ public class DominionPushPlugin extends Plugin {
     @PluginMethod public synchronized void setDiscretion(PluginCall call) {
         Boolean enabled = call.getBoolean("enabled");
         if (enabled == null) { call.reject("Missing discretion mode"); return; }
+        synchronized (DominionMessagingService.PUSH_LOCK) {
         boolean saved = getContext().getSharedPreferences(DominionMessagingService.PREFS, 0)
             .edit().putBoolean("discretion", enabled).commit();
         if (enabled) getContext().getSystemService(android.app.NotificationManager.class).cancelAll();
         if (!saved) { call.reject("Discretion mode not saved"); return; }
         call.resolve();
+        }
     }
     @PluginMethod public synchronized void deactivate(PluginCall call) {
+        synchronized (DominionMessagingService.PUSH_LOCK) {
         generation.incrementAndGet();
-        getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putBoolean("registered", false).commit();
+        getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putBoolean("registered", false).putBoolean("discretion", true).commit();
         getContext().getSystemService(android.app.NotificationManager.class).cancelAll();
         call.resolve();
+        }
     }
     @PluginMethod public void confirmRegistration(PluginCall call) {
         final long epoch = generation.get();
@@ -51,9 +55,9 @@ public class DominionPushPlugin extends Plugin {
         if (token == null) { call.reject("Missing token"); return; }
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (!task.isSuccessful() || !token.equals(task.getResult())) { call.reject("Token changed"); return; }
-            synchronized (this) {
+            synchronized (DominionMessagingService.PUSH_LOCK) {
                 if (epoch != generation.get()) { call.reject("Session changed"); return; }
-                getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putString("role", role).putBoolean("registered", true).commit();
+                if (!getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putString("role", role).putBoolean("registered", true).commit()) { call.reject("Registration not saved"); return; }
                 call.resolve();
             }
         });
