@@ -409,6 +409,35 @@ function reminderCandidates(room,now,diagnose=false){
   }
   return [...result.values()];
 }
+// Atomic deadline processing, independent of connected clients.
+function applyExpiredTaskPenalties(room,now){
+  if(!room||!room.mgmt?.aufgaben)return;
+  const tasks=Object.values(room.mgmt.aufgaben).filter(Boolean);
+  const ledger=Object.values(room.rewardLedger||{}).filter(Boolean);
+  const deleted=new Set(Object.values(room.deletedRewardKeys||{}));
+  const booked=new Set(ledger.map(row=>row.id));
+  let changed=false;
+  for(const task of tasks){
+    if(task.assignee!=='Daisy'||task.taskKind==='personal'||task.status!=='open'||!task.id||!task.deadline)continue;
+    const deadline=new Date(task.deadline).getTime();
+    if(!Number.isFinite(deadline)||deadline>=now)continue;
+    const key='task:'+task.id+':late:'+(task.cycle||0);
+    if(deleted.has(key))continue;
+    const points=Number(task.minusPoints||0);
+    if(!Number.isFinite(points)||points<0)continue;
+    task.status='overdue';
+    task.history=[...Object.values(task.history||{}).filter(Boolean),{event:'Frist überschritten',at:now}];
+    if(points>0&&!booked.has(key)){
+      ledger.push({id:key,amount:-points,description:'Frist überschritten: '+task.title,timestamp:now,actorRole:'Master'});
+      booked.add(key);
+    }
+    changed=true;
+  }
+  if(!changed)return;
+  room.rewardLedger=ledger;
+  return room;
+}
+
 exports.sendProductionReminders = onSchedule({schedule:'every 1 minutes',timeZone:'Europe/Berlin',region:REGION,maxInstances:1,retryCount:0},async()=>{
   const db=getDatabase(),now=Date.now();
   const roomRef=db.ref('rooms/'+ROOM), ledger=db.ref('reminderDispatch/'+ROOM);
