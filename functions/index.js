@@ -214,10 +214,11 @@ async function notifyRole(recipient,title,body,kind,preferenceKey=kind,neutral=f
       body: neutral === true ? 'Neue Aktivität' : String(body).slice(0, 220),
       kind,
       neutral: neutral === true ? 'true' : 'false',
+      issuedAt: String(Date.now()),
       url: 'https://jnilats33.github.io/Dominion/',
     },
-    android: { priority: 'high' },
-      webpush: { fcmOptions: { link: 'https://jnilats33.github.io/Dominion/' } },
+    android: { priority: 'high', ...(neutral === true ? {ttl:60000} : {}) },
+      webpush: { ...(neutral === true ? {headers:{TTL:'60'}} : {}), fcmOptions: { link: 'https://jnilats33.github.io/Dominion/' } },
   });
   const invalid = [];
   response.responses.forEach((result, index) => {
