@@ -12,7 +12,7 @@ try {
     }
     Copy-Item (Join-Path $mobile "native-version.js") ".\www\native-version.js" -Force
     Copy-Item (Join-Path $mobile "native-push.js") ".\www\native-push.js" -Force
-    foreach ($file in @("file-policy.js","private-files.js")) {
+    foreach ($file in @("file-policy.js","private-files.js","profile-images.js")) {
         Copy-Item (Join-Path $mobile $file) ".\www\$file" -Force
     }
     $index = Join-Path $mobile "www\index.html"
@@ -45,7 +45,7 @@ try {
         if ([regex]::Matches($html, [regex]::Escape($pair[0])).Count -ne 1) { throw "Missing or ambiguous native hook: $($pair[0])" }
         $html = $html.Replace($pair[0], $pair[1])
     }
-    $html = $html.Replace('</body>', '<script src="file-policy.js"></script><script src="private-files.js"></script><script src="native-version.js"></script><script src="native-push.js"></script></body>')
+    $html = $html.Replace('</body>', '<script src="file-policy.js"></script><script src="private-files.js"></script><script src="profile-images.js"></script><script src="native-version.js"></script><script src="native-push.js"></script></body>')
     [System.IO.File]::WriteAllText($index, $html, [System.Text.UTF8Encoding]::new($false))
     & npx.cmd cap sync android
     if ($LASTEXITCODE -ne 0) { throw "Capacitor sync failed." }
