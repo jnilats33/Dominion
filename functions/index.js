@@ -188,21 +188,21 @@ exports.setProductionReminderDefaults = onCall({region:REGION,maxInstances:2,enf
 
 // Reuse the existing production FCM device registry and delivery mechanism.
 // These listeners do not modify app data and are scoped to the production room.
-async function notifyOtherRole(sender, recipient, title, body, kind, preferenceKey = kind) {
+async function notifyOtherRole(sender, recipient, title, body, kind, preferenceKey = kind, neutral = false) {
   if (!ROLES.has(sender) || !ROLES.has(recipient) || sender === recipient) return;
-  return notifyRole(recipient,title,body,kind,preferenceKey);
+  return notifyRole(recipient,title,body,kind,preferenceKey,neutral);
 }
 async function removeInvalidPushToken(recipient, id, token) {
   return getDatabase().ref(`pushDevices/${ROOM}/${recipient}/${id}`).transaction(current =>
     current?.token === token ? null : undefined);
 }
-async function notifyRole(recipient,title,body,kind,preferenceKey=kind) {
+async function notifyRole(recipient,title,body,kind,preferenceKey=kind,neutral=false) {
   if (!ROLES.has(recipient)) return {status:'invalid_recipient'};
   if (!PUSH_EVENTS.has(preferenceKey)) return {status:'invalid_preference'};
   const preference=await getDatabase().ref(PUSH_PREF_PATH+'/'+recipient+'/'+preferenceKey).get();
   if (preference.val() === false) { logger.info('production_push_preference_disabled',{recipient,preferenceKey}); return {status:'disabled'}; }
   const snapshot = await getDatabase().ref(`pushDevices/${ROOM}/${recipient}`).get();
-  const devices = Object.entries(snapshot.val() || {}).filter(([, value]) => typeof value?.token === 'string' && value.discretion !== true);
+  const devices = Object.entries(snapshot.val() || {}).filter(([, value]) => typeof value?.token === 'string' && (value.discretion !== true || neutral === true));
   logger.info('production_push_device_count',{kind,recipient,count:devices.length});
   if (!devices.length) { logger.info('production_push_no_devices',{kind,recipient}); return {status:'no_devices'}; }
   const selected = devices.slice(0, 500);
@@ -210,9 +210,10 @@ async function notifyRole(recipient,title,body,kind,preferenceKey=kind) {
     tokens: selected.map(([, value]) => value.token),
     data: {
       recipient,
-      title: String(title).slice(0, 100),
-      body: String(body).slice(0, 220),
+      title: neutral === true ? 'Dominion' : String(title).slice(0, 100),
+      body: neutral === true ? 'Neue Aktivität' : String(body).slice(0, 220),
       kind,
+      neutral: neutral === true ? 'true' : 'false',
       url: 'https://jnilats33.github.io/Dominion/',
     },
     android: { priority: 'high' },
@@ -254,7 +255,7 @@ exports.notifyProductionTaskCreated = onValueWritten({
     logger.info('production_task_created_candidate',{id:task.id,sender:ROLES.has(sender)?sender:'invalid',recipient:ROLES.has(task.assignee)?task.assignee:'invalid'});
     if (!ROLES.has(sender) || task.assignee !== otherRole(sender)) { logger.info('production_task_created_skipped',{id:task.id,reason:'role_mismatch'}); continue; }
     await notifyOtherRole(sender, task.assignee, 'Neue Aufgabe für dich',
-      `${sender} hat dir eine Aufgabe zugewiesen: ${task.title || 'Ohne Titel'}`, 'task', 'task');
+      `${sender} hat dir eine Aufgabe zugewiesen: ${task.title || 'Ohne Titel'}`, 'task', 'task', task.discreet === false);
   }
 });
 
@@ -281,7 +282,7 @@ exports.notifyProductionCalendarChanged = onValueWritten({
     await notifyOtherRole(sender, entry.owner,
       previous ? 'Termin geändert' : 'Neuer Termin für dich',
       `${sender} hat ${previous ? 'deinen Termin geändert' : 'einen Termin eingetragen'}: ${entry.title || 'Ohne Titel'} (${entry.date || ''} ${entry.time || ''})`,
-      previous ? 'calendar-updated' : 'calendar-created', 'calendar');
+      previous ? 'calendar-updated' : 'calendar-created', 'calendar', entry.discreet === false);
   }
 });
 
@@ -303,7 +304,7 @@ exports.notifyProductionShopping = onValueWritten({
     const actor=old?item.lastEditedBy:item.createdBy;
     if(!ROLES.has(actor))continue;
     await notifyOtherRole(actor,otherRole(actor),'Einkaufsliste',
-      old?'Einkaufsartikel geändert':'Neuer Einkaufsartikel','shopping');
+      old?'Einkaufsartikel geändert':'Neuer Einkaufsartikel','shopping','shopping',item.discreet === false);
   }
 });
 exports.notifyProductionPenalty = onValueWritten({
@@ -349,12 +350,12 @@ exports.notifyProductionTaskReview = onValueWritten({
       logger.info('production_task_push_classified',{preferenceKey:key});
       await notifyOtherRole('Master','Daisy','Aufgabenabschluss',
         corrected?'Ein Aufgabenabschluss wurde korrigiert.':item.status==='done'?'Eine Aufgabe wurde als erledigt abgeschlossen.':'Eine Aufgabe wurde als nicht erledigt abgeschlossen.',
-        'task-review',key);
+        'task-review',key,item.discreet === false);
       continue;
     }
     if(old.status===item.status || actor!=='Daisy' || item.status!=='review')continue;
     logger.info('production_task_push_classified',{preferenceKey:'taskReview'});
-    await notifyOtherRole('Daisy','Master','Aufgaben zur Prüfung','Eine Aufgabe wurde zur Prüfung gemeldet.','task-review','taskReview');
+    await notifyOtherRole('Daisy','Master','Aufgaben zur Prüfung','Eine Aufgabe wurde zur Prüfung gemeldet.','task-review','taskReview',item.discreet === false);
   }
 });
 exports.notifyProductionRewards = onValueWritten({
