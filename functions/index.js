@@ -415,7 +415,8 @@ function reminderCandidates(room,now,diagnose=false){
         for(const recipient of recipients.filter(r=>ROLES.has(r))){
           const identity=task?item.id:(item.groupId||item.id);
           const key=createHash('sha256').update(JSON.stringify([kind,identity,at,offset,recipient])).digest('hex');
-          result.set(key,{key,kind,recipient,at,due,title:String(item.title||''),id:item.id});
+          const previous=result.get(key);
+          result.set(key,{key,kind,recipient,at,due,title:String(item.title||''),id:item.id,neutral:item.discreet===false&&(!previous||previous.neutral===true)});
         }
       }
     }
@@ -464,11 +465,12 @@ exports.sendProductionReminders = onSchedule({schedule:'every 1 minutes',timeZon
     logger.info('production_reminder_candidate',{id:candidate.id,kind:candidate.kind,recipient:candidate.recipient,due:candidate.due});
     // Recheck current item and recipient before claiming a delivery.
     const current=(await roomRef.get()).val()||{};
-    if(!reminderCandidates(current,Date.now()).some(x=>x.key===candidate.key)){logger.info('production_reminder_skipped',{id:candidate.id,reason:'recheck',due:candidate.due});continue;}
+    const fresh=reminderCandidates(current,Date.now()).find(x=>x.key===candidate.key);
+    if(!fresh){logger.info('production_reminder_skipped',{id:candidate.id,reason:'recheck',due:candidate.due});continue;}
     const claim=await ledger.child(candidate.key).transaction(v=>v==null?{claimedAt:now}:undefined);
     if(!claim.committed){logger.info('production_reminder_skipped',{id:candidate.id,reason:'already_claimed',due:candidate.due});continue;}
     try{
-      const outcome=await notifyRole(candidate.recipient,candidate.kind==='taskReminder'?'Aufgabenerinnerung':'Terminerinnerung',candidate.title,candidate.kind);
+      const outcome=await notifyRole(candidate.recipient,candidate.kind==='taskReminder'?'Aufgabenerinnerung':'Terminerinnerung',fresh.title,fresh.kind,fresh.kind,fresh.neutral===true);
       await ledger.child(candidate.key).update({outcome,finishedAt:Date.now()});
       logger.info('production_reminder_outcome',{key:candidate.key,...outcome});
     }catch(error){
