@@ -462,16 +462,16 @@
           <div id="dash-today-items" class="space-y-2"></div>
         </div>
         <div id="dashboard-section-feed" class="glass-card rounded-2xl p-5 border border-[#c9973e]/25">
-          <div class="flex items-center justify-between mb-4 gap-2">
-            <button type="button" id="dashboard-feed-toggle" onclick="toggleDashboardSection('feed')" aria-expanded="true" aria-controls="dashboard-feed-content" class="flex items-center gap-2.5 text-left hover:opacity-80 transition">
+          <div class="flex flex-col items-start sm:flex-row sm:flex-wrap sm:items-center sm:justify-between mb-4 gap-2 min-w-0">
+            <button type="button" id="dashboard-feed-toggle" onclick="toggleDashboardSection('feed')" aria-expanded="true" aria-controls="dashboard-feed-content" class="flex items-center gap-2.5 text-left hover:opacity-80 transition min-w-0 max-w-full">
               <span id="dashboard-feed-arrow" class="text-slate-300" aria-hidden="true">▾</span>
-              <span class="w-2.5 h-2.5 rounded-full bg-[#c9973e] animate-ping"></span>
+              <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-[#c9973e] animate-ping"></span>
               <span>
                 <span class="block font-display text-base font-bold text-[#e5b55c]">Aktivitäts-Stream</span>
                 <span class="block text-xs text-slate-400">Live-Verlauf aller Änderungen & Aktionen</span>
               </span>
             </button>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
               <span id="feed-count-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-slate-800 text-slate-300">0 Einträge</span>
               <div class="flex items-center gap-1" role="group" aria-label="Activity Stream nach handelnder Rolle filtern">
                 <button type="button" id="activity-role-master" onclick="toggleActivityStreamRole('Master')" aria-pressed="true" title="Ereignisse von Master anzeigen oder ausblenden" class="px-2 py-1.5 rounded-lg text-xs font-bold transition">♛</button>
