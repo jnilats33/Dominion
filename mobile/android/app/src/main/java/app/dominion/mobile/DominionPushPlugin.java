@@ -42,8 +42,9 @@ public class DominionPushPlugin extends Plugin {
     @PluginMethod public synchronized void deactivate(PluginCall call) {
         synchronized (DominionMessagingService.PUSH_LOCK) {
         generation.incrementAndGet();
-        getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putBoolean("registered", false).putBoolean("discretion", true).commit();
+        boolean saved = getContext().getSharedPreferences(DominionMessagingService.PREFS, 0).edit().putBoolean("registered", false).putBoolean("discretion", true).commit();
         getContext().getSystemService(android.app.NotificationManager.class).cancelAll();
+        if (!saved) { call.reject("Deactivation not saved"); return; }
         call.resolve();
         }
     }
