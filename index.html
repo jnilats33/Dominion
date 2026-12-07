@@ -6136,7 +6136,7 @@
       if (ruleMovePending || taskClosurePending || deadlineTransactionPending || !firebaseDbRef || !productionRoomLoaded ||
           productionSyncConflict || isApplyingRemoteUpdate || recoveryPending ||
           pendingCollectionWrites.size || !lastRemoteState || !lastRemoteRawState ||
-          firebaseRoomPathPending !== DEVELOPMENT_TEST_ROOM) return false;
+          firebaseRoomPathPending !== DEFAULT_ROOM_CODE || !isProductionClient()) return false;
       // Do not overwrite unsaved local task or ledger edits with a root transaction.
       if (!sameRemoteValue(appState.mgmt, lastRemoteState.mgmt) ||
           !sameRemoteValue(appState.rewardLedger, lastRemoteState.rewardLedger)) return false;
@@ -6204,12 +6204,12 @@
           if (result.committed && changed) {
             // Listener applies the authoritative server snapshot. Do not
             // locally re-book the penalty or call persistState().
-            console.info('TEST: Fristüberschreitung atomar gespeichert', id);
+            console.info('PROD: Fristüberschreitung atomar gespeichert', id);
           } else {
-            console.info('TEST: Fristüberschreitung nicht geschrieben; Serverstand erneut prüfen', id);
+            console.info('PROD: Fristüberschreitung nicht geschrieben; Serverstand erneut prüfen', id);
           }
         } catch (error) {
-          console.warn('TEST: atomare Fristbuchung fehlgeschlagen; keine lokale Teilbuchung',error);
+          console.warn('PROD: atomare Fristbuchung fehlgeschlagen; keine lokale Teilbuchung',error);
           showToast('Fristbuchung nicht bestätigt. Bitte Synchronisation prüfen.','error');
         } finally {
           deadlineTransactionPending = false;
