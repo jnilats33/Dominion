@@ -1,0 +1,12 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const model=require('../mobile/profile-images.js');
+const sensitive={id:'sensitive_image_123',kind:'profile',type:'image/jpeg',discreet:true};
+const neutral={id:'neutral_image_12345',kind:'profile',type:'image/png',discreet:false};
+const legacy={id:'legacy_image_123456',kind:'profile',type:'image/jpeg'};
+test('normal mode preserves active image',()=>assert.deepEqual(model.select(model.add(model.add({},neutral),sensitive),false),sensitive));
+test('discretion selects explicitly neutral fallback',()=>assert.deepEqual(model.select(model.add(model.add({},neutral),sensitive),true),neutral));
+test('unclassified image never becomes discreet fallback',()=>assert.equal(model.select(model.add({},legacy),true),null));
+test('sensitive-only collection returns no image in discreet mode',()=>assert.equal(model.select(model.add({},sensitive),true),null));
+test('removing active image clears selection',()=>assert.equal(model.select(model.remove(model.add({},neutral),neutral.id),false),null));
+test('invalid attachment rejected as profile image',()=>assert.throws(()=>model.add({},{...neutral,kind:'attachment'})));
