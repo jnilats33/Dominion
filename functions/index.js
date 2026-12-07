@@ -410,7 +410,8 @@ function reminderCandidates(room,now,diagnose=false){
   return [...result.values()];
 }
 // Atomic deadline processing, independent of connected clients.
-function applyExpiredTaskPenalties(room,now){
+function applyExpiredTaskPenalties(room,now,activeSince){
+  if(!Number.isSafeInteger(activeSince)||activeSince<=0||activeSince>now)return;
   if(!room||!room.mgmt?.aufgaben)return;
   const tasks=Object.values(room.mgmt.aufgaben).filter(Boolean);
   const ledger=Object.values(room.rewardLedger||{}).filter(Boolean);
@@ -420,7 +421,7 @@ function applyExpiredTaskPenalties(room,now){
   for(const task of tasks){
     if(task.assignee!=='Daisy'||task.taskKind==='personal'||task.status!=='open'||!task.id||!task.deadline)continue;
     const deadline=new Date(task.deadline).getTime();
-    if(!Number.isFinite(deadline)||deadline>=now)continue;
+    if(!Number.isFinite(deadline)||deadline<activeSince||deadline>=now)continue;
     const key='task:'+task.id+':late:'+(task.cycle||0);
     if(deleted.has(key))continue;
     const points=Number(task.minusPoints||0);
