@@ -29,7 +29,14 @@ public class DominionMessagingService extends FirebaseMessagingService {
         boolean neutralKind = "task".equals(kind) || "task-review".equals(kind)
             || "calendar-created".equals(kind) || "calendar-updated".equals(kind)
             || "shopping".equals(kind) || "taskReminder".equals(kind) || "calendarReminder".equals(kind);
-        if (discretion && !(neutralKind && "true".equals(message.getData().get("neutral")))) return;
+        if (discretion) {
+            if (!(neutralKind && "true".equals(message.getData().get("neutral")))) return;
+            try {
+                long issuedAt = Long.parseLong(message.getData().get("issuedAt"));
+                long now = System.currentTimeMillis();
+                if (issuedAt <= 0 || issuedAt > now || now - issuedAt > 60000L) return;
+            } catch (NumberFormatException ignored) { return; }
+        }
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return;
         NotificationManager manager = getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Dominion", NotificationManager.IMPORTANCE_HIGH));
