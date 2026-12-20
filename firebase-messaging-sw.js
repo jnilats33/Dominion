@@ -15,9 +15,20 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+self.addEventListener('message',event=>{
+  if(event.data==='dominion-reminder-capability')event.ports[0]?.postMessage('reminder-web-v1');
+});
+
 // Data-only FCM payloads from notifyTestChat are handled here.
 messaging.onBackgroundMessage((payload) => {
   const data = payload.data || {};
+  if(data.kind==='reminder-web-v1'){
+    const expires=Number(data.expiresAt);
+    if(payload.notification||!Number.isSafeInteger(expires)||expires<=Date.now()||
+       !/^[a-f0-9]{64}$/.test(data.eventId||''))return;
+    return self.registration.showNotification('Dominion',{body:'Neue Benachrichtigung',
+      tag:'reminder-'+data.eventId,renotify:false});
+  }
   const notificationTitle = payload.notification?.title || data.title || 'Dominion';
   const notificationOptions = {
     body: payload.notification?.body || data.body || 'Neue Chatnachricht',
